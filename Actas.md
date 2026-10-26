@@ -56,6 +56,8 @@ Todavía no está completamente definido el conjunto final de casos de uso.
 Se necesita validación del profesor antes de avanzar con algunas decisiones de diseño.
 
 
+
+
 # ACTA 2 - REVISIÓN DE CASOS DE USO Y PRIORIZACIÓN
 
 ## Resumen de la reunión
