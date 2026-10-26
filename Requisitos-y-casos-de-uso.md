@@ -1,4 +1,4 @@
-REQUISITOS: 
+# REQUISITOS: 
 
 - RF-01: El sistema debe gestionar una colección de tipos de prueba, cada uno con sus atributos. 
 
@@ -72,9 +72,9 @@ REQUISITOS:
 
  
 
-CASOS DE USO:  
+# CASOS DE USO:  
 
-PACIENTE: 
+## PACIENTE: 
 
 Consultar cita. Prioridad: 1 
 
@@ -94,13 +94,13 @@ Comunicar incidencia. Prioridad: 4
 
 Responder encuesta de satisfacción. Prioridad: 4 
 
-USUARIO DE HISTORIAL (hereda de Paciente) 
+## USUARIO DE HISTORIAL (hereda de Paciente) 
 
 Consultar historial pruebas. Prioridad: 1 
 
 Consultar prueba seguimiento periódica. Prioridad: 1 
 
-MÉDICO (hereda de Usuario de historial) 
+## MÉDICO (hereda de Usuario de historial) 
 
 Solicitar prueba. Prioridad: 1 
 
@@ -128,7 +128,7 @@ Registrar realización prueba. Prioridad: 2
 
 Consultar estadísticas solicitudes. Prioridad: 4 
 
-PERSONAL ADMINISTRATIVO 
+## PERSONAL ADMINISTRATIVO 
 
 Dar alta paciente. Prioridad: 1 
 
@@ -152,7 +152,7 @@ Gestionar huecos de agenda. Prioridad: 4
 
 Generar informes. Prioridad: 4 
 
-ADMIN 
+## ADMIN 
 
 Configurar parámetros. Prioridad: 4 
 
