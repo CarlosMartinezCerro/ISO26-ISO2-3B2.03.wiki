@@ -161,3 +161,4 @@ Configurar roles y permisos. Prioridad: 4
 Auditar actividades y acceso a datos. Prioridad: 4 
 
 Generar estadísticas. Prioridad: 4 
+
