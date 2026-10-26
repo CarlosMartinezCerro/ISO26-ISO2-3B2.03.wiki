@@ -162,3 +162,5 @@ Auditar actividades y acceso a datos. Prioridad: 4
 
 Generar estadísticas. Prioridad: 4 
 
+
+Iniciar sesión: 4
