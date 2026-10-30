@@ -171,7 +171,6 @@ Finalmente, se recopilaron diferentes dudas sobre la relación entre requisitos 
 
 
 
-
 ## ACTA 3 - REVISIÓN DE CASOS DE USO Y PLANIFICACIÓN
 
 ### Asistentes
@@ -217,8 +216,3 @@ Contribuir a la corrección de los casos de uso junto con Lucas. Revisar los eje
 
 #### Todo el equipo
 Rellenar de forma colaborativa el documento Excel con las estimaciones de esfuerzo para cada caso de uso en sus respectivas fases (Análisis, Diseño, Implementación, Pruebas).
-
-### Riesgos y dudas identificadas
-* Incertidumbre sobre cómo estructurar exactamente la iteración 0 y la final según los requisitos de las prácticas, requiriendo revisión de apuntes pasados.
-* Dudas sobre si el profesorado penalizará la eliminación de la separación estricta entre las horas de implementación de cliente y servidor.
-* No hay total seguridad sobre si las relaciones `extend` y la separación de casos elegidas son la interpretación exacta que espera el evaluador, aunque se documentarán en el `decision.md` para justificarlas.
