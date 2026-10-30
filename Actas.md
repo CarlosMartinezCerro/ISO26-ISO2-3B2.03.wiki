@@ -1,5 +1,4 @@
 # ACTA 1-PLANIFICACIÓN DEL TRABAJO 
-### Resumen de la reunión
 
 ### Asistentes
 Ana
@@ -13,6 +12,8 @@ Alejandro
 Roberto 
 
 David
+
+### Resumen de la reunión
 
 La reunión se centró en la organización del proyecto de la asignatura, la configuración del entorno de desarrollo y la identificación de requisitos para el primer bloque del trabajo teórico. Se dedicó una parte inicial a acordar la versión de Visual Studio a utilizar debido a problemas de licencias y compatibilidad.
 
