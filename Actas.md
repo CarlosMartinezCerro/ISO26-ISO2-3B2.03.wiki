@@ -74,8 +74,6 @@ Se necesita validación del profesor antes de avanzar con algunas decisiones de 
 
 # ACTA 2 - REVISIÓN DE CASOS DE USO Y PRIORIZACIÓN
 
-## Resumen de la reunión
-
 ### Asistentes
 Ana
 
@@ -88,6 +86,8 @@ Alejandro
 Roberto
  
 David
+
+## Resumen de la reunión
 
 La reunión se centró en la revisión de los casos de uso elaborados a partir de los requisitos identificados en reuniones anteriores. El equipo analizó el diagrama de casos de uso desarrollado hasta el momento, detectando algunos aspectos que requerían validación por parte del profesor antes de continuar con su refinamiento.
 
