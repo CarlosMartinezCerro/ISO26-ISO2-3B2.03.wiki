@@ -171,6 +171,8 @@ Finalmente, se recopilaron diferentes dudas sobre la relación entre requisitos 
 
 
 
+
+
 # ACTA 3 - REVISIÓN DE CASOS DE USO Y PLANIFICACIÓN
 
 ### Asistentes
