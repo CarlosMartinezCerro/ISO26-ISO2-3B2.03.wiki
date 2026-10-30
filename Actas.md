@@ -1,6 +1,14 @@
 # ACTA 1-PLANIFICACIÓN DEL TRABAJO 
 ### Resumen de la reunión
 
+### Asistentes
+Ana
+Carlos
+Lucas
+Alejandro
+Roberto 
+David
+
 La reunión se centró en la organización del proyecto de la asignatura, la configuración del entorno de desarrollo y la identificación de requisitos para el primer bloque del trabajo teórico. Se dedicó una parte inicial a acordar la versión de Visual Studio a utilizar debido a problemas de licencias y compatibilidad.
 
 Posteriormente, el equipo revisó el enunciado del proyecto de gestión de radiodiagnóstico e imagen médica, analizando los distintos tipos de usuarios (pacientes, médicos, personal administrativo y administradores) y extrayendo requisitos funcionales para transformarlos posteriormente en casos de uso.
@@ -61,6 +69,14 @@ Se necesita validación del profesor antes de avanzar con algunas decisiones de 
 # ACTA 2 - REVISIÓN DE CASOS DE USO Y PRIORIZACIÓN
 
 ## Resumen de la reunión
+
+### Asistentes
+Ana
+Carlos
+Lucas
+Alejandro
+Roberto 
+David
 
 La reunión se centró en la revisión de los casos de uso elaborados a partir de los requisitos identificados en reuniones anteriores. El equipo analizó el diagrama de casos de uso desarrollado hasta el momento, detectando algunos aspectos que requerían validación por parte del profesor antes de continuar con su refinamiento.
 
