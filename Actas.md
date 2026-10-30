@@ -171,7 +171,7 @@ Finalmente, se recopilaron diferentes dudas sobre la relación entre requisitos 
 
 
 
-## ACTA 3 - REVISIÓN DE CASOS DE USO Y PLANIFICACIÓN
+# ACTA 3 - REVISIÓN DE CASOS DE USO Y PLANIFICACIÓN
 
 ### Asistentes
 * Ana María Gamarra Muñoz
@@ -216,3 +216,6 @@ Contribuir a la corrección de los casos de uso junto con Lucas. Revisar los eje
 
 #### Todo el equipo
 Rellenar de forma colaborativa el documento Excel con las estimaciones de esfuerzo para cada caso de uso en sus respectivas fases (Análisis, Diseño, Implementación, Pruebas).
+
+### Riesgos y dudas identificadas
+Falta confirmar con los apuntes la estructura exacta de las iteraciones inicial y final[cite: 1]. Además, existe el riesgo de penalización por unificar en la estimación las horas de cliente y servidor, y dudas sobre si el evaluador dará por válidas las relaciones `extend` y la división de casos de uso elegida.
