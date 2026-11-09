@@ -221,3 +221,65 @@ Rellenar de forma colaborativa el documento Excel con las estimaciones de esfuer
 
 ### Riesgos y dudas identificadas
 Falta confirmar con los apuntes la estructura exacta de las iteraciones inicial y final[cite: 1]. Además, existe el riesgo de penalización por unificar en la estimación las horas de cliente y servidor, y dudas sobre si el evaluador dará por válidas las relaciones `extend` y la división de casos de uso elegida.
+ACTA 4 - REVISIÓN DE PLANIFICACIÓN, GESTIÓN DE CONFIGURACIÓN Y PREPARACIÓN DE LA IMPLEMENTACIÓN
+Asistentes
+Ana María Gamarra Muñoz
+Carlos Martínez Cerro
+Lucas Cano Jiménez
+Alejandro Gálvez García-Calvo
+Roberto Diezma Bravo
+David Utrilla Ortega
+
+Fecha: 9 de noviembre de 2026
+Hora: 21:29 h - 22:04 h (35 minutos y 24 segundos)
+Modalidad: Reunión online
+
+Resumen de la reunión
+
+La reunión se centró en revisar el estado de la planificación del proyecto, el documento de Gestión de la Configuración y los requisitos funcionales y no funcionales, con el objetivo de preparar el inicio de la implementación.
+
+Se revisaron la planificación y las iteraciones definidas. Se detectó la necesidad de actualizar algunas descripciones, corregir el reparto de requisitos entre iteraciones y ajustar las estimaciones de esfuerzo y horas. También se debatió cómo afectaría a la planificación general la incorporación de nuevos requisitos funcionales.
+
+Se revisó el documento de Gestión de la Configuración y se analizó la inclusión de requisitos no funcionales de calidad, mantenibilidad y fiabilidad, así como la estrategia de releases y de ramas. Por último, se confirmó que la implementación debe empezar siguiendo estrictamente el orden de la planificación.
+
+Acuerdos alcanzados
+Planificación
+Actualizar la planificación para reflejar correctamente los nuevos requisitos.
+Mantener la coherencia entre documentación, planificación e implementación.
+Iniciar progresivamente la implementación respetando las iteraciones definidas en la planificación.
+Requisitos y calidad
+Reflejar en la documentación que los requisitos no funcionales (calidad, mantenibilidad y fiabilidad) suponen un aumento de las horas previstas de implementación y pruebas.
+Justificar documentalmente el incremento de horas derivado de dichos requisitos.
+Gestión de configuración
+Revisar y simplificar el documento de Gestión de la Configuración: revisar el formato, reducir la apariencia de contenido generado automáticamente, sustituir algunas tablas por redacción más natural y revisar el plan de versiones y releases.
+Verificar que estén presentes todos los apartados exigidos por la documentación de la asignatura.
+Versiones y releases
+Realizar una primera release al finalizar la línea base del sistema y una segunda al finalizar el desarrollo completo (propuesta inicial).
+Aclarar la estrategia de versiones y releases, y revisar la estrategia de ramas, pull requests e integración antes de comenzar el desarrollo completo.
+Inicio de la implementación
+Cada integrante desarrollará los casos de uso asignados en las iteraciones correspondientes, incluyendo las pruebas asociadas.
+Utilizar ramas independientes e integrar mediante pull requests antes de fusionar en la rama principal.
+Tareas pendientes
+Carlos
+Actualizar la planificación del proyecto.
+Incorporar los nuevos requisitos funcionales.
+Revisar la distribución del esfuerzo y de las iteraciones.
+Verificar y corregir posibles inconsistencias en las horas planificadas.
+Ana
+Documentar el impacto de los requisitos no funcionales sobre la planificación.
+Actualizar el documento de calidad justificando el incremento de esfuerzo y pruebas.
+David
+Investigar el flujo de trabajo con ramas, pull requests y Git.
+Revisar la estructura de la wiki del proyecto.
+Estudiar el inicio de la implementación.
+Roberto, Lucas y Alejandro
+Revisar el documento de Gestión de la Configuración.
+Adaptar formato y redacción.
+Reducir los elementos excesivamente automatizados y adecuarlos al estilo del resto de la documentación.
+Riesgos y dudas identificadas
+La incorporación de nuevos requisitos funcionales puede afectar a la planificación general y a las estimaciones de esfuerzo.
+Existe el riesgo de incoherencia entre la planificación teórica y la implementación práctica.
+La estrategia de releases y ramas todavía es provisional y debe aclararse antes del desarrollo intensivo.
+Hay que comprobar que el documento de Gestión de la Configuración cumple todos los apartados exigidos por la asignatura.
+
+Sin más asuntos que tratar, se da por finalizada la reunión a las 22:04 horas.
