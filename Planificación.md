@@ -10,7 +10,7 @@ Redacta el acta: (rellenar)
 3. Desviaciones respecto al calendario.
 
 ## 1. Asignación de casos de uso (iteración 1, fase de elaboración)
-Según la planificación PUD (versión 2, con requisitos de calidad). Cada persona desarrolla un grupo funcional completo (cliente y servidor).
+Según la planificación PUD. Cada persona desarrolla un grupo funcional completo (cliente y servidor).
 
 | Responsable | Caso de uso | Horas |
 |---|---|---|
