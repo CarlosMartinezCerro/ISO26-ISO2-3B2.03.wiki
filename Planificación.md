@@ -21,7 +21,9 @@ Según la planificación PUD. Cada persona desarrolla un grupo funcional complet
 | Carlos | CdU 16 Crear informe | 3 | 5 | 6 | 7 | 6 | 27 |
 | Ana | CdU 25 Asignar cita solicitada | 3 | 5 | 7 | 8 | 7 | 30 |
 | Total | | 16 | 24 | 30 | 36 | 30 | 136 |
-Esfuerzo de la iteración: 136 horas. Coste: 2.720 €. Duración prevista: 4 días (9 a 12 de noviembre de 2026).
+
+
+Esfuerzo de la iteración: 136 horas. Coste: 2.720 €. Duración prevista: 4 días 
 
 Cada responsable crea su issue en el Kanban con la plantilla del equipo y trabaja en su rama `feature/cdu<n>`, desde `develop`.
 ## Acuerdos 
