@@ -337,7 +337,7 @@ El equipo acordó la estructura de paquetes del proyecto bajo el patrón Modelo-
 * Generar y subir el acta de la reunión a la Wiki del repositorio.
 
 ### Roberto
-* Finalizar la implementación de su caso de uso de la Iteración 1 y subirlo a `develop`[cite: 1].
+* Finalizar la implementación de su caso de uso de la Iteración 1 y subirlo a `develop`.
 
 ### Ana y Alejandro
 * Revisar la integración de la base de datos MySQL en sus respectivos casos de uso (creación y consulta) y ajustar la cobertura de los tests unitarios.
