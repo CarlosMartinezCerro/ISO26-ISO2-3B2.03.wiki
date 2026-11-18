@@ -302,13 +302,13 @@ Alejandro Gálvez García-Calvo
 
 Roberto Diezma Bravo
 
-David Utrilla Ortega[cite: 1]
+David Utrilla Ortega
 
 ### Resumen de la reunión
 
-La reunión se centró en definir las decisiones técnicas clave para el desarrollo de las primeras iteraciones del proyecto (ISO 2) y en unificar los criterios de trabajo sobre el repositorio de GitHub[cite: 1]. 
+La reunión se centró en definir las decisiones técnicas clave para el desarrollo de las primeras iteraciones del proyecto (ISO 2) y en unificar los criterios de trabajo sobre el repositorio de GitHub. 
 
-El equipo acordó la estructura de paquetes del proyecto bajo el patrón Modelo-Vista-Controlador (MVC), la comunicación cliente-servidor mediante una API REST utilizando Javalin, y el uso de MySQL como sistema gestor de base de datos, recurriendo a simulaciones (*mockeo*) para los sistemas externos[cite: 1]. Asimismo, se revisó el estado de las iteraciones 1 y 2, los requisitos de cobertura de pruebas unitarias y el procedimiento correcto para gestionar y cerrar las *issues* (padre e hijas) mediante *Pull Requests* en el tablero de GitHub[cite: 1].
+El equipo acordó la estructura de paquetes del proyecto bajo el patrón Modelo-Vista-Controlador (MVC), la comunicación cliente-servidor mediante una API REST utilizando Javalin, y el uso de MySQL como sistema gestor de base de datos, recurriendo a simulaciones (*mockeo*) para los sistemas externos[cite: 1]. Asimismo, se revisó el estado de las iteraciones 1 y 2, los requisitos de cobertura de pruebas unitarias y el procedimiento correcto para gestionar y cerrar las *issues* (padre e hijas) mediante *Pull Requests* en el tablero de GitHub.
 
 ## Acuerdos alcanzados
 
@@ -316,37 +316,37 @@ El equipo acordó la estructura de paquetes del proyecto bajo el patrón Modelo-
 * Adoptar la estructura de paquetes MVC organizada por bloques funcionales (vista, controlador, cita, informe, paciente, etc.), tomando como referencia la implementación ya subida a `develop`.
 * Implementar la comunicación entre cliente y servidor mediante una API REST utilizando el framework **Javalin**.
 * Utilizar **MySQL** para la persistencia de datos cuando los casos de uso requieran conservar información entre ejecuciones o compartirla entre módulos (manteniendo almacenamiento en memoria para casos aislados de la primera iteración si así lo permite su diseño).
-* Simular las respuestas de los sistemas externos (como el historial clínico) mediante técnicas de *mockeo* o una base de datos simulada independiente[cite: 1].
+* Simular las respuestas de los sistemas externos (como el historial clínico) mediante técnicas de *mockeo* o una base de datos simulada independiente.
 
 ### Control de versiones y flujo en GitHub
 * Subir los casos de uso a la rama `develop` únicamente cuando estén completamente terminados.
 * Respetar el orden de las iteraciones: no integrar código de la Iteración 2 en `develop` hasta que todos los miembros hayan finalizado y subido su parte de la Iteración 1.
 * Actualizar el tablero de *Projects* en GitHub moviendo las *issues* activas a la columna *In Progress*.
-* Utilizar comandos de cierre automático (`Closes #<id>`) en la descripción de los *Pull Requests* para cerrar las *issues* hijas, recordando cerrar manualmente la *issue* padre una vez completada la tarea[cite: 1].
+* Utilizar comandos de cierre automático (`Closes #<id>`) en la descripción de los *Pull Requests* para cerrar las *issues* hijas, recordando cerrar manualmente la *issue* padre una vez completada la tarea.
 
 ### Calidad y pruebas
-* Mantener el objetivo de cobertura de código de los tests unitarios entre el **75% mínimo** y el **85% recomendado** según las indicaciones de la profesora[cite: 1].
+* Mantener el objetivo de cobertura de código de los tests unitarios entre el **75% mínimo** y el **85% recomendado** según las indicaciones de la profesora.
 
 ## Tareas pendientes
 
 ### David
-* Actualizar y subir el documento de decisiones arquitectónicas (*decisions*) incluyendo la API REST con Javalin, la estructura de paquetes y MySQL[cite: 1].
+* Actualizar y subir el documento de decisiones arquitectónicas (*decisions*) incluyendo la API REST con Javalin, la estructura de paquetes y MySQL.
 
 ### Lucas
 * Adaptar la estructura de su código a la plantilla subida a `develop` y subir su caso de uso de la Iteración 1.
-* Generar y subir el acta de la reunión a la Wiki del repositorio[cite: 1].
+* Generar y subir el acta de la reunión a la Wiki del repositorio.
 
 ### Roberto
 * Finalizar la implementación de su caso de uso de la Iteración 1 y subirlo a `develop`[cite: 1].
 
 ### Ana y Alejandro
-* Revisar la integración de la base de datos MySQL en sus respectivos casos de uso (creación y consulta) y ajustar la cobertura de los tests unitarios[cite: 1].
+* Revisar la integración de la base de datos MySQL en sus respectivos casos de uso (creación y consulta) y ajustar la cobertura de los tests unitarios.
 
 ### Todo el equipo
 * Completar y subir todos los casos de uso pendientes de la Iteración 1 antes de proceder a integrar la Iteración 2.
-* Revisar las *Pull Requests* pendientes en GitHub con contexto antes de aprobarlas y actualizar el estado de las *issues* en el tablero[cite: 1].
+* Revisar las *Pull Requests* pendientes en GitHub con contexto antes de aprobarlas y actualizar el estado de las *issues* en el tablero.
 
 ## Riesgos y dudas identificadas
 * **Persistencia e integración:** Existen dudas sobre cómo afectará el paso de almacenamiento en memoria a MySQL en los casos de uso que interactúan entre sí (por ejemplo, crear y consultar imágenes/informes) y si será necesario refactorizar código al unificar el proyecto.
 * **Cobertura de tests:** Dificultad para alcanzar el 75%-85% de cobertura automática en clases vinculadas a la interfaz gráfica o ventanas que requieren interacción manual del usuario.
-* **Entorno local:** Problemas de sincronización con carpetas alojadas en OneDrive que interfieren con la ejecución local y las herramientas de desarrollo[cite: 1].
+* **Entorno local:** Problemas de sincronización con carpetas alojadas en OneDrive que interfieren con la ejecución local y las herramientas de desarrollo.
