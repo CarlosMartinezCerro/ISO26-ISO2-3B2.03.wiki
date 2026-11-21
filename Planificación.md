@@ -1,13 +1,12 @@
 # Acta de reunión: Asignación de casos de uso, iteración 1
 
-Fecha: (rellenar)
-Asistentes: (rellenar)
-Redacta el acta: (rellenar)
+Fecha: 11/11/2026
+Asistentes: Carlos, Ana, Lucas, Alejandro, David, Roberto
+
 
 ## Orden del día
 1. Asignación de casos de uso de la iteración 1 según la planificación PUD.
-2. Estado del repositorio y de las ramas.
-3. Desviaciones respecto al calendario.
+
 
 ## 1. Asignación de casos de uso (iteración 1, fase de elaboración)
 Según la planificación PUD. Cada persona desarrolla un grupo funcional completo (cliente y servidor).
