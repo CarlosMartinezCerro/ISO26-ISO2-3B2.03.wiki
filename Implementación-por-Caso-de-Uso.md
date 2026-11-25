@@ -87,7 +87,7 @@ Requisito: RF-08
 Rama: `feature/CdU13-solicitar-prueba-seguimiento`
 Issue: #58
 
-###CdU13-solicitar-prueba-seguimiento
+# CdU13-solicitar-prueba-seguimiento
 ## Índice
 1. Descripción.
 2. Actores, precondiciones y postcondiciones.
