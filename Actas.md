@@ -350,3 +350,66 @@ El equipo acordó la estructura de paquetes del proyecto bajo el patrón Modelo-
 * **Persistencia e integración:** Existen dudas sobre cómo afectará el paso de almacenamiento en memoria a MySQL en los casos de uso que interactúan entre sí (por ejemplo, crear y consultar imágenes/informes) y si será necesario refactorizar código al unificar el proyecto.
 * **Cobertura de tests:** Dificultad para alcanzar el 75%-85% de cobertura automática en clases vinculadas a la interfaz gráfica o ventanas que requieren interacción manual del usuario.
 * **Entorno local:** Problemas de sincronización con carpetas alojadas en OneDrive que interfieren con la ejecución local y las herramientas de desarrollo.
+
+
+
+# ACTA 6 - VERSIONADO, PLANIFICACIÓN DE RELEASES Y COBERTURA DE PRUEBAS
+
+### Asistentes
+Ana María Gamarra Muñoz
+
+Carlos Martínez Cerro
+
+Lucas Cano Jiménez
+
+Alejandro Gálvez García-Calvo
+
+Roberto Diezma Bravo
+
+David Utrilla Ortega
+
+### Resumen de la reunión
+
+La reunión se centró en analizar los problemas de versionado detectados durante las dos primeras iteraciones del proyecto (ISO 2) y en definir el procedimiento correcto para gestionar las versiones del `pom` padre y las *releases* en GitHub. Asimismo, se acordó rehacer la planificación inicial para contemplar releases intermedias en lugar de una única release final, establecer como hito la publicación de la versión **v1.0.0** al término de las dos primeras iteraciones (prevista para el **29/11/2026**), rehacer el *testing* de ambas iteraciones para cumplir con la cobertura *pairwise* y de decisiones, y justificar las desviaciones en las imputaciones de horas reales frente a las planificadas.
+
+## Acuerdos alcanzados
+
+### Versionado y flujo en GitHub
+* Se constató que en las dos primeras iteraciones se sobreescribió la misma versión, ya que se partía de `develop` con una versión idéntica. Se deja lo ya subido tal como está y se aplica el procedimiento corregido a partir de ahora.
+* En las *releases*, modificar únicamente el `pom` padre.
+* Antes de abrir una *Pull Request*, revisar las PR activas para que se actualice la versión del `pom` correspondiente.
+* Hacer un `pull` de `develop` para disponer de la última versión y actualizarla antes de integrar cambios.
+* Modificar la versión en la *issue* al final, cuando ya se conozca la versión resultante.
+* Criterio de versionado: un caso de uso se corresponde con una funcionalidad y su incorporación sube el número *minor* de la versión.
+
+### Planificación de releases
+* Rehacer la planificación inicial para contemplar varias *releases* intermedias y no únicamente la release final.
+* Fijar la primera release, **v1.0.0**, al finalizar las dos primeras iteraciones, planificada para el **29/11/2026**.
+
+### Calidad y pruebas
+* Rehacer el *testing* de las dos primeras versiones para cumplir con la cobertura *pairwise* y la cobertura de decisiones.
+* Documentar en la Wiki del repositorio cómo se ha realizado el *testing* de cada caso de uso.
+
+### Imputaciones de horas
+* Las horas reales imputadas serán menores que las planificadas. Justificarlo por:
+  * El uso de IA durante el desarrollo.
+  * La planificación está pensada para una jornada de 40 horas semanales y el equipo dispone de menos tiempo.
+  * La unidad mínima de tiempo establecida en la planificación es de 1 hora, pero una tarea puede requerir solo media hora, permitiendo comenzar la siguiente disciplina dentro de la misma hora.
+
+## Tareas pendientes
+
+### Carlos
+* Realizar la release v1.0.0 el 29/11/2026
+
+### Todo el equipo
+* Aplicar el nuevo procedimiento de versionado en las próximas *Pull Requests*: revisar PR activas, hacer `pull` de `develop`, actualizar la versión del `pom` padre y modificar la versión en la *issue* al final.
+* Rehacer la planificación inicial incorporando releases intermedias, con la v1.0.0 fijada para el 29/11/2026.
+* Rehacer el *testing* de las dos primeras versiones para alcanzar la cobertura *pairwise* y de decisiones.
+* Documentar en la Wiki el procedimiento de *testing* seguido en cada caso de uso.
+* Justificar en las imputaciones la diferencia entre horas reales y planificadas según los criterios acordados.
+
+## Riesgos y dudas identificadas
+* **Versionado:** El solapamiento de versiones en las dos primeras iteraciones obliga a asumir lo ya subido y corregir el flujo a partir de ahora, con el riesgo de inconsistencias mientras no se complete la primera release v1.0.0.
+* **Planificación:** La redefinición de releases intermedias puede afectar a las fechas y dependencias ya establecidas, especialmente con el hito del 29/11/2026.
+* **Cobertura de pruebas:** Alcanzar la cobertura *pairwise* y de decisiones exige rehacer el *testing* de ambas iteraciones, lo que puede retrasar la integración de la Iteración 2.
+* **Imputaciones:** La menor dedicación horaria y el uso de IA generan desviaciones frente a la planificación que deben quedar justificadas de forma homogénea en todo el equipo.
