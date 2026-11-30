@@ -1,1 +1,40 @@
-.
+## Uso de IA y criterio de imputación
+
+En el desarrollo hemos usado IA (Claude Code) como apoyo en todas las disciplinas: redacción de requisitos y análisis, propuesta de diseño, generación de código, diseño de los casos de prueba (clases de equivalencia, valores límite, conjetura de errores, each use y pairwise con PICT) y código JUnit. Por eso las horas reales están por debajo del esfuerzo previsto en la planificación.
+
+Las horas imputadas son sobre todo de **revisión de lo que produjo la IA**:
+- Comprobar que los requisitos, el análisis y el diseño se ajustaban al enunciado y a las decisiones del equipo (DECISIONS.md).
+- Revisar el código y que siguiera la estructura MVC acordada.
+- Comprobar que el diseño de pruebas aplicaba solo las técnicas de la teoría (T.4).
+- Revisar los fallos que encontraron los tests y decidir cuáles se corregían y cuáles quedaban pendientes del equipo.
+- Ejecutar `mvn verify`, resolver los conflictos con develop y preparar los PR.
+
+En cada PR se indica qué hizo la IA y qué revisamos nosotros.
+
+## Iteración 1
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req13 | CdU22 | Dar alta paciente | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req13 | CdU22 | Dar alta paciente | 1 | 0,5 | 1 | 1,5 | 3 | 4 | 10 |
+
+## Iteración 2
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 0,5 | 1,5 | 2 | 4 | 5 | 13 |
