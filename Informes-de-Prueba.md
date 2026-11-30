@@ -19,6 +19,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | servidor 86 % · cliente 81 % | ✔ BUILD SUCCESS |
 | [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | servidor 86 % · cliente 79 % | ✔ BUILD SUCCESS |
+| [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 
 ---
 
@@ -137,3 +138,33 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | Regresión | El CU11 hacía que `solicitar` (CdU13) aceptara respuestas con campos desconocidos; lo detectaron 3 tests del CdU13 | ✔ Corregido |
 
 **Resultado:** primera ejecución 143 correctas y 7 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 170 de 170. `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · reglas de JaCoCo cumplidas · cobertura: servidor 86 % (paquete prueba 98 %) · cliente 79 % (paquete prueba 98 %).
+
+---
+
+## CdU25
+**Asignar cita solicitada (RF-18)** · [Ver implementación](Implementación-por-caso-de-uso#cdu25--asignar-cita-solicitada-rf-18) · Diseño: `docs/testing/CdU25-diseno-pruebas.md` · Issue #94
+
+**Clases de prueba**
+| Módulo | Clase | Técnica |
+|---|---|---|
+| Servidor | `ServicioCitasImplCdU25Test` | Each use, pairwise, decisiones, MC/DC |
+| Servidor | `ControladorCitasCdU25Test` | Pairwise, each use |
+| Servidor | `CitaRepositorioEnMemoriaCdU25Test` | Pairwise, decisiones |
+| Servidor | `SolicitudRepositorioEnMemoriaCdU25Test` | Each use |
+| Cliente | `ControladorAsignarCitaImplCdU25Test` | Pairwise, each use |
+| Cliente | `ClienteCitasHttpCdU25Test` | Each use, pairwise, conjetura de errores |
+| Cliente | `VentanaAsignarCitaCdU25Test` | Each use, pairwise, valores límite |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | El servidor no recortaba la sala ni el id: `␣SALA-RX-1␣` permitía dos citas a la vez en la misma sala | ✔ Corregido |
+| PF-2 | No hay longitud máxima de la sala (la columna es VARCHAR(255)) | ⏸ Pendiente del equipo |
+| PF-3 | Si fallaba marcar la solicitud como citada, la cita quedaba guardada | ✔ Corregido |
+| PF-4 | `sala-rx-1` y `SALA-RX-1` se tratan como salas distintas | ⏸ Pendiente del equipo |
+| PF-5 | Respuesta vacía o `null` del servidor no tratada | ✔ Corregido |
+| PF-6 | URL del servidor sin `http://` no tratada | ✔ Corregido |
+| PF-7 | La ventana aceptaba fechas inexistentes (31/02) y, con Windows en inglés, leía 03/12/2026 como 12 de marzo | ✔ Corregido |
+| PF-8 | La hora 24:00 se leía como las 00:00 del mismo día | ✔ Corregido |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 308 tests nuevos (161 servidor, 147 cliente) · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos · cobertura de `ServicioCitasImpl`: 100 % de líneas y ramas.
