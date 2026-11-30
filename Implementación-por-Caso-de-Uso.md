@@ -291,7 +291,7 @@ Issue: #58
   - `informe/`: `ClienteHistorialPruebasHttp`, `ClienteHistorialPruebas`, `PruebaHistorica`, `ResultadoHistorialPruebas`.
   - `controlador/`: `ControladorHistorialPruebasImpl`.
   - `vista/`: `VentanaHistorialPruebas` (JavaFX), arrancada desde `AplicacionCliente`.
-- **Ramas y PR:** iteración 1: `feature/cdu10-consultar-pruebas-historicas` · PR #46 (servidor) y #47 (cliente). Iteración 2 (se completa el caso de uso y se diseñan las pruebas): `feature/CdU10-pruebas` · PR #___
+- **Ramas y PR:** iteración 1: `feature/cdu10-consultar-pruebas-historicas` · PR #46 (servidor) y #47 (cliente). Iteración 2 (se completa el caso de uso y se diseñan las pruebas): `feature/CdU10-pruebas` · PR #93
 - **Versión del módulo:** servidor ___ · cliente ___
 - **Datos de prueba:** DNI `12345678Z` (ficticio).
 
@@ -438,7 +438,7 @@ El desarrollo se hace en ramas `feature/` creadas desde `develop` y entra por pu
   - `prueba/`: `ClienteConsultaSeguimientos`, `SeguimientoPeriodico`, `ResultadoConsultaSeguimientos`; método `consultarSeguimientos` en `ClienteSeguimientosHttp` (CdU13).
   - `controlador/`: `ControladorConsultarSeguimientosImpl`.
   - `vista/`: `VentanaConsultarSeguimientos` (JavaFX), arrancada desde `AplicacionCliente`.
-- **Rama y PR:** `feature/CdU11-consultar-prueba-seguimiento` · PR #___ · issues #64 (#62 servidor, #63 cliente)
+- **Rama y PR:** `feature/CdU11-consultar-prueba-seguimiento` · PR #92 · issues #64 (#62 servidor, #63 cliente)
 - **Versión del módulo:** servidor 0.13.0 · cliente 0.13.0
 - **Datos de prueba:** DNI `12345678Z`, inicio `31/01/2027` (ficticios).
 
