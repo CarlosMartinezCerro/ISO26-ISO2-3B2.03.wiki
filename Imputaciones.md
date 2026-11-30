@@ -19,6 +19,8 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req13 | CdU22 | Dar alta paciente | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
 | Req5 | CdU10 | Consultar historial de pruebas | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+| Req16 | CdU25 | Asignar cita solicitada | 1 | 3 | 5 | 7 | 8 | 7 | 30 |
+
 
 **Esfuerzo real**
 
@@ -26,6 +28,8 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req13 | CdU22 | Dar alta paciente | 1 | 0,5 | 1 | 1,5 | 3 | 4 | 10 |
 | Req5 | CdU10 | Consultar historial de pruebas | 1 | 0,5 | 1 | 1 | 3 | 3,5 | 9 |
+| Req16 | CdU25 | Asignar cita solicitada | 1 | 1 | 2 | 2 | 6 | 6 | 17 |
+
 
 ## Iteración 2
 
