@@ -1,19 +1,17 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/abcd1234-..." alt="RadioSESCAM" width="640"/>
+  <img src="https://github.com/user-attachments/assets/1f2c9a20-0f58-47e7-b5e8-bcacae9d8c9c" alt="RadioSESCAM" width="600"/>
 </p>
-<img width="1568" height="448" alt="image" src="https://github.com/user-attachments/assets/1f2c9a20-0f58-47e7-b5e8-bcacae9d8c9c" />
+
+---
 
 ## ✨ Por qué RadioSESCAM
 
-| | |
+| Ventaja | Qué significa |
 |---|---|
 | 📅 **Citas que encajan** | Nada de salas ocupadas ni citas fuera de horario: el sistema lo comprueba por ti antes de guardar nada. |
 | 🔁 **Seguimientos que no se olvidan** | El médico indica cada cuánto hay que repetir una prueba y RadioSESCAM prepara las siguientes citas. |
 | 🔍 **Todo el historial, de un vistazo** | Pruebas hechas, pendientes, informes e imágenes de cada paciente en una sola pantalla. |
 | 🛡️ **Datos en los que confiar** | Cada dato se valida antes de entrar, y cada cambio deja rastro. |
-
----
-
 ## 👩‍⚕️ Pensado para todo el servicio
 
 | Quién | Qué hace con RadioSESCAM |
