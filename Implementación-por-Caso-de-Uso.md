@@ -231,3 +231,299 @@ Issue: #58
   - **Sin caso de prueba:** PX-8 (generación de las citas). Depende de unificar con el CdU12 y el CdU25.
 - **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 565 tests (3 omitidos) · cliente 531 tests (módulos completos).
 - **Informe completo:** página «Informes de pruebas».
+
+---
+
+## CdU10 – Consultar pruebas históricas (RF-04)
+
+### 1. Requisitos
+- **RF-04:** «El sistema debe permitir a los pacientes consultar el historial de pruebas realizadas.»
+- **Actor:** usuario de historial (paciente o médico)
+- **Precondiciones:** el paciente está registrado (CdU22). Las pruebas realizadas tienen imagen (CdU17) y las solicitadas están registradas (CdU25/CU12).
+- **Flujo principal:**
+  1. El usuario abre «CdU10 · Consultar pruebas históricas», escribe el DNI del paciente y pulsa «Consultar historial».
+  2. El cliente envía la consulta al servidor (`GET /historial?dniPaciente=`).
+  3. El servidor valida el DNI y reúne las pruebas realizadas (imágenes, con su informe y referencia PACS) y las solicitadas (con su estado).
+  4. El servidor las ordena de la más reciente a la más antigua; las que no tienen fecha van al final.
+  5. El cliente muestra las pruebas en una tabla.
+- **Flujos alternativos:**
+  - DNI vacío o en blanco → el cliente avisa sin llamar al servidor; si llega al servidor, este lo rechaza con un mensaje (400).
+  - El paciente no tiene pruebas → se informa con un mensaje y la tabla queda vacía.
+  - Falla la base de datos → el servidor responde con un error genérico, sin detalles internos.
+  - No hay conexión o la respuesta está vacía → se muestra un error de conexión y la tabla no cambia.
+- **Postcondiciones:** no se modifica ningún dato (es una consulta).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaHistorialPruebas | Interfaz (boundary) | Recoger el DNI y mostrar las pruebas o el error |
+| ControladorHistorialPruebas (cliente) | Control | Enviar la consulta y decidir qué muestra la vista |
+| ControladorHistorialPruebas (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioHistorialPruebas | Control | Validar el DNI, reunir imágenes y solicitudes y ordenarlas |
+| ImagenRepositorio (CdU17) | Entidad | Buscar las imágenes del paciente (pruebas realizadas) |
+| SolicitudRepositorio (CdU25) | Entidad | Buscar las solicitudes del paciente (pruebas solicitadas) |
+| PruebaHistorica | Entidad | Una prueba del historial con su estado, informe, referencia PACS y fecha |
+
+**Modelo de análisis**
+
+<img width="2070" height="395" alt="CdU10-analisis" src="https://github.com/user-attachments/assets/f9824df0-1f74-4a01-ab5c-c467d93bc851" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia de los casos de uso que reutiliza: MySQL o memoria (D-010).
+- **Paquetes:** `informe` (modelo), `controlador`, `vista`. Reutiliza `SolicitudRepositorio` del paquete `solicitud`.
+- **API REST:** `GET /historial?dniPaciente=` → **200** con la lista (aunque esté vacía), **400** si el DNI se rechaza (con el mensaje en `ResultadoHistorialPruebas`).
+- **Comunicación por interfaces:** `ServicioHistorialPruebas`, `ImagenRepositorio`, `SolicitudRepositorio`, `ClienteHistorialPruebas`, `ControladorHistorialPruebas`, `VistaHistorialPruebas`.
+- **Reutilización:** el servidor comparte la misma instancia de `ImagenRepositorio` con el CdU17/CdU19 y de `SolicitudRepositorio` con el CdU25, para que el historial vea lo que crean esos casos de uso. `DniPacienteInvalidoException` y el mensaje de sin conexión del CdU10 los reutiliza el CdU11.
+
+**Modelo de diseño**
+
+<img width="3571" height="1015" alt="CdU10-diseno" src="https://github.com/user-attachments/assets/e332463c-2107-42d7-96be-d89aa201aa30" />
+
+**Diagrama de secuencia**
+
+<img width="2214" height="1023" alt="CdU10-secuencia" src="https://github.com/user-attachments/assets/e7186d19-67a9-4bf5-b81b-645617b98fc0" />
+
+### 4. Implementación
+- **Servidor:**
+  - `informe/`: `ServicioHistorialPruebasImpl`, `ServicioHistorialPruebas`, `PruebaHistorica`, `ResultadoHistorialPruebas`, `DniPacienteInvalidoException`. Se añadió `buscarPorPaciente` a `ImagenRepositorio` y a `SolicitudRepositorio`.
+  - `controlador/`: `ControladorHistorialPruebas`, `RutasHistorialPruebas`.
+- **Cliente:**
+  - `informe/`: `ClienteHistorialPruebasHttp`, `ClienteHistorialPruebas`, `PruebaHistorica`, `ResultadoHistorialPruebas`.
+  - `controlador/`: `ControladorHistorialPruebasImpl`.
+  - `vista/`: `VentanaHistorialPruebas` (JavaFX), arrancada desde `AplicacionCliente`.
+- **Ramas y PR:** iteración 1: `feature/cdu10-consultar-pruebas-historicas` · PR #46 (servidor) y #47 (cliente). Iteración 2 (se completa el caso de uso y se diseñan las pruebas): `feature/CdU10-pruebas` · PR #___
+- **Versión del módulo:** servidor ___ · cliente ___
+- **Datos de prueba:** DNI `12345678Z` (ficticio).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU10-diseno-pruebas.md`, más el modelo PICT `CdU10-SH`.
+- **Clases de prueba:**
+  - Servidor: `ServicioHistorialPruebasImplCdU10Test`, `ControladorHistorialPruebasCdU10Test` y la prueba de integración `RutasHistorialPruebasTest`.
+  - Cliente: `ControladorHistorialPruebasImplCdU10Test`, `ClienteHistorialPruebasHttpCdU10Test`, `VentanaHistorialPruebasCdU10Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (mensaje en plural con una sola prueba), PF-2 (un fallo de la base de datos daba un 500 sin mensaje), PF-3 (DNI null en el controlador del servidor), PF-4 (respuesta vacía en el controlador del cliente).
+  - **Pendientes del equipo:** ninguno.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 142 casos del CdU10, todos correctos.
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 10: Consultar pruebas históricas
+
+Responsable: Lucas
+Iteración: 1 (fase de elaboración); completado y probado en la iteración 2
+Versión: 0.13.1
+Prioridad: 1
+Requisito: RF-04
+Ramas: `feature/cdu10-consultar-pruebas-historicas`, `feature/CdU10-pruebas`
+Issue: #18
+
+## Índice
+1. Descripción.
+2. Actores, precondiciones y postcondiciones.
+3. Flujo principal.
+4. Flujos alternativos.
+5. Implementación.
+6. Esfuerzo.
+
+## 1. Descripción
+El usuario de historial consulta todas las pruebas diagnósticas de un paciente: las que ya se han realizado, con su imagen, informe y referencia PACS, y las que están solicitadas, con su estado. Así puede ver de un vistazo qué se le ha hecho al paciente y qué tiene pendiente.
+
+## 2. Actores, precondiciones y postcondiciones
+
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Usuario de historial (paciente o médico) |
+| Precondiciones | El paciente está registrado en el sistema. |
+| Postcondiciones | Ninguna: la consulta no modifica datos. |
+
+## 3. Flujo principal
+
+| Paso | Actor | Acción |
+|---|---|---|
+| 1 | Usuario de historial | Abre la pantalla «Consultar pruebas históricas» en el cliente. |
+| 2 | Usuario de historial | Escribe el DNI del paciente y pulsa «Consultar historial». |
+| 3 | Sistema (cliente) | Comprueba que el DNI no está vacío y envía `GET /historial?dniPaciente=` al servidor. |
+| 4 | Sistema (servidor) | Busca las imágenes y las solicitudes del paciente y las ordena por fecha. |
+| 5 | Sistema (servidor) | Responde con la lista de pruebas. |
+| 6 | Sistema (cliente) | Muestra las pruebas en una tabla: tipo, estado, informe, referencia PACS y fecha. |
+
+## 4. Flujos alternativos
+
+| Paso | Situación | Respuesta del sistema |
+|---|---|---|
+| 3a | El DNI está vacío. | El cliente muestra un aviso y no envía nada. Vuelve al paso 2. |
+| 4a | El paciente no tiene pruebas. | El servidor responde con la lista vacía y el cliente lo informa con un mensaje. |
+| 4b | Falla la base de datos. | El servidor responde con un error genérico y el cliente lo muestra. |
+| 5a | El servidor no responde. | El cliente informa de que no se ha podido conectar y la tabla no cambia. |
+
+## 5. Implementación
+
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | Modelo | `PruebaHistorica` y `ServicioHistorialPruebasImpl` (reúne imágenes y solicitudes). |
+| Servidor | Controlador | Traduce el resultado y los errores en un mensaje. |
+| Servidor | Ruta | `GET /historial` |
+| Servidor | Pruebas | Pruebas unitarias y de rutas. |
+| Cliente | Pantalla | Tabla del historial (JavaFX). |
+| Cliente | Controlador | Gestiona la consulta y la respuesta del servidor. |
+| Cliente | Cliente HTTP | Envía la petición `GET /historial`. |
+| Cliente | Pruebas | Pruebas del cliente HTTP, del controlador y de la ventana. |
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 5 | 4 | 18 |
+
+Esfuerzo: 18 horas. Coste: 360 €.
+
+El desarrollo se hace en ramas `feature/` creadas desde `develop` y entra por pull request con al menos una revisión aprobada.
+
+---
+
+## CdU11 – Consultar prueba de seguimiento periódica (RF-06)
+
+### 1. Requisitos
+- **RF-06:** «El sistema debe permitir a los pacientes acceder a información sobre pruebas de seguimiento y revisiones periódicas.»
+- **Actor:** usuario de historial (paciente o médico)
+- **Precondiciones:** el paciente está registrado. Las pruebas de seguimiento las ha prescrito un médico con el CdU13.
+- **Flujo principal:**
+  1. El usuario abre «CdU11 · Consultar prueba de seguimiento periódica», escribe el DNI del paciente y pulsa «Consultar».
+  2. El cliente envía la consulta al servidor (`GET /seguimientos?dniPaciente=`).
+  3. El servidor valida el DNI y busca las pruebas de seguimiento del paciente (las del CdU13).
+  4. De cada una calcula la próxima fecha, la fecha de fin, cuántas repeticiones están citadas, el estado (en curso o finalizado) y la periodicidad en texto («Cada 2 semanas»).
+  5. El cliente muestra los seguimientos, primero los que están en curso, y las repeticiones del seleccionado.
+- **Flujos alternativos:**
+  - DNI vacío o en blanco → el cliente avisa sin llamar al servidor; si llega al servidor, este lo rechaza (400).
+  - El paciente no tiene pruebas de seguimiento → se informa con un mensaje y las tablas quedan vacías.
+  - Falla la base de datos → error genérico, sin detalles internos.
+  - No hay conexión, o la respuesta está vacía o mal formada → se muestra un error de conexión.
+- **Postcondiciones:** no se modifica ningún dato (es una consulta).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaConsultarSeguimientos | Interfaz (boundary) | Recoger el DNI y mostrar los seguimientos y sus repeticiones |
+| ControladorConsultarSeguimientos | Control | Enviar la consulta y decidir qué muestra la vista |
+| ControladorConsultaSeguimientos | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioConsultaSeguimiento | Control | Validar el DNI, resumir cada seguimiento y ordenarlos |
+| ServicioSolicitudSeguimiento (CdU13) | Control | Dar las pruebas de seguimiento del paciente |
+| SolicitudSeguimiento (CdU13) | Entidad | La prueba de seguimiento con su periodicidad y repeticiones |
+| SeguimientoPeriodico | Entidad | Resumen para la consulta: próxima fecha, fin, citadas, estado y periodicidad |
+
+**Modelo de análisis**
+
+<img width="2591" height="282" alt="CdU11-analisis" src="https://github.com/user-attachments/assets/b432229f-5dc5-4136-b402-22088fbbc351" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `prueba` (modelo, compartido con el CdU13), `controlador`, `vista`.
+- **API REST:** `GET /seguimientos?dniPaciente=` → **200** con la lista (aunque esté vacía), **400** si el DNI se rechaza. Comparte ruta con el `POST /seguimientos` del CdU13.
+- **Comunicación por interfaces:** `ServicioConsultaSeguimiento`, `ServicioSolicitudSeguimiento`, `ClienteConsultaSeguimientos`, `ControladorConsultarSeguimientos`, `VistaConsultarSeguimientos`.
+- **Reutilización (D-012):** no crea entidades ni repositorios: usa el bloque `prueba` del CdU13 y su `ServicioSolicitudSeguimiento.buscarPorPaciente`, y en el cliente añade `consultarSeguimientos` a `ClienteSeguimientosHttp`. Del CdU10 reutiliza `DniPacienteInvalidoException` y el mensaje de sin conexión. El reloj se inyecta (`Clock`) para poder probar con cualquier fecha.
+
+**Modelo de diseño**
+
+<img width="3404" height="1056" alt="CdU11-diseno" src="https://github.com/user-attachments/assets/59189f6e-ac84-455d-b79b-b85b2c93ecd1" />
+
+**Diagrama de secuencia**
+
+<img width="2102" height="1089" alt="CdU11-secuencia" src="https://github.com/user-attachments/assets/dd3cbaf1-6ae0-4cc3-a356-aa4cab1df4f6" />
+
+### 4. Implementación
+- **Servidor:**
+  - `prueba/`: `ServicioConsultaSeguimientoImpl`, `ServicioConsultaSeguimiento`, `SeguimientoPeriodico`, `ResultadoConsultaSeguimientos`.
+  - `controlador/`: `ControladorConsultaSeguimientos`, `RutasConsultaSeguimientos`.
+- **Cliente:**
+  - `prueba/`: `ClienteConsultaSeguimientos`, `SeguimientoPeriodico`, `ResultadoConsultaSeguimientos`; método `consultarSeguimientos` en `ClienteSeguimientosHttp` (CdU13).
+  - `controlador/`: `ControladorConsultarSeguimientosImpl`.
+  - `vista/`: `VentanaConsultarSeguimientos` (JavaFX), arrancada desde `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU11-consultar-prueba-seguimiento` · PR #___ · issues #64 (#62 servidor, #63 cliente)
+- **Versión del módulo:** servidor 0.13.0 · cliente 0.13.0
+- **Datos de prueba:** DNI `12345678Z`, inicio `31/01/2027` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU11-diseno-pruebas.md`, más el modelo PICT `CdU11-SS`.
+- **Clases de prueba:**
+  - Servidor: `ServicioConsultaSeguimientoImplCdU11Test`, `ControladorConsultaSeguimientosCdU11Test` y la prueba de integración `RutasConsultaSeguimientosTest`.
+  - Cliente: `ControladorConsultarSeguimientosImplCdU11Test`, `ClienteSeguimientosHttpConsultaCdU11Test`, `VentanaConsultarSeguimientosCdU11Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (cuerpo `null` del servidor), PF-2 (URL no válida que escapaba como `IllegalArgumentException`), PF-3 (DNI null en el controlador del servidor), PF-4 (respuesta vacía en el controlador del cliente). Además, una regresión en el CdU13 que causaba el CU11 (C.4 del diseño), también corregida.
+  - **Pendientes del equipo:** ninguno.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · 170 casos del CdU11, todos correctos.
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 11: Consultar prueba de seguimiento periódica
+
+Responsable: Lucas
+Iteración: 2 (fase de elaboración)
+Versión: 0.13.0
+Prioridad: 1
+Requisito: RF-06
+Rama: `feature/CdU11-consultar-prueba-seguimiento`
+Issue: #64 (#62 servidor, #63 cliente)
+
+## Índice
+1. Descripción.
+2. Actores, precondiciones y postcondiciones.
+3. Flujo principal.
+4. Flujos alternativos.
+5. Implementación.
+6. Esfuerzo.
+
+## 1. Descripción
+El usuario de historial consulta las pruebas de seguimiento periódicas de un paciente (las que prescribe un médico con el CdU13): qué prueba es, cada cuánto se repite, cuándo toca la próxima, cuántas repeticiones están ya citadas y si el seguimiento sigue en curso o ha terminado.
+
+## 2. Actores, precondiciones y postcondiciones
+
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Usuario de historial (paciente o médico) |
+| Precondiciones | El paciente está registrado. Sus pruebas de seguimiento se han prescrito con el CdU13. |
+| Postcondiciones | Ninguna: la consulta no modifica datos. |
+
+## 3. Flujo principal
+
+| Paso | Actor | Acción |
+|---|---|---|
+| 1 | Usuario de historial | Abre la pantalla «Consultar prueba de seguimiento periódica» en el cliente. |
+| 2 | Usuario de historial | Escribe el DNI del paciente y pulsa «Consultar». |
+| 3 | Sistema (cliente) | Comprueba que el DNI no está vacío y envía `GET /seguimientos?dniPaciente=` al servidor. |
+| 4 | Sistema (servidor) | Busca los seguimientos del paciente y calcula de cada uno la próxima fecha, el fin, las citadas, el estado y la periodicidad. |
+| 5 | Sistema (servidor) | Responde con la lista, primero los seguimientos en curso. |
+| 6 | Sistema (cliente) | Muestra los seguimientos y, del seleccionado, sus repeticiones con su fecha y estado. |
+
+## 4. Flujos alternativos
+
+| Paso | Situación | Respuesta del sistema |
+|---|---|---|
+| 3a | El DNI está vacío. | El cliente muestra un aviso y no envía nada. Vuelve al paso 2. |
+| 4a | El paciente no tiene pruebas de seguimiento. | El servidor responde con la lista vacía y el cliente lo informa con un mensaje. |
+| 4b | Falla la base de datos. | El servidor responde con un error genérico y el cliente lo muestra. |
+| 5a | El servidor no responde o la respuesta no es válida. | El cliente informa de que no se ha podido conectar. |
+
+## 5. Implementación
+
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | Modelo | `SeguimientoPeriodico` y `ServicioConsultaSeguimientoImpl` (resume los seguimientos del CdU13). |
+| Servidor | Controlador | Traduce el resultado y los errores en un mensaje. |
+| Servidor | Ruta | `GET /seguimientos` |
+| Servidor | Pruebas | Pruebas unitarias y de rutas. |
+| Cliente | Pantalla | Tabla de seguimientos y de repeticiones (JavaFX). |
+| Cliente | Controlador | Gestiona la consulta y la respuesta del servidor. |
+| Cliente | Cliente HTTP | `consultarSeguimientos` en `ClienteSeguimientosHttp` (`GET /seguimientos`). |
+| Cliente | Pruebas | Pruebas del cliente HTTP, del controlador y de la ventana. |
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 5 | 4 | 18 |
+
+Esfuerzo: 18 horas. Coste: 360 €.
+
+El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, creada desde la del CdU13, y entra por pull request con al menos una revisión aprobada.
+
+
