@@ -111,7 +111,39 @@
   - El cliente no accederá directamente a la base de datos.
   - Si no está definida la variable `MYSQL_URL`, el servidor usa repositorios en memoria, lo que permite ejecutar las pruebas sin base de datos.
 
-## D-011 · Versionado del proyecto y de los módulos
+## D-011 · Duración de las citas y horario del servicio
+- **Fecha:** [COMPLETAR] · **It.:** 3 · **Acta:** [COMPLETAR] · **Issue:** CdU26
+- **Contexto:** para reprogramar una cita (CdU26) hay que comprobar que la nueva fecha cabe en el horario del servicio y que no se solapa con otra cita de la misma sala. Para eso hace falta fijar cuánto dura una cita y cuál es el horario.
+- **Decisión:**
+  - Todas las citas duran **30 minutos**.
+  - El horario del servicio es de **08:00 a 20:00**: la cita tiene que empezar y terminar dentro de él (la última empieza a las 19:30).
+  - Los tres valores son constantes de `Cita`: `DURACION`, `HORA_APERTURA` y `HORA_CIERRE`.
+  - Dos citas de la misma sala se solapan si una empieza antes de que acabe la otra. Las citas consecutivas (una acaba cuando empieza la otra) no se solapan.
+- **Alternativas:**
+  - Duración distinta según el tipo de prueba: descartada de momento porque el enunciado no la indica.
+  - Valores configurables desde el principio: se deja para el CdU33 (Configurar parámetros).
+- **Motivo:** tener los valores en un único sitio evita que cada caso de uso use otros distintos.
+- **Consecuencias:**
+  - El CdU26 rechaza las citas fuera de horario (`FueraDeHorarioException`) y las que se solapan (`HuecoOcupadoException`).
+  - Los repositorios incluyen `existeSolapamiento`.
+  - Cuando se haga el CdU33, estos valores pasarán a ser configurables.
+
+## D-012 · Estados de una cita al reprogramarla
+- **Fecha:** [COMPLETAR] · **It.:** 3 · **Acta:** [COMPLETAR] · **Issue:** CdU26
+- **Contexto:** hay que decidir qué citas se pueden reprogramar y en qué estado quedan después, teniendo en cuenta que el paciente confirma la cita en el CdU2.
+- **Decisión:**
+  - Solo se pueden reprogramar las citas en estado **ASIGNADA** o **CONFIRMADA** (lista blanca). Cualquier otro estado, incluidos los que añadan otros casos de uso (como CANCELADA o REALIZADA), se rechaza con `CitaNoReprogramableException`.
+  - Una cita reprogramada **vuelve a ASIGNADA**, porque el paciente tiene que confirmar la nueva fecha (CdU2).
+  - Se guarda el historial: el motivo del último cambio y el número de reprogramaciones. Al actualizar una cita no se puede perder ese historial.
+- **Alternativas:**
+  - Lista negra de estados no reprogramables: descartada porque un estado nuevo quedaría permitido sin querer.
+  - Mantener la cita CONFIRMADA tras reprogramarla: descartada porque el paciente no ha aceptado la nueva fecha.
+- **Motivo:** la lista blanca es más segura y volver a ASIGNADA respeta el flujo de confirmación del CdU2.
+- **Consecuencias:**
+  - `Cita` incluye `motivoCambio` y `numReprogramaciones`, también en `schema.sql`.
+  - `actualizar` conserva el motivo anterior si la versión nueva no trae ninguno, y nunca baja el contador.
+  - Queda pendiente notificar al paciente la nueva fecha (CdU6).
+## D-013 · Versionado del proyecto y de los módulos
 - **Fecha:** [COMPLETAR] · **It.:** 2 · **Acta:** 6 · **Issue:** [COMPLETAR]
 - **Contexto:** las versiones se estaban pisando entre ramas: el pom padre subía sin hacer release (0.1, 0.2, 0.3) y los módulos llegaron a bajar de versión. La profesora lo señaló en la revisión del 30/11.
 - **Decisión:**
@@ -125,9 +157,9 @@
   - Release v0.1.0 publicada con la arquitectura base (PR #89).
   - La tabla de la página Planificación recoge la versión del módulo y la release de cada iteración.
 
-## D-012 · Replanificación de las iteraciones
+## D-014 · Replanificación de las iteraciones
 - **Fecha:** 30/11 · **It.:** 2 · **Acta:** [COMPLETAR] · **Issue:** [COMPLETAR]
-- **Contexto:** por cuestiones ajenas al proyecto hemos acumulado retraso respecto a la planificación de `PlanificacionPUD.xlsx` (It5 debía terminar el 30/11 y la It2 aún no estaba cerrada).
+- **Contexto:** por cuestiones ajenas al proyecto hemos acumulado retraso respecto a la planificación de `PlanificacionPUD.xlsx` (la It5 debía terminar el 30/11 y la It2 aún no estaba cerrada).
 - **Decisión:** nuevo calendario de iteraciones para llegar a la entrega del 15/12:
   - It1 e It2: martes 01/12, completas y con la wiki relacionada.
   - It3: miércoles 02/12.
