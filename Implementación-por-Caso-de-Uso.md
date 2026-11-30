@@ -545,3 +545,86 @@ El usuario de historial consulta las pruebas de seguimiento periódicas de un pa
 Esfuerzo: 18 horas. Coste: 360 €.
 
 El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, creada desde la del CdU13, y entra por pull request con al menos una revisión aprobada.
+
+## CdU25 – Asignar cita solicitada (RF-18)
+
+### 1. Requisitos
+- **RF-18:** el sistema debe permitir al personal administrativo asignar citas de las pruebas solicitadas por los médicos.
+- **Actor:** personal administrativo
+- **Precondiciones:** hay solicitudes de prueba pendientes (las crea el médico con el CdU12; mientras no estaba hecho, el servidor arranca con tres solicitudes de ejemplo). Con MySQL, el paciente de la solicitud tiene que estar dado de alta (CdU22).
+- **Flujo principal:**
+  1. El usuario abre la ventana y ve las solicitudes pendientes, ordenadas por prioridad (urgente, preferente, ordinario) (`GET /solicitudes/pendientes`).
+  2. Elige una solicitud e indica la fecha, la hora y la sala.
+  3. El cliente envía la cita al servidor (`POST /citas`).
+  4. El servidor comprueba los datos, que la solicitud siga pendiente y que la sala esté libre a esa hora; guarda la cita y marca la solicitud como citada.
+  5. El cliente muestra la confirmación y recarga la lista, en la que ya no aparece esa solicitud.
+- **Flujos alternativos:**
+  - No hay solicitud seleccionada, o la fecha o la hora están vacías o mal escritas → el cliente no envía nada y avisa.
+  - Falta un dato, o la fecha no es posterior a ahora → se rechaza con un mensaje del error.
+  - La solicitud no existe o ya tiene cita → se rechaza.
+  - La sala ya está ocupada a esa hora → se rechaza.
+  - Falla la base de datos → se rechaza con un mensaje genérico y no se guarda nada.
+  - No hay conexión con el servidor → se muestra un error de conexión.
+- **Postcondiciones:** la cita queda guardada y la solicitud pasa a CITADA. O se guardan las dos cosas o ninguna.
+- **Reglas de validación:** id de solicitud y sala obligatorios (se recortan los espacios); fecha y hora obligatorias y posteriores a ahora; fecha en formato dd/mm/aaaa y hora en formato h:mm, ambas estrictas (no se acepta el 31/02 ni las 24:00); no puede haber dos citas en la misma sala a la misma hora.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaAsignarCita | Interfaz (boundary) | Mostrar las solicitudes pendientes, recoger fecha, hora y sala y mostrar el resultado |
+| ControladorAsignarCita | Control | Pedir las solicitudes, enviar la cita y decidir qué muestra la vista |
+| ControladorCitas | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioCitas | Control | Validar los datos, comprobar que la solicitud está pendiente y que la sala está libre |
+| SolicitudPrueba | Entidad | Solicitud del médico: paciente, tipo de prueba, prioridad y estado |
+| Cita | Entidad | Cita asignada: solicitud, paciente, fecha y hora, sala y estado |
+| SolicitudRepositorio | Entidad | Buscar y guardar solicitudes |
+| CitaRepositorio | Entidad | Guardar citas y comprobar si una sala está ocupada |
+
+**Modelo de análisis**
+
+![Modelo de análisis CdU25](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/blob/develop/docs/diseno/CdU25/CdU25-analisis.png?raw=true)
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` y `solicitud` (modelo), `controlador`, `vista`.
+- **API REST:**
+  - `GET /solicitudes/pendientes` → **200** con la lista ordenada por prioridad.
+  - `POST /citas` → **201** si se asigna, **400** si se rechaza (con un mensaje en `ResultadoAsignacion`).
+- **Comunicación por interfaces:** `ServicioCitas`, `SolicitudRepositorio`, `CitaRepositorio`, `ClienteCitas`, `ControladorAsignarCita`, `VistaAsignarCita`.
+- **Reloj inyectado** (`Clock`) en el servicio, para poder probar «posterior a ahora» con instantes exactos.
+- **Fuentes de los diagramas:** `docs/diseno/CdU25/` (PlantUML).
+
+**Modelo de diseño**
+
+![Modelo de diseño CdU25](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/blob/develop/docs/diseno/CdU25/CdU25-diseno.png?raw=true)
+
+**Diagrama de secuencia**
+
+![Diagrama de secuencia CdU25](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/blob/develop/docs/diseno/CdU25/CdU25-secuencia.png?raw=true)
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioCitasImpl`, `Cita`, `DatosAsignacionCita`, `ResultadoAsignacion`, `CitaRepositorioEnMemoria`, `DatosAsignacionInvalidosException`, `SolicitudNoPendienteException`, `HuecoOcupadoException`.
+  - `solicitud/`: `SolicitudPrueba`, `PrioridadSolicitud`, `EstadoSolicitud`, `SolicitudRepositorioEnMemoria`, `SolicitudNoEncontradaException`.
+  - `controlador/`: `ControladorCitas`, `RutasCitas`.
+  - `Servidor`: arranque; usa MySQL si está definida `MYSQL_URL` y, si no, guarda en memoria.
+- **Cliente:**
+  - `cita/`: `ClienteCitasHttp`, `SolicitudPendiente`, `DatosAsignacionCita`, `ResultadoAsignacion`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorAsignarCitaImpl`.
+  - `vista/`: `VentanaAsignarCita`, arrancada desde `AplicacionCliente` (botón «CdU25 · Asignar cita solicitada»).
+- **Rama y PR:** `feature/CdU25-asignar-cita` · PR #40 · Correcciones y pruebas: `bugfix/CdU25-pruebas-y-correcciones` · PR #___ (issue #94)
+- **Versión del módulo:** servidor `0.12.1-SNAPSHOT` · cliente `0.12.1-SNAPSHOT` (padre `0.1.0`)
+- **Datos de prueba:** solicitudes SOL-001 a SOL-003 y pacientes `12345678Z`, `01234567L` y `87654321X` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU25-diseno-pruebas.md`, más los modelos PICT `CdU25-SA` y `CdU25-VD`.
+- **Clases de prueba:**
+  - Servidor: `ServicioCitasImplCdU25Test`, `ControladorCitasCdU25Test`, `CitaRepositorioEnMemoriaCdU25Test`, `SolicitudRepositorioEnMemoriaCdU25Test`.
+  - Cliente: `ControladorAsignarCitaImplCdU25Test`, `ClienteCitasHttpCdU25Test`, `VentanaAsignarCitaCdU25Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (la sala con espacios permitía dos citas a la vez en la misma sala), PF-3 (si fallaba guardar la solicitud, la cita quedaba guardada), PF-5 (respuesta vacía o `null` del servidor), PF-6 (URL del servidor sin `http://`), PF-7 (fechas inexistentes como el 31/02, y fecha leída según el idioma del ordenador), PF-8 (la hora 24:00 se leía como las 00:00 del mismo día).
+  - **Pendientes del equipo (`@Disabled`):** PF-2 (longitud máxima de la sala), PF-4 (si las salas distinguen mayúsculas).
+- **Cobertura:** `ServicioCitasImpl` 100 % de líneas y ramas; resto de clases del CdU25 por encima del 80 % (detalle en el diseño de pruebas, anexo C).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos
+- **Informe completo:** página «Informes de pruebas».
