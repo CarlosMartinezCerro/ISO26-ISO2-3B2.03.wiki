@@ -1,4 +1,74 @@
-# CdU 22: Dar de alta paciente
+## CdU22 – Dar de alta paciente (RF-15)
+
+### 1. Requisitos
+- **RF-15:** el sistema debe permitir dar de alta a un paciente nuevo.
+- **Actor:** personal administrativo
+- **Precondiciones:** el paciente no está registrado en el sistema.
+- **Flujo principal:**
+  1. El usuario abre la ventana de alta e introduce nombre, apellidos, DNI, fecha de nacimiento y, si quiere, el teléfono.
+  2. El cliente envía los datos al servidor (`POST /pacientes`).
+  3. El servidor valida los datos y guarda el paciente.
+  4. El cliente muestra la confirmación y limpia el formulario.
+- **Flujos alternativos:**
+  - Falta un campo obligatorio, o el DNI, el teléfono o la fecha no son válidos → se rechaza el alta con un mensaje del error.
+  - El DNI ya está registrado → se rechaza por duplicado.
+  - No hay conexión con el servidor → se muestra un error de conexión y se conserva el formulario.
+- **Postcondiciones:** el paciente queda guardado (en MySQL, o en memoria si no hay base de datos).
+- **Reglas de validación:** DNI con 8 dígitos y letra de control correcta; teléfono opcional de 9 dígitos; la fecha de nacimiento no puede ser futura; el DNI no puede estar repetido.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaAltaPaciente | Interfaz (boundary) | Recoger los datos y mostrar el resultado |
+| ControladorAltaPaciente | Control | Enviar la petición y decidir qué muestra la vista |
+| ControladorPacientes | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioPacientes | Control | Validar los datos y comprobar duplicados |
+| Paciente | Entidad | Datos del paciente |
+| PacienteRepositorio | Entidad | Guardar y buscar pacientes por DNI |
+
+**Modelo de análisis**
+
+<img width="1568" height="659" alt="image" src="https://github.com/user-attachments/assets/04244821-420e-4cdd-8f61-4ed78cb4976d" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `paciente` (modelo), `controlador`, `vista`.
+- **API REST:** `POST /pacientes` → **201** si se da de alta, **400** si se rechaza (con un mensaje en `ResultadoAlta`).
+- **Comunicación por interfaces:** `ServicioPacientes`, `PacienteRepositorio`, `ClientePacientes`, `ControladorAltaPaciente`, `VistaAltaPaciente`.
+
+**Modelo de diseño**
+
+<img width="1120" height="1077" alt="image" src="https://github.com/user-attachments/assets/e2c1a7e9-dc63-4482-a790-419dce3544ee" />
+
+Diagrama de secuencia
+<img width="1434" height="840" alt="image" src="https://github.com/user-attachments/assets/f9a11812-3dff-4dd1-b6b4-7628d2c61ae7" />
+
+
+### 4. Implementación
+- **Servidor:**
+  - `paciente/`: `ServicioPacientesImpl`, `Paciente`, `DatosAltaPaciente`, `ResultadoAlta`, `PacienteRepositorioMySql`, `PacienteRepositorioEnMemoria`, `DatosInvalidosException`, `PacienteDuplicadoException`.
+  - `controlador/`: `ControladorPacientes`, `RutasPacientes`.
+  - `Servidor`: arranque; usa MySQL si está definida `MYSQL_URL` y, si no, guarda en memoria.
+- **Cliente:**
+  - `paciente/`: `ClientePacientesHttp`, `DatosAltaPaciente`, `ResultadoAlta`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorAltaPacienteImpl`.
+  - `vista/`: `VentanaAltaPaciente`, arrancada desde `AplicacionCliente`.
+- **Rama y PR:** `feature/cdu22-dar-alta-paciente` · PR #___
+- **Versión del módulo:** servidor ___ · cliente ___
+- **Datos de prueba:** DNI `12345678Z`, fecha `12/05/1990` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU22-diseno-pruebas.md`, más los modelos PICT `CdU22-SP` y `CdU22-VA`.
+- **Clases de prueba:**
+  - Servidor: `ServicioPacientesImplCdU22Test`, `PacienteRepositorioMySqlCdU22Test`, `PacienteRepositorioEnMemoriaCdU22Test`, `ControladorPacientesCdU22Test`.
+  - Cliente: `ControladorAltaPacienteImplCdU22Test`, `ClientePacientesHttpCdU22Test`, `VentanaAltaPacienteCdU22Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (fechas inexistentes), PF-2 (campos con solo espacios), PF-5 (respuesta vacía del servidor), PF-7 (respuesta mal formada).
+  - **Pendientes del equipo (`@Disabled`):** PF-3 (longitud máxima de nombre y apellidos), PF-4 (fecha de nacimiento mínima), PF-6 (DNI duplicado en el repositorio).
+- **Cobertura:** regla JaCoCo `comprobar-cdu22`, con un mínimo del 80 % de líneas y ramas por clase.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · ___ tests
+- **Informe completo:** página «Informes de pruebas».# CdU 22: Dar de alta paciente
 
 Responsable: Roberto
 Iteración: 1 (fase de elaboración)
