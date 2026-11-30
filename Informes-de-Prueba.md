@@ -17,7 +17,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 |---|---|---|---|---|---|---|
 | [CdU22](#cdu22) | 7 | 7 | 4 | 3 | ___ | ✔ BUILD SUCCESS |
 | [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
-| [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | ___ | ✔ BUILD SUCCESS |
+| [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | servidor 86 % · cliente 81 % | ✔ BUILD SUCCESS |
 | [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | ___ | ✔ BUILD SUCCESS |
 
 ---
@@ -84,3 +84,56 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | PX-8 | Generación de las citas (depende de CdU12 y CdU25) | — Sin caso de prueba |
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 565 tests (3 omitidos) · cliente 531 tests (módulos completos) · cobertura ___.
+
+---
+
+## CdU10
+**Consultar pruebas históricas (RF-04)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu10--consultar-pruebas-históricas-rf-04) · Diseño: `docs/testing/CdU10-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioHistorialPruebasImplCdU10Test` | Each use, pairwise (PICT: 28 casos, 117 pares), decisiones, MC/DC | 41 |
+| Servidor | `ControladorHistorialPruebasCdU10Test` | Pairwise (producto cartesiano 3 × 6), posibles fallos | 19 |
+| Servidor | `RutasHistorialPruebasTest` | Integración (200 con datos, 200 sin pruebas, 400) | 5 |
+| Cliente | `ControladorHistorialPruebasImplCdU10Test` | Pairwise (5 × 5), MC/DC, posibles fallos | 26 |
+| Cliente | `ClienteHistorialPruebasHttpCdU10Test` | Pairwise (3 × 12), valores límite de los códigos HTTP, conjetura de errores | 38 |
+| Cliente | `VentanaHistorialPruebasCdU10Test` | Each use, valores límite | 18 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Con una sola prueba el mensaje decía «Se han encontrado 1 pruebas históricas» | ✔ Corregido |
+| PF-2 | Si fallaba la base de datos, el controlador del servidor dejaba escapar la excepción y la ruta respondía 500 sin mensaje | ✔ Corregido |
+| PF-3 | Con DNI null y sin pruebas, el controlador del servidor lanzaba `NullPointerException` | ✔ Corregido |
+| PF-4 | Una respuesta vacía del servidor no se trataba en el controlador del cliente | ✔ Corregido |
+
+**Además:** al preparar las pruebas se vio que el CdU10 no se podía usar desde la aplicación (faltaban la ruta REST, el cliente HTTP y la entrada del menú, y la ventana era Swing en vez de JavaFX). Se completó antes de diseñar las pruebas.
+
+**Resultado:** primera ejecución 115 correctas y 9 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 142 de 142. `mvn verify` → BUILD SUCCESS · reglas de JaCoCo cumplidas · cobertura: servidor 86 % (paquete informe 92 %) · cliente 81 % (paquete informe 96 %).
+
+---
+
+## CdU11
+**Consultar prueba de seguimiento periódica (RF-06)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu11--consultar-prueba-de-seguimiento-periódica-rf-06) · Diseño: `docs/testing/CdU11-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioConsultaSeguimientoImplCdU11Test` | Each use, pairwise (PICT: 42 casos, 274 pares), valores límite de fechas, decisiones, MC/DC | 68 |
+| Servidor | `ControladorConsultaSeguimientosCdU11Test` | Pairwise (3 × 6), posibles fallos | 19 |
+| Servidor | `RutasConsultaSeguimientosTest` | Integración con el `POST` del CdU13 | — |
+| Cliente | `ControladorConsultarSeguimientosImplCdU11Test` | Pairwise (5 × 5), MC/DC, posibles fallos | 26 |
+| Cliente | `ClienteSeguimientosHttpConsultaCdU11Test` | Pairwise (3 × 12), valores límite de los códigos HTTP, posibles fallos | 37 |
+| Cliente | `VentanaConsultarSeguimientosCdU11Test` | Each use, valores límite | 20 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Un cuerpo `null` con código 200 se devolvía como resultado vacío | ✔ Corregido |
+| PF-2 | Una URL sin `http://` escapaba como `IllegalArgumentException` en lugar de error de comunicación | ✔ Corregido |
+| PF-3 | Con DNI null y sin seguimientos, el controlador del servidor lanzaba `NullPointerException` | ✔ Corregido |
+| PF-4 | Una respuesta vacía del servidor no se trataba en el controlador del cliente | ✔ Corregido |
+| Regresión | El CU11 hacía que `solicitar` (CdU13) aceptara respuestas con campos desconocidos; lo detectaron 3 tests del CdU13 | ✔ Corregido |
+
+**Resultado:** primera ejecución 143 correctas y 7 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 170 de 170. `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · reglas de JaCoCo cumplidas · cobertura ___.
