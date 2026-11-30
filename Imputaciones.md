@@ -18,14 +18,14 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req13 | CdU22 | Dar alta paciente | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
-| Req__ | CdU10 | Consultar historial de pruebas | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+| Req5 | CdU10 | Consultar historial de pruebas | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 **Esfuerzo real**
 
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req13 | CdU22 | Dar alta paciente | 1 | 0,5 | 1 | 1,5 | 3 | 4 | 10 |
-| Req__ | CdU10 | Consultar historial de pruebas | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+| Req5 | CdU10 | Consultar historial de pruebas | 1 | 0,5 | 1 | 1 | 3 | 3,5 | 9 |
 
 ## Iteración 2
 
@@ -34,11 +34,11 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
-| Req__ | CdU11 | Consultar prueba de seguimiento periódica | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+| Req5 | CdU11 | Consultar prueba de seguimiento periódica | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 **Esfuerzo real**
 
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 0,5 | 1,5 | 2 | 4 | 5 | 13 |
-| Req__ | CdU11 | Consultar prueba de seguimiento periódica | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+| Req5 | CdU11 | Consultar prueba de seguimiento periódica | 1 | 0,5 | 1,5 | 1,5 | 4 | 4,5 | 12 |
