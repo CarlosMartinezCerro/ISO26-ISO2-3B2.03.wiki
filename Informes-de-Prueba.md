@@ -17,6 +17,8 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 |---|---|---|---|---|---|---|
 | [CdU22](#cdu22) | 7 | 7 | 4 | 3 | ___ | ✔ BUILD SUCCESS |
 | [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | ___ | ✔ BUILD SUCCESS |
+| [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | ___ | ✔ BUILD SUCCESS |
 
 ---
 
