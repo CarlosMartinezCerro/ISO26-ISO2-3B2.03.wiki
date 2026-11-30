@@ -1,5 +1,5 @@
 ## D-001 · Agente para implementar
-- **Fecha:** 13/10 · **It.:** 0 · **Acta:** 18/10 · **
+- **Fecha:** 13/10 · **It.:** 0 · **Acta:** 18/10 · **Issue:** [COMPLETAR]
 - **Contexto:** antes de empezar la implementación necesitamos decidir con qué agente de IA apoyaremos la programación de los casos de uso, para que todo el equipo trabaje con el mismo criterio y las contribuciones sean homogéneas.
 - **Decisión:** utilizaremos Claude Code como agente de apoyo a la implementación. Cada miembro lo usará sobre su propia rama y el código generado se revisará siempre antes de abrir la pull request hacia `develop`.
 - **Alternativas:**
@@ -12,33 +12,42 @@
   - Las pruebas deben pasar con `mvn verify` antes de cada pull request.
   - Cada miembro es responsable del código que entrega, aunque lo haya generado el agente.
   - Los cambios que afecten a la arquitectura se acuerdan antes en el equipo y se registran como decisión.
+  - En cada pull request se indica qué hizo la IA y qué revisó el autor.
+
 ## D-002 · Estructura Maven multimódulo
 - **Fecha:** 19/10 · **It.:** 0 · **Acta:** 19/10 · **Issue:** #12
 - **Contexto:** hay dos aplicaciones, servidor y cliente, en un mismo repositorio.
 - **Decisión:** pom padre `radiodiagnostico` con dos módulos: `servidor` y `cliente`.
 - **Alternativas:** dos repositorios; un solo módulo.
 - **Motivo:** un `mvn verify` construye todo y las versiones se fijan una vez en el padre.
-- **Consecuencias:** cada módulo con su versión; al cambiar la del padre, actualizar `<parent>`.
+- **Consecuencias:** cada módulo con su versión; al cambiar la del padre, actualizar `<parent>` (ver D-011).
 
 ## D-003 · Prioridad de los casos de uso
 - **Fecha:** 23/10 · **It.:** 0 · **Acta:** 23/10 · **Issue:** #4
 - **Contexto:** necesitamos un orden de prioridad para los casos de uso.
 - **Decisión:** asignaremos valores de prioridad del 1 al 4, siendo 1 el más prioritario y 4 el menos.
 - **Alternativas:** asignar valores del 1 al 5.
+- **Motivo:** cuatro niveles bastan para ordenar los casos de uso y evitan diferencias poco claras entre niveles intermedios.
+- **Consecuencias:** los casos de uso de prioridad 1 se planifican en las primeras iteraciones (ver `PlanificacionPUD.xlsx`).
 
 ## D-004 · Organización de grupos funcionales
 - **Fecha:** 30/10 · **It.:** 0 · **Acta:** 30/10 · **Issue:** #8
 - **Contexto:** necesitamos decidir cómo organizar los grupos de trabajo del proyecto, teniendo en cuenta las funciones que desempeñan el cliente y el servidor.
 - **Decisión:** como hemos observado que tanto el cliente como el servidor realizan las mismas funciones, hemos decidido organizar los grupos de trabajo en función de las funcionalidades del sistema, creando grupos funcionales en lugar de separarlos por cliente y servidor.
 - **Alternativas:** organizar los grupos diferenciando entre cliente y servidor.
+- **Motivo:** quien desarrolla un caso de uso conoce su parte de cliente y de servidor, lo que reduce los problemas de integración entre los dos módulos.
+- **Consecuencias:** cada miembro desarrolla sus casos de uso completos, en cliente y en servidor.
 
 ## D-005 · Definición de la línea base
-- **Fecha:** 03/10 · **It.:** 0 · **Acta:** [COMPLETAR] · **Issue:** [COMPLETAR]
+- **Fecha:** [COMPLETAR] · **It.:** 0 · **Acta:** [COMPLETAR] · **Issue:** [COMPLETAR]
 - **Contexto:** necesitamos concretar cómo vamos a organizar el trabajo.
 - **Decisión:**
   - Cada caso de uso será realizado por una persona.
   - En un día vamos a poder realizar varios casos de uso.
   - La jornada laboral será de 40 horas (8 horas/día durante 5 días).
+- **Alternativas:** asignar cada caso de uso a parejas.
+- **Motivo:** asignar cada caso de uso a una sola persona deja clara la responsabilidad de cada componente.
+- **Consecuencias:** la planificación y las imputaciones se hacen por persona y caso de uso.
 
 ## D-006 · Reutilización del paquete informe para imágenes
 - **Fecha:** 17/11 · **It.:** 2 · **Acta:** [COMPLETAR] · **Issue:** CdU19
@@ -47,6 +56,8 @@
   - El CdU19 amplía las clases del paquete `informe` del CdU17 (`Imagen`, `ImagenRepositorio`, `ServicioImagenes`, `ControladorImagenes`) en lugar de crear otras.
   - En el cliente se usa una interfaz separada (`ClienteConsultaImagenes`) para no obligar al CdU17 a implementar métodos que no usa.
 - **Alternativas:** paquete `imagen` propio para el CdU19 (descartado: duplicaba `Imagen` y el repositorio).
+- **Motivo:** evitar entidades y repositorios duplicados.
+- **Consecuencias:** los cambios en las clases de imágenes afectan a los dos casos de uso y deben probarse juntos.
 
 ## D-007 · Organización de paquetes: MVC por bloques funcionales
 - **Fecha:** 18/11 · **It.:** 2 · **Acta:** 5 · **Issue:** [COMPLETAR]
@@ -60,12 +71,15 @@
 - **Alternativas:**
   - Organización por capas (dominio/negocio/persistencia): descartada por mezclar en un mismo paquete clases de casos de uso no relacionados.
   - Un paquete por caso de uso: descartada porque duplica entidades como `Cita` o `Imagen`.
+  - Bloques funcionales dentro de un paquete `modelo/`: descartada al integrar el CdU13, para no reorganizar el código que ya estaba en `develop`.
+- **Motivo:** una única estructura común evita duplicados y conflictos al integrar.
+- **Consecuencias:** las ramas creadas con otra estructura deben adaptarse a esta antes de su pull request.
 
 ## D-008 · Tecnología para la interfaz gráfica
-- **Fecha:** 18/11 · **It.:** 0 · **Acta:** 5 · **Issue:** [COMPLETAR]
+- **Fecha:** 18/11 · **It.:** 2 · **Acta:** 5 · **Issue:** [COMPLETAR]
 - **Contexto:** necesitamos elegir una tecnología para desarrollar las interfaces gráficas del sistema, permitiendo la interacción de los usuarios con la aplicación.
 - **Decisión:** utilizaremos JavaFX para implementar las interfaces gráficas de la aplicación cliente.
-- **Alternativas:** Java Swing; JavaFX; aplicación web.
+- **Alternativas:** Java Swing; aplicación web.
 - **Motivo:** JavaFX permite desarrollar interfaces gráficas utilizando Java y facilita la separación entre la presentación y la lógica de la aplicación.
 - **Consecuencias:**
   - Las interfaces gráficas se implementarán mediante JavaFX.
@@ -73,25 +87,60 @@
   - El módulo `cliente` incorporará las dependencias necesarias para utilizar JavaFX.
 
 ## D-009 · Comunicación entre cliente y servidor mediante API REST
-- **Fecha:** 18/11 · **It.:** 0 · **Acta:** 5 · **Issue:** [COMPLETAR]
+- **Fecha:** 18/11 · **It.:** 2 · **Acta:** 5 · **Issue:** [COMPLETAR]
 - **Contexto:** necesitamos establecer un mecanismo de comunicación entre los módulos cliente y servidor que permita intercambiar información y mantener ambos módulos desacoplados.
 - **Decisión:** utilizaremos una API REST basada en HTTP para la comunicación entre cliente y servidor, intercambiando información mediante JSON y apoyada en Javalin.
-- **Alternativas:** comunicación mediante sockets Java; comunicación mediante API REST.
+- **Alternativas:** comunicación mediante sockets Java.
 - **Motivo:** REST permite separar la implementación del cliente de la del servidor, facilitando el mantenimiento y la evolución independiente de ambos módulos.
 - **Consecuencias:**
   - El servidor expondrá los servicios mediante una API REST.
   - El cliente realizará peticiones HTTP al servidor.
-  - Los datos intercambiados se representarán mediante JSON.
+  - Los datos intercambiados se representarán mediante JSON (Jackson).
   - Los contratos de comunicación deberán estar definidos para garantizar la compatibilidad entre ambos módulos.
 
 ## D-010 · Sistema gestor de bases de datos
-- **Fecha:** 18/11 · **It.:** 0 · **Acta:** 5 · **Issue:** [COMPLETAR]
+- **Fecha:** 18/11 · **It.:** 2 · **Acta:** 5 · **Issue:** [COMPLETAR]
 - **Contexto:** el sistema necesita almacenar y gestionar de forma persistente la información relacionada con pacientes, citas, pruebas diagnósticas y demás datos necesarios para su funcionamiento.
 - **Decisión:** utilizaremos MySQL como sistema gestor de bases de datos del proyecto.
-- **Alternativas:** MySQL; PostgreSQL; Apache Derby.
+- **Alternativas:** PostgreSQL; Apache Derby.
 - **Motivo:** se ha seleccionado MySQL como tecnología de almacenamiento persistente para centralizar la información del sistema y permitir su acceso desde el servidor.
 - **Consecuencias:**
   - El servidor será responsable de gestionar las conexiones con la base de datos.
-  - El acceso a los datos se realizará desde la capa de persistencia.
+  - El acceso a los datos se realizará desde los repositorios de cada bloque funcional.
   - Se utilizarán las dependencias y configuraciones necesarias para conectar Java con MySQL.
   - El cliente no accederá directamente a la base de datos.
+  - Si no está definida la variable `MYSQL_URL`, el servidor usa repositorios en memoria, lo que permite ejecutar las pruebas sin base de datos.
+
+## D-011 · Versionado del proyecto y de los módulos
+- **Fecha:** [COMPLETAR] · **It.:** 2 · **Acta:** 6 · **Issue:** [COMPLETAR]
+- **Contexto:** las versiones se estaban pisando entre ramas: el pom padre subía sin hacer release (0.1, 0.2, 0.3) y los módulos llegaron a bajar de versión. La profesora lo señaló en la revisión del 30/11.
+- **Decisión:**
+  - Versionado semántico (MAYOR.MENOR.PARCHE).
+  - El **pom padre** solo cambia cuando se hace una release: v0.1.0 la primera y v1.0.0 la de la entrega final del 15/12.
+  - Cada **módulo** (`servidor` y `cliente`) sube su versión con cada caso de uso integrado, siempre hacia delante.
+  - Cada release se hace con una rama `release/x.y.z`, un PR a `main`, la etiqueta `vx.y.z` y una Release en GitHub con los casos de uso que incluye. Después se pasa `main` a `develop`.
+- **Alternativas:** una única versión para el padre y los módulos.
+- **Motivo:** separar las dos versiones evita conflictos entre ramas y deja claro qué contiene cada release.
+- **Consecuencias:**
+  - Release v0.1.0 publicada con la arquitectura base (PR #89).
+  - La tabla de la página Planificación recoge la versión del módulo y la release de cada iteración.
+
+## D-012 · Replanificación de las iteraciones
+- **Fecha:** 30/11 · **It.:** 2 · **Acta:** [COMPLETAR] · **Issue:** [COMPLETAR]
+- **Contexto:** por cuestiones ajenas al proyecto hemos acumulado retraso respecto a la planificación de `PlanificacionPUD.xlsx` (It5 debía terminar el 30/11 y la It2 aún no estaba cerrada).
+- **Decisión:** nuevo calendario de iteraciones para llegar a la entrega del 15/12:
+  - It1 e It2: martes 01/12, completas y con la wiki relacionada.
+  - It3: miércoles 02/12.
+  - It4: viernes 04/12.
+  - It5: domingo 06/12.
+  - It6: miércoles 09/12.
+  - It7: jueves 10/12. Carlos y Ana no tienen caso de uso en esta iteración y se encargan de revisar y rehacer la wiki.
+  - It8 (Transición): lunes 14/12, con la release v1.0.0.
+- **Alternativas:**
+  - Mantener la planificación original: descartada porque no es alcanzable.
+  - Reducir el número de casos de uso: descartada mientras se pueda cumplir el nuevo calendario.
+- **Motivo:** concentrar el trabajo en iteraciones más cortas permite recuperar el retraso sin renunciar a ningún caso de uso.
+- **Consecuencias:**
+  - Una iteración solo se cierra cuando sus casos de uso tienen el código en `develop` con PR aprobado, las pruebas, su página en la wiki y sus horas imputadas.
+  - El detalle está en la página de la wiki «Replanificación».
+  - Si una iteración no se cierra en su fecha, se avisa al equipo ese día y se actualiza esta decisión.
