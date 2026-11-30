@@ -136,4 +136,4 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | PF-4 | Una respuesta vacía del servidor no se trataba en el controlador del cliente | ✔ Corregido |
 | Regresión | El CU11 hacía que `solicitar` (CdU13) aceptara respuestas con campos desconocidos; lo detectaron 3 tests del CdU13 | ✔ Corregido |
 
-**Resultado:** primera ejecución 143 correctas y 7 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 170 de 170. `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · reglas de JaCoCo cumplidas · cobertura: servidor 86 % (paquete prueba 98 %) · cliente 79 % (paquete prueba 98 %)..
+**Resultado:** primera ejecución 143 correctas y 7 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 170 de 170. `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · reglas de JaCoCo cumplidas · cobertura: servidor 86 % (paquete prueba 98 %) · cliente 79 % (paquete prueba 98 %).
