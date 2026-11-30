@@ -1,3 +1,10 @@
+## Iteración 1
+
+| Caso de uso | Responsable |
+|---|---|
+| CdU22 – Dar de alta paciente | Roberto |
+| CdU10 – Consultar pruebas históricas | Lucas |
+
 ## CdU22 – Dar de alta paciente (RF-15)
 
 ### 1. Requisitos
@@ -68,7 +75,9 @@
   - **Pendientes del equipo (`@Disabled`):** PF-3 (longitud máxima de nombre y apellidos), PF-4 (fecha de nacimiento mínima), PF-6 (DNI duplicado en el repositorio).
 - **Cobertura:** regla JaCoCo `comprobar-cdu22`, con un mínimo del 80 % de líneas y ramas por clase.
 - **Resultado:** `mvn verify` → BUILD SUCCESS · ___ tests
-- **Informe completo:** página «Informes de pruebas».# CdU 22: Dar de alta paciente
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 22: Dar de alta paciente
 
 Responsable: Roberto
 Iteración: 1 (fase de elaboración)
@@ -147,90 +156,7 @@ El personal administrativo registra un nuevo paciente en el sistema con sus dato
 
 Esfuerzo: 18 horas. Coste: 360 €.
 
-El desarrollo se hace en la rama `feature/cdu22-dar-alta-paciente`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.# CdU 13: Solicitar prueba de seguimiento periódica
-
-Responsable: Roberto
-Iteración: 2 (fase de elaboración)
-Versión: 0.8.0
-Prioridad: 1
-Requisito: RF-08
-Rama: `feature/CdU13-solicitar-prueba-seguimiento`
-Issue: #58
-
-## CdU13 – Solicitar prueba de seguimiento periódica (RF-08)
-
-### 1. Requisitos
-- **RF-08:** «El sistema debe permitir a los médicos prescribir pruebas de seguimiento con periodicidad y generar automáticamente la necesidad de nuevas citas.»
-- **Actor:** médico
-- **Precondiciones:** el usuario está registrado como médico y el tipo de prueba admite seguimiento.
-- **Flujo principal:**
-  1. El médico abre la ventana e introduce el paciente, el tipo de prueba, la justificación, la prioridad, la periodicidad (cada N días, semanas o meses), la fecha de inicio y el fin (número de repeticiones o fecha límite).
-  2. El cliente envía la solicitud al servidor (`POST /seguimientos`).
-  3. El servidor comprueba que los datos son válidos, que el usuario es médico y que el tipo de prueba admite seguimiento.
-  4. El servidor genera las repeticiones con su fecha prevista, en estado `PENDIENTE_CITA`, y guarda la solicitud.
-  5. El cliente muestra las repeticiones generadas.
-- **Flujos alternativos:**
-  - Datos que faltan o no son válidos (periodicidad, fechas, fin) → se rechaza con un mensaje.
-  - El usuario no es médico → se rechaza.
-  - El tipo de prueba no admite seguimiento → se rechaza.
-  - No hay conexión o el servidor responde vacío → se muestra un error de conexión.
-- **Postcondiciones:** la solicitud queda guardada con sus repeticiones pendientes de cita.
-
-### 2. Análisis
-| Clase de análisis | Tipo | Responsabilidad |
-|---|---|---|
-| VentanaSolicitarSeguimiento | Interfaz (boundary) | Recoger los datos y mostrar las repeticiones o el error |
-| ControladorSolicitarSeguimiento | Control | Enviar la solicitud y decidir qué muestra la vista |
-| ControladorSolicitudSeguimiento | Control | Recibir la petición y traducir los errores en un resultado |
-| ServicioSolicitudSeguimiento | Control | Validar, comprobar médico y tipo de prueba, y generar las repeticiones |
-| SolicitudSeguimiento | Entidad | La solicitud con su periodicidad y sus repeticiones |
-| SolicitudSeguimientoRepositorio | Entidad | Guardar las solicitudes |
-| CatalogoTiposPrueba | Entidad | Saber qué tipos de prueba admiten seguimiento |
-| RegistroMedicos | Entidad | Saber si un usuario es médico |
-
-**Modelo de análisis**
-
-<img width="1568" height="726" alt="image" src="https://github.com/user-attachments/assets/39f24bba-cb4f-4ff3-8b16-b656f555a9da" />
-
-### 3. Diseño
-- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
-- **Paquetes:** `prueba` (modelo), `controlador`, `vista`. `PrioridadSolicitud` está en `solicitud`.
-- **API REST:** `POST /seguimientos`.
-- **Comunicación por interfaces:** `ServicioSolicitudSeguimiento`, `SolicitudSeguimientoRepositorio`, `CatalogoTiposPrueba`, `RegistroMedicos`, `ClienteSeguimientos`, `ControladorSolicitarSeguimiento`, `VistaSolicitarSeguimiento`.
-- **Sistemas externos simulados:** `CatalogoTiposPruebaSimulado` y `RegistroMedicosSimulado`.
-- **Persistencia:** en memoria (`SolicitudSeguimientoRepositorioEnMemoria`). `schema.sql` no tiene tablas del CdU13.
-
-**Modelo de diseño**
-
-<img width="1359" height="896" alt="image" src="https://github.com/user-attachments/assets/1d46df82-3167-4c8a-ab11-176c5da91bd3" />
-
-**Diagrama de secuencia**
-
-<img width="1568" height="724" alt="image" src="https://github.com/user-attachments/assets/5d7d4252-f6c0-4a3e-8dee-a62f8f80c961" />
-
-### 4. Implementación
-- **Servidor:**
-  - `prueba/`: `ServicioSolicitudSeguimientoImpl`, `SolicitudSeguimiento`, `PeriodicidadSeguimiento`, `RepeticionSeguimiento`, `EstadoRepeticionSeguimiento`, `UnidadPeriodicidad`, `DatosSolicitudSeguimiento`, `ResultadoSolicitudSeguimiento`, `SolicitudSeguimientoRepositorioEnMemoria`, `CatalogoTiposPruebaSimulado`, `RegistroMedicosSimulado` y las excepciones `DatosSeguimientoInvalidosException`, `UsuarioNoMedicoException`, `TipoPruebaSinSeguimientoException`.
-  - `controlador/`: `ControladorSolicitudSeguimiento`, `RutasSolicitudSeguimiento`.
-- **Cliente:**
-  - `prueba/`: `ClienteSeguimientosHttp`, `DatosSolicitudSeguimiento`, `ResultadoSolicitudSeguimiento`, `RepeticionSeguimiento`, `PrioridadSeguimiento`, `UnidadPeriodicidad`, `ErrorComunicacionException`.
-  - `controlador/`: `ControladorSolicitarSeguimientoImpl`.
-  - `vista/`: `VentanaSolicitarSeguimiento`.
-- **Rama y PR:** `feature/CdU13-solicitar-prueba-seguimiento` · PR #___
-- **Versión del módulo:** servidor ___ · cliente ___
-
-### 5. Pruebas
-- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT).
-- **Diseño de pruebas:** `docs/testing/CdU13-diseno-pruebas.md`, más los modelos PICT `CdU13-SS`, `SC`, `PF`, `CA` y `VA`.
-- **Clases de prueba:**
-  - Servidor: `ServicioSolicitudSeguimientoImplCdU13Test`, `SolicitudSeguimientoCdU13Test`, `PeriodicidadSeguimientoCdU13Test`, `SolicitudSeguimientoRepositorioEnMemoriaCdU13Test`, `CatalogoTiposPruebaSimuladoCdU13Test`, `RegistroMedicosSimuladoCdU13Test`, `ResultadoSolicitudSeguimientoCdU13Test`, `ControladorSolicitudSeguimientoCdU13Test`.
-  - Cliente: `ControladorSolicitarSeguimientoImplCdU13Test`, `ClienteSeguimientosHttpCdU13Test`, `VentanaSolicitarSeguimientoCdU13Test`, `ResultadoSolicitudSeguimientoCdU13Test`, `UnidadPeriodicidadCdU13Test`.
-- **Fallos encontrados** (se numeran PX porque PF ya es la unidad PeriodicidadSeguimiento):
-  - **Corregidos:** PX-1 (fechas inexistentes en la ventana), PX-2 (campos con solo espacios), PX-3 (respuesta vacía del servidor), PX-4 (respuesta mal formada), PX-5 (repeticiones con fechas que no se pueden representar).
-  - **Pendientes del equipo (`@Disabled`):** PX-6 (formato del DNI del paciente), PX-7 (DNI de médicos en minúscula en el registro simulado).
-  - **Sin caso de prueba:** PX-8 (generación de las citas). Depende de unificar con el CdU12 y el CdU25.
-- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 565 tests (3 omitidos) · cliente 531 tests (módulos completos).
-- **Informe completo:** página «Informes de pruebas».
+El desarrollo se hace en la rama `feature/cdu22-dar-alta-paciente`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
 
 ---
 
@@ -381,6 +307,100 @@ El desarrollo se hace en ramas `feature/` creadas desde `develop` y entra por pu
 
 ---
 
+## Iteración 2
+
+| Caso de uso | Responsable |
+|---|---|
+| CdU13 – Solicitar prueba de seguimiento periódica | Roberto |
+| CdU11 – Consultar prueba de seguimiento periódica | Lucas |
+
+# CdU 13: Solicitar prueba de seguimiento periódica
+
+Responsable: Roberto
+Iteración: 2 (fase de elaboración)
+Versión: 0.8.0
+Prioridad: 1
+Requisito: RF-08
+Rama: `feature/CdU13-solicitar-prueba-seguimiento`
+Issue: #58
+
+## CdU13 – Solicitar prueba de seguimiento periódica (RF-08)
+
+### 1. Requisitos
+- **RF-08:** «El sistema debe permitir a los médicos prescribir pruebas de seguimiento con periodicidad y generar automáticamente la necesidad de nuevas citas.»
+- **Actor:** médico
+- **Precondiciones:** el usuario está registrado como médico y el tipo de prueba admite seguimiento.
+- **Flujo principal:**
+  1. El médico abre la ventana e introduce el paciente, el tipo de prueba, la justificación, la prioridad, la periodicidad (cada N días, semanas o meses), la fecha de inicio y el fin (número de repeticiones o fecha límite).
+  2. El cliente envía la solicitud al servidor (`POST /seguimientos`).
+  3. El servidor comprueba que los datos son válidos, que el usuario es médico y que el tipo de prueba admite seguimiento.
+  4. El servidor genera las repeticiones con su fecha prevista, en estado `PENDIENTE_CITA`, y guarda la solicitud.
+  5. El cliente muestra las repeticiones generadas.
+- **Flujos alternativos:**
+  - Datos que faltan o no son válidos (periodicidad, fechas, fin) → se rechaza con un mensaje.
+  - El usuario no es médico → se rechaza.
+  - El tipo de prueba no admite seguimiento → se rechaza.
+  - No hay conexión o el servidor responde vacío → se muestra un error de conexión.
+- **Postcondiciones:** la solicitud queda guardada con sus repeticiones pendientes de cita.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaSolicitarSeguimiento | Interfaz (boundary) | Recoger los datos y mostrar las repeticiones o el error |
+| ControladorSolicitarSeguimiento | Control | Enviar la solicitud y decidir qué muestra la vista |
+| ControladorSolicitudSeguimiento | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioSolicitudSeguimiento | Control | Validar, comprobar médico y tipo de prueba, y generar las repeticiones |
+| SolicitudSeguimiento | Entidad | La solicitud con su periodicidad y sus repeticiones |
+| SolicitudSeguimientoRepositorio | Entidad | Guardar las solicitudes |
+| CatalogoTiposPrueba | Entidad | Saber qué tipos de prueba admiten seguimiento |
+| RegistroMedicos | Entidad | Saber si un usuario es médico |
+
+**Modelo de análisis**
+
+<img width="1568" height="726" alt="image" src="https://github.com/user-attachments/assets/39f24bba-cb4f-4ff3-8b16-b656f555a9da" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `prueba` (modelo), `controlador`, `vista`. `PrioridadSolicitud` está en `solicitud`.
+- **API REST:** `POST /seguimientos`.
+- **Comunicación por interfaces:** `ServicioSolicitudSeguimiento`, `SolicitudSeguimientoRepositorio`, `CatalogoTiposPrueba`, `RegistroMedicos`, `ClienteSeguimientos`, `ControladorSolicitarSeguimiento`, `VistaSolicitarSeguimiento`.
+- **Sistemas externos simulados:** `CatalogoTiposPruebaSimulado` y `RegistroMedicosSimulado`.
+- **Persistencia:** en memoria (`SolicitudSeguimientoRepositorioEnMemoria`). `schema.sql` no tiene tablas del CdU13.
+
+**Modelo de diseño**
+
+<img width="1359" height="896" alt="image" src="https://github.com/user-attachments/assets/1d46df82-3167-4c8a-ab11-176c5da91bd3" />
+
+**Diagrama de secuencia**
+
+<img width="1568" height="724" alt="image" src="https://github.com/user-attachments/assets/5d7d4252-f6c0-4a3e-8dee-a62f8f80c961" />
+
+### 4. Implementación
+- **Servidor:**
+  - `prueba/`: `ServicioSolicitudSeguimientoImpl`, `SolicitudSeguimiento`, `PeriodicidadSeguimiento`, `RepeticionSeguimiento`, `EstadoRepeticionSeguimiento`, `UnidadPeriodicidad`, `DatosSolicitudSeguimiento`, `ResultadoSolicitudSeguimiento`, `SolicitudSeguimientoRepositorioEnMemoria`, `CatalogoTiposPruebaSimulado`, `RegistroMedicosSimulado` y las excepciones `DatosSeguimientoInvalidosException`, `UsuarioNoMedicoException`, `TipoPruebaSinSeguimientoException`.
+  - `controlador/`: `ControladorSolicitudSeguimiento`, `RutasSolicitudSeguimiento`.
+- **Cliente:**
+  - `prueba/`: `ClienteSeguimientosHttp`, `DatosSolicitudSeguimiento`, `ResultadoSolicitudSeguimiento`, `RepeticionSeguimiento`, `PrioridadSeguimiento`, `UnidadPeriodicidad`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorSolicitarSeguimientoImpl`.
+  - `vista/`: `VentanaSolicitarSeguimiento`.
+- **Rama y PR:** `feature/CdU13-solicitar-prueba-seguimiento` · PR #___
+- **Versión del módulo:** servidor ___ · cliente ___
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT).
+- **Diseño de pruebas:** `docs/testing/CdU13-diseno-pruebas.md`, más los modelos PICT `CdU13-SS`, `SC`, `PF`, `CA` y `VA`.
+- **Clases de prueba:**
+  - Servidor: `ServicioSolicitudSeguimientoImplCdU13Test`, `SolicitudSeguimientoCdU13Test`, `PeriodicidadSeguimientoCdU13Test`, `SolicitudSeguimientoRepositorioEnMemoriaCdU13Test`, `CatalogoTiposPruebaSimuladoCdU13Test`, `RegistroMedicosSimuladoCdU13Test`, `ResultadoSolicitudSeguimientoCdU13Test`, `ControladorSolicitudSeguimientoCdU13Test`.
+  - Cliente: `ControladorSolicitarSeguimientoImplCdU13Test`, `ClienteSeguimientosHttpCdU13Test`, `VentanaSolicitarSeguimientoCdU13Test`, `ResultadoSolicitudSeguimientoCdU13Test`, `UnidadPeriodicidadCdU13Test`.
+- **Fallos encontrados** (se numeran PX porque PF ya es la unidad PeriodicidadSeguimiento):
+  - **Corregidos:** PX-1 (fechas inexistentes en la ventana), PX-2 (campos con solo espacios), PX-3 (respuesta vacía del servidor), PX-4 (respuesta mal formada), PX-5 (repeticiones con fechas que no se pueden representar).
+  - **Pendientes del equipo (`@Disabled`):** PX-6 (formato del DNI del paciente), PX-7 (DNI de médicos en minúscula en el registro simulado).
+  - **Sin caso de prueba:** PX-8 (generación de las citas). Depende de unificar con el CdU12 y el CdU25.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 565 tests (3 omitidos) · cliente 531 tests (módulos completos).
+- **Informe completo:** página «Informes de pruebas».
+
+---
+
 ## CdU11 – Consultar prueba de seguimiento periódica (RF-06)
 
 ### 1. Requisitos
@@ -525,5 +545,3 @@ El usuario de historial consulta las pruebas de seguimiento periódicas de un pa
 Esfuerzo: 18 horas. Coste: 360 €.
 
 El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, creada desde la del CdU13, y entra por pull request con al menos una revisión aprobada.
-
-
