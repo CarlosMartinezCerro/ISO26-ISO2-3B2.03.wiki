@@ -40,7 +40,7 @@
 
 <img width="1120" height="1077" alt="image" src="https://github.com/user-attachments/assets/e2c1a7e9-dc63-4482-a790-419dce3544ee" />
 
-Diagrama de secuencia
+## Diagrama de secuencia
 <img width="1434" height="840" alt="image" src="https://github.com/user-attachments/assets/f9a11812-3dff-4dd1-b6b4-7628d2c61ae7" />
 
 
