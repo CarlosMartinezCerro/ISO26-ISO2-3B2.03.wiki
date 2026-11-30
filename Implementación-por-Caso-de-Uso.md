@@ -581,8 +581,8 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 | CitaRepositorio | Entidad | Guardar citas y comprobar si una sala está ocupada |
 
 **Modelo de análisis**
+<img width="1588" height="177" alt="CdU25-analisis" src="https://github.com/user-attachments/assets/f0e14244-4406-485c-9dce-fef79d1b317a" />
 
-![Modelo de análisis CdU25](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/blob/develop/docs/diseno/CdU25/CdU25-analisis.png?raw=true)
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
@@ -595,12 +595,11 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 - **Fuentes de los diagramas:** `docs/diseno/CdU25/` (PlantUML).
 
 **Modelo de diseño**
-
-![Modelo de diseño CdU25](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/blob/develop/docs/diseno/CdU25/CdU25-diseno.png?raw=true)
+<img width="3200" height="1122" alt="CdU25-diseno" src="https://github.com/user-attachments/assets/51cccee7-beca-467d-a55a-f3aaa6d54088" />
 
 **Diagrama de secuencia**
 
-![Diagrama de secuencia CdU25](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/blob/develop/docs/diseno/CdU25/CdU25-secuencia.png?raw=true)
+<img width="1803" height="1421" alt="CdU25-secuencia" src="https://github.com/user-attachments/assets/da8d2353-84ce-4b27-b60c-f9f0342a2d2b" />
 
 ### 4. Implementación
 - **Servidor:**
