@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/abcd1234-..." alt="RadioSESCAM" width="640"/>
+</p>
 <img width="1568" height="448" alt="image" src="https://github.com/user-attachments/assets/1f2c9a20-0f58-47e7-b5e8-bcacae9d8c9c" />
 
 ## ✨ Por qué RadioSESCAM
@@ -102,5 +105,5 @@ Seis personas, todas en todas las disciplinas. Más en [Equipo y roles](Equipo-y
 <p align="center"><sub>Proyecto académico ficticio de Ingeniería del Software II (curso 2026/27, grupo 3B2.03). Sin relación con el Servicio de Salud de Castilla-La Mancha.</sub></p>
 
 <p align="right">
-  <img src="ENLACE_LOGO_UCLM" alt="Universidad de Castilla-La Mancha" width="160"/>
+  <img src="https://github.com/user-attachments/assets/0da0e949-d12e-4666-b155-e0c3f1564293" alt="Universidad de Castilla-La Mancha" width="140"/>
 </p>
