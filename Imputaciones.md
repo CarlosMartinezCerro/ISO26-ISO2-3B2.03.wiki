@@ -41,7 +41,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
 | Req5 | CdU11 | Consultar prueba de seguimiento periódica | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
-| Req6 | CdU12 | Consultar cita | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
+| Req6 | CdU12 | Solicitar prueba diagnostica | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
 
 **Esfuerzo real**
 
