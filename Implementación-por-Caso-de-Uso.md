@@ -1096,8 +1096,8 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | Imagen | Entidad | Imagen de una prueba: informe, paciente, médico, fichero, contenido, fecha y referencia RIS/PACS |
 
 **Modelo de análisis**
+<img width="1635" height="124" alt="CdU19-analisis" src="https://github.com/user-attachments/assets/de3ddb39-de1f-410c-b543-127da5178c77" />
 
-(ARRASTRA AQUÍ CdU19-analisis.png)
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
@@ -1111,11 +1111,11 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 **Modelo de diseño**
 
-(ARRASTRA AQUÍ CdU19-diseno.png)
+<img width="3658" height="923" alt="CdU19-diseno" src="https://github.com/user-attachments/assets/51d2e9f8-c948-4d54-b928-ae354cb7cbbd" />
 
 **Diagrama de secuencia**
+<img width="2169" height="1374" alt="CdU19-secuencia" src="https://github.com/user-attachments/assets/195a492e-c914-41d2-9578-1aa8b9fa517c" />
 
-(ARRASTRA AQUÍ CdU19-secuencia.png)
 
 ### 4. Implementación
 - **Servidor:**
