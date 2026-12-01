@@ -20,7 +20,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req13 | CdU22 | Dar alta paciente | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
 | Req5 | CdU10 | Consultar historial de pruebas | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
 | Req16 | CdU25 | Asignar cita solicitada | 1 | 3 | 5 | 7 | 8 | 7 | 30 |
-| Req1 | CdU1 | Consultar cita | 1 | 1 | 1 | 1 | 3 | 3 | 9 |
+| Req1 | CdU1 | Consultar cita | 1 | 2 | 2 | 2 | 3 | 2 | 11 |
 
 
 **Esfuerzo real**
@@ -30,7 +30,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req13 | CdU22 | Dar alta paciente | 1 | 0,5 | 1 | 1,5 | 3 | 4 | 10 |
 | Req5 | CdU10 | Consultar historial de pruebas | 1 | 0,5 | 1 | 1 | 3 | 3,5 | 9 |
 | Req16 | CdU25 | Asignar cita solicitada | 1 | 1 | 2 | 2 | 6 | 6 | 17 |
-| Req6 | CdU12 | Solicitar prueba diagnostica | 1 | 1 | 1 | 1,5 | 3,5 | 3 | 10 |
+| Req1 | CdU1 | Consultar cita | 1 | 0,5 | 0,5 | 1 | 3 | 2 | 7 |
 
 
 ## Iteración 2
@@ -41,6 +41,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
 | Req5 | CdU11 | Consultar prueba de seguimiento periódica | 1 | 2 | 3 | 4 | 5 | 4 | 18 |
+| Req6 | CdU12 | Consultar cita | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
 
 **Esfuerzo real**
 
@@ -48,3 +49,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req7 | CdU13 | Solicitar prueba de seguimiento periódica | 1 | 0,5 | 1,5 | 2 | 4 | 5 | 13 |
 | Req5 | CdU11 | Consultar prueba de seguimiento periódica | 1 | 0,5 | 1,5 | 1,5 | 4 | 4,5 | 12 |
+| Req6 | CdU12 | Solicitar prueba diagnostica | 1 | 1 | 1 | 1,5 | 3,5 | 3 | 10 |
