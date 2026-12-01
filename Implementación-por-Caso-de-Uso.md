@@ -429,7 +429,9 @@ Diagrama de secuencia
 
 **Modelo de diseño**
 
-![CdU01-diseno](___)
+<img width="1393" height="828" alt="image" src="https://github.com/user-attachments/assets/fcee30d9-6501-449a-ad6f-90defa34b2d2" />
+<img width="776" height="762" alt="image" src="https://github.com/user-attachments/assets/31f4bafc-cf44-4e78-b554-ff615833542c" />
+
 
 **Diagrama de secuencia**
 
