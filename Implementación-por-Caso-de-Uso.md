@@ -838,3 +838,20 @@ Esfuerzo: 23 horas. Coste: 460 €.
   - `controlador/`: `ControladorConsultarInforme`, `ControladorConsultarInformeImpl`.
   - `vista/`: `VistaConsultarInforme`, `VentanaConsultarInforme` (tabla con ID, Especialidad y Fecha; detalle en `TextArea` no editables; botón “Volver a la lista”).
   - `AplicacionCliente`: menú “CU18 · Consultar informe” y método `abrirConsultarInforme`, que conecta `alPulsarListar(controlador::listarInformes)` y `alSeleccionarInforme(controlador::obtenerInforme)` con `ClienteInformesHttp` usando `SERVIDOR_URL` (por defecto `http://localhost:7070`).
+
+### 5. Pruebas
+Las pruebas se diseñaron conforme a las técnicas de T.4, siguiendo el diseño de `CdU18-diseno-pruebas.md`. Se aplicaron **clases de equivalencia, valores límite, each use, MC/DC y conjetura de errores**. No se usó pairwise, ya que las unidades consideradas no requerían combinar más de dos variables independientes. Los getters y setters se excluyeron como unidades de prueba.
+
+| Clase de pruebas | Casos ejecutados | Fallos |
+|---|---:|---:|
+| `ServicioInformeImplCdU18Test` | 9 | 0 |
+| `ControladorInformeCdU18Test` | 5 | 0 |
+| `RutasInformeCdU18Test` | 8 | 0 |
+| `HistorialClinicoSimuladoCdU18Test` | 4 | 0 |
+| `ClienteInformesHttpCdU18Test` | 12 | 0 |
+| `ControladorConsultarInformeImplCdU18Test` | 9 | 0 |
+| `VentanaConsultarInformeCdU18Test` | 4 | 0 |
+| **Total** | **51** | **0** |
+
+No se encontraron fallos PX; no hay fallos corregidos ni pendientes. La ejecución de `mvn verify` finalizó con **BUILD SUCCESS**.
+
