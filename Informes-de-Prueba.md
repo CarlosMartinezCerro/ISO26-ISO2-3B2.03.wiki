@@ -24,6 +24,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 | [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
 ---
 
 ## CdU22
@@ -310,3 +311,32 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 | PF-13 | `actualizar(null)` en memoria solo fallaba si había citas | ✔ Corregido |
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 153 casos del CdU2 · en la fase 2 fallaban exactamente los 16 casos marcados con ⚠ · cobertura ___
+---
+
+## CdU19
+**Consultar imagen (Req10)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu19--consultar-imagen-req10) · Diseño: `docs/testing/CdU19-diseno-pruebas.md` · Issue #107
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioImagenesImplCdU19Test` | Each use, pairwise (PICT), decisiones, MC/DC | 159 (3 deshabilitados) |
+| Servidor | `ControladorImagenesCdU19Test` | Each use, decisiones | 13 |
+| Servidor | `ImagenRepositorioEnMemoriaCdU19Test` | Pairwise, each use | 13 |
+| Servidor | `RespuestaListadoImagenesCdU19Test` | Each use | 2 |
+| Cliente | `ControladorConsultarImagenImplCdU19Test` | Pairwise, decisiones, MC/DC | 40 |
+| Cliente | `ClienteConsultaImagenesHttpCdU19Test` | Pairwise, conjetura de errores | 46 |
+| Cliente | `VentanaConsultarImagenCdU19Test` | Each use, valores límite | 18 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | El servidor no recortaba el médico, el DNI ni el id: `␣MED-001␣` no veía sus imágenes y `␣IMG-002␣` «no existía» | ✔ Corregido |
+| PF-2 | `med-001` no ve las imágenes de `MED-001` | ⏸ Pendiente del equipo |
+| PF-3 | Un DNI mal escrito (`ABC`) se acepta y responde «no tiene imágenes» | ⏸ Pendiente del equipo |
+| PF-4 | Respuesta `null` o incompleta del servidor → `NullPointerException` en el controlador | ✔ Corregido |
+| PF-5 | URL del servidor sin `http://` o con espacios → `IllegalArgumentException` | ✔ Corregido |
+| PF-6 | «Ver imagen» con un id vacío llamaba al servidor | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** servidor 187 tests nuevos, 10 fallan (PF-1); cliente 104, 20 fallan (PF-4, PF-5 y PF-6).
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1203 tests, 0 fallos · 291 tests nuevos del CdU19 (187 servidor, 104 cliente) · 13 casos deshabilitados (PF-2 y PF-3) · cobertura: métodos del CdU19 en `ServicioImagenesImpl`, `ControladorImagenes`, `ControladorConsultarImagenImpl` y `ClienteConsultaImagenesHttp` 100 % de líneas y ramas; `VentanaConsultarImagen` 94 % de líneas.
