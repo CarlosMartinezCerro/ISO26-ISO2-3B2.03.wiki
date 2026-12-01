@@ -946,7 +946,8 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 
 **Diagrama de secuencia**
 
-![CdU12-secuencia](___)
+<img width="941" height="667" alt="image" src="https://github.com/user-attachments/assets/59068de5-71a7-42e5-9bea-e43e5e9fb97e" />
+
 
 ### 4. Implementación
 
