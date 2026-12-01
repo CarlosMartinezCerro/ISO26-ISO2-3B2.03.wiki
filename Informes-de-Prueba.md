@@ -249,3 +249,64 @@ No quedan PX pendientes.
 **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 873 tests (866 pasan, 7 omitidos preexistentes) · cliente 725 tests (todos pasan, 0 omitidos) · cobertura global de JaCoCo: servidor 85,4 % de líneas y 70,3 % de ramas, cliente 80,1 % de líneas y 85,8 % de ramas. Las comprobaciones de cobertura configuradas pasan.
 
 La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsqueda compartidos que no pertenecen al alcance de CdU12; las pruebas nuevas se centran en guardar. La ventana tiene menor cobertura de líneas porque sus diálogos modales quedan fuera de estas pruebas unitarias.
+
+---
+
+## CdU17
+**Crear imagen (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu17--crear-imagen-rf-11) · Diseño: `docs/testing/CdU17-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioImagenesImplCdU17Test` | Each use, pairwise, decisiones, MC/DC | 107 |
+| Servidor | `ImagenRepositorioEnMemoriaCdU17Test` | Each use (producto cartesiano) | 6 |
+| Servidor | `ImagenRepositorioMySqlCdU17Test` | Each use, conjetura de errores | 8 |
+| Servidor | `SistemaPacsSimuladoCdU17Test` | Each use | 2 |
+| Servidor | `ControladorImagenesCdU17Test` | Each use (producto cartesiano) | 9 |
+| Cliente | `ControladorCrearImagenImplCdU17Test` | Each use (producto cartesiano) | 9 |
+| Cliente | `ClienteImagenesHttpCdU17Test` | Each use, conjetura de errores | 33 |
+| Cliente | `VentanaCrearImagenCdU17Test` | Each use, pairwise | 17 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-3 | Se aceptaba un fichero llamado solo `.png`, sin nombre | ✔ Corregido |
+| PF-4 | No se validaba el DNI del paciente | ✔ Corregido |
+| PF-5 | Los ids salen de `contar() + 1` y pueden repetirse con altas simultáneas | ⏸ Pendiente del equipo (sin caso) |
+| PF-6 | Si el PACS no devolvía referencia, la imagen se guardaba sin ella | ✔ Corregido |
+| PF-7 | `guardar(null)` en memoria se aceptaba | ✔ Corregido |
+| PF-8 | Respuesta `null` del servidor no tratada | ✔ Corregido |
+| PF-9 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17 · en la fase 2 fallaban exactamente los 12 casos marcados con ⚠ · cobertura ___
+
+---
+
+## CdU02
+**Confirmar cita (RF-02)** · [Ver implementación](Implementación-por-caso-de-uso#cdu02--confirmar-cita-rf-02) · Diseño: `docs/testing/CdU2-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioConfirmacionCitasImplCdU2Test` | Each use, pairwise, decisiones, MC/DC | 57 |
+| Servidor | `CitaRepositorioEnMemoriaCdU2Test` | Each use (producto cartesiano) | 12 |
+| Servidor | `CitaRepositorioMySqlCdU2Test` | Each use, conjetura de errores | 14 |
+| Servidor | `ControladorConfirmacionCitasCdU2Test` | Each use (producto cartesiano) | 10 |
+| Cliente | `ControladorConfirmarCitaImplCdU2Test` | Each use (producto cartesiano) | 9 |
+| Cliente | `ClienteConfirmacionCitasHttpCdU2Test` | Each use, conjetura de errores | 37 |
+| Cliente | `VentanaConfirmarCitaCdU2Test` | Producto cartesiano, MC/DC | 14 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Un fallo de la base de datos llegaba al cliente como error 500 | ✔ Corregido |
+| PF-2 | Cuerpo `null` en `RutasConfirmacionCitas`: error 500 en vez de 400 | ⏸ Pendiente del equipo (sin caso) |
+| PF-3 | Se podía confirmar una cita que ya había pasado | ✔ Corregido |
+| PF-8 | Respuesta `null` del servidor no tratada | ✔ Corregido |
+| PF-9 | El código de la cita no se recortaba (el DNI sí) | ✔ Corregido |
+| PF-10 | Una cita guardada sin DNI provocaba `NullPointerException` | ✔ Corregido |
+| PF-11 | Un estado desconocido en MySQL lanzaba `IllegalArgumentException` | ✔ Corregido |
+| PF-12 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
+| PF-13 | `actualizar(null)` en memoria solo fallaba si había citas | ✔ Corregido |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 153 casos del CdU2 · en la fase 2 fallaban exactamente los 16 casos marcados con ⚠ · cobertura ___
