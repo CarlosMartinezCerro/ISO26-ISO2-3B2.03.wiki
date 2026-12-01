@@ -176,3 +176,16 @@
   - Una iteración solo se cierra cuando sus casos de uso tienen el código en `develop` con PR aprobado, las pruebas, su página en la wiki y sus horas imputadas.
   - El detalle está en la página de la wiki «Replanificación».
   - Si una iteración no se cierra en su fecha, se avisa al equipo ese día y se actualiza esta decisión.
+
+## D-015 · Reutilización del bloque prueba del CdU13 para consultar seguimientos
+- **Fecha:** 30/11 · **It.:** 2 · **Acta:** [COMPLETAR] · **Issue:** #64
+- **Contexto:** el CdU11 consulta las pruebas de seguimiento periódicas que crea el CdU13, así que los dos trabajan con los mismos datos.
+- **Decisión:**
+  - El CdU11 reutiliza del paquete `prueba` las clases del CdU13 (`SolicitudSeguimiento`, `PeriodicidadSeguimiento`, `RepeticionSeguimiento` y `ServicioSolicitudSeguimiento.buscarPorPaciente()`) y solo añade `ServicioConsultaSeguimiento`, `ResultadoConsultaSeguimientos` y `SeguimientoPeriodico`.
+  - Reutiliza del paquete `informe` (CdU10) las excepciones `DniPacienteInvalidoException` y `ErrorComunicacionException`.
+  - En el cliente se usa una interfaz separada (`ClienteConsultaSeguimientos`), igual que en D-006.
+- **Alternativas:** repositorio y entidades propios para el CdU11 (descartado: duplicaba los seguimientos del CdU13).
+- **Motivo:** evitar entidades y repositorios duplicados.
+- **Consecuencias:**
+  - Los cambios en las clases de seguimiento afectan al CdU11 y al CdU13, y deben probarse juntos.
+  - La lectura tolerante del JSON (ignorar campos desconocidos) se aplica solo en `ClienteSeguimientosHttp.consultarSeguimientos`, para no cambiar el comportamiento del CdU13.
