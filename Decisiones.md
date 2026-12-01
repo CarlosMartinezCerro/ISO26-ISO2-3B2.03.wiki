@@ -177,15 +177,19 @@
   - El detalle está en la página de la wiki «Replanificación».
   - Si una iteración no se cierra en su fecha, se avisa al equipo ese día y se actualiza esta decisión.
 
-## D-015 · Reutilización del bloque prueba del CdU13 para consultar seguimientos
-- **Fecha:** 30/11 · **It.:** 2 · **Acta:** [COMPLETAR] · **Issue:** #64
-- **Contexto:** el CdU11 consulta las pruebas de seguimiento periódicas que crea el CdU13, así que los dos trabajan con los mismos datos.
+## D-015 · Reutilización del bloque prueba del CdU13 en el CdU11
+- **Fecha:** 22/11 · **It.:** 2 · **Acta:** 21/11 · **Issue:** #64 (#62, #63)
+- **Contexto:** el CdU11 (consultar prueba de seguimiento periódica) consulta las mismas pruebas de seguimiento que crea el CdU13 (solicitar prueba de seguimiento periódica). Además valida el DNI igual que el CdU10 (consultar historial de pruebas).
 - **Decisión:**
-  - El CdU11 reutiliza del paquete `prueba` las clases del CdU13 (`SolicitudSeguimiento`, `PeriodicidadSeguimiento`, `RepeticionSeguimiento` y `ServicioSolicitudSeguimiento.buscarPorPaciente()`) y solo añade `ServicioConsultaSeguimiento`, `ResultadoConsultaSeguimientos` y `SeguimientoPeriodico`.
-  - Reutiliza del paquete `informe` (CdU10) las excepciones `DniPacienteInvalidoException` y `ErrorComunicacionException`.
-  - En el cliente se usa una interfaz separada (`ClienteConsultaSeguimientos`), igual que en D-006.
-- **Alternativas:** repositorio y entidades propios para el CdU11 (descartado: duplicaba los seguimientos del CdU13).
-- **Motivo:** evitar entidades y repositorios duplicados.
+  - El CdU11 no crea entidades ni repositorios nuevos: reutiliza las clases del paquete `prueba` del CdU13 (`SolicitudSeguimiento`, `PeriodicidadSeguimiento`, `RepeticionSeguimiento`) y llama a `ServicioSolicitudSeguimiento.buscarPorPaciente()`.
+  - Solo añade un resumen para la consulta (`SeguimientoPeriodico`), su servicio (`ServicioConsultaSeguimiento`), su controlador y la ruta `GET /seguimientos`, que comparte ruta con el `POST /seguimientos` del CdU13.
+  - En el cliente reutiliza del CdU13 `ClienteSeguimientosHttp` (se le añade el método `consultarSeguimientos`, GET), `RepeticionSeguimiento`, `PrioridadSeguimiento` y `ErrorComunicacionException` del paquete `prueba`. La consulta tiene su propia interfaz, `ClienteConsultaSeguimientos`, que `ClienteSeguimientosHttp` implementa junto a `ClienteSeguimientos`, para no obligar a los dobles de prueba del CdU13 a implementar la consulta.
+  - Reutiliza del CdU10 la excepción `DniPacienteInvalidoException` (servidor) y el mensaje de sin conexión del controlador del historial (cliente).
+  - En `Servidor.main` el CdU11 y el CdU13 comparten la misma instancia de `ServicioSolicitudSeguimiento`, para que lo que se solicita aparezca en la consulta.
+- **Alternativas:**
+  - Un repositorio propio de seguimientos para el CdU11: descartada porque duplicaba datos y no vería lo creado en el CdU13.
+  - Añadir el GET dentro de `RutasSolicitudSeguimiento`: descartada porque mezclaba dos casos de uso en una clase y provocaba conflictos al integrar.
+- **Motivo:** reutilizar el bloque `prueba` evita entidades y repositorios duplicados, y la consulta ve siempre lo que se ha solicitado.
 - **Consecuencias:**
-  - Los cambios en las clases de seguimiento afectan al CdU11 y al CdU13, y deben probarse juntos.
-  - La lectura tolerante del JSON (ignorar campos desconocidos) se aplica solo en `ClienteSeguimientosHttp.consultarSeguimientos`, para no cambiar el comportamiento del CdU13.
+  - La rama del CdU11 parte de la del CdU13 y se integra en `develop` después de ella.
+  - Si el CdU13 cambia `SolicitudSeguimiento` o `ServicioSolicitudSeguimiento`, hay que revisar `ServicioConsultaSeguimientoImpl`.
