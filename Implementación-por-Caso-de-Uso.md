@@ -307,6 +307,70 @@ El desarrollo se hace en ramas `feature/` creadas desde `develop` y entra por pu
 
 ---
 
+## CdU16 – Crear informe
+### 1. Requisitos
+- **RF-11:** el sistema debe permitir a los médicos crear informes e imagenes de sus pacientes. Este caso de uso cubre la parte de informes; las imágenes se tratan en los CU17/CU19.
+- **Actor:** médico.
+- **Precondiciones:**
+  - El usuario actúa como médico y está identificado (Actualmente se introduce el dni del medico, hasta que se desarrolle el CU Inicio de sesión).
+  - El paciente tiene historial clínico accesible para consultar sus antecedentes. (Se simulará el sistema externo)
+- **Flujo principal:**
+  1. El médico abre la ventana “Crear informe” desde el menú del cliente.
+  2. Introduce el DNI del paciente y la especialidad y pulsa Cargar antecedentes.
+  3. El cliente envía GET /informes/antecedentes?dniPaciente=…&especialidad=….
+  4. El servidor valida los parámetros, consulta el historial clínico y devuelve los antecedentes generales y el historial de esa especialidad.
+  5. El cliente muestra los antecedentes y habilita el resto del formulario.
+  6. El médico completa motivo de consulta, consulta actual, diagnóstico, pruebas, tratamiento, anamnesis y fecha, e introduce su DNI.
+  7. El cliente envía los datos con POST /informes.
+  8. El servidor valida los campos obligatorios, archiva el informe en el historial clínico (le asigna un identificador y lo guarda) y confirma su creación.
+  9. El cliente muestra la confirmación y limpia el formulario.
+- **Flujos alternativos:**
+  - A1. DNI del paciente o especialidad vacíos al cargar antecedentes: se pide al usuario que lo rellene antes de realizar la petición al servidor
+  - A2. JSON mal formado: el servidor responde indicando que el informe no es válido
+  - A3. Falta un campo obligatorio del informe (dniPaciente, dniMedico, especialidad, consultaActual, diagnostico o fecha): el servidor responde indicando los campos que faltan.
+  - A4. Historial clínico no disponible. Se informa al usuario.
+  - A5. No hay conexión con el servidor. Se informa y más adelante se implementará Guardar Informe Local
+- **Postcondiciones:** el informe queda archivado con un id en el historial clínico. Si el archivado falla, el informe no se considera creado y se devuelve error.
+- **Reglas de validación:**
+  - dniMedico, dniPaciente, especialidad, diagnostico y fecha: obligatorio y no vacío.
+  - motivoConsulta, pruebas, tratamiento, anamnesis, antecedentes, historialEspecialidad y alta son opcionales.
+
+### 2. Análisis
+Clase de análisis	Tipo	Responsabilidad
+VentanaCrearInforme	Interfaz (boundary)	Recoger los datos del informe, mostrar los antecedentes y el resultado de la operación
+ControladorCrearInforme	Control	Pedir los antecedentes, enviar la creación y decidir qué mensaje muestra la vista
+ControladorInforme	Control	Recibir la petición del servidor, delegar en el servicio y traducir los errores a resultados
+ServicioInforme	Control	Validar los datos obligatorios y archivar/consultar el informe en el historial clínico
+Informe	Entidad	Datos del informe médico
+HistorialClinico	Actor (sistema externo)	Proporcionar los antecedentes del paciente y archivar los informes
+Modelo de análisis
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). El informe se archiva en el historial clínico externo simulado, no en MySQL: HistorialClinicoSimulado guarda en servidor/src/main/resources/HistorialClinicoBBDD.csv. D-010 no a este CU porque los informes los gestiona un actor externo.
+- **Paquetes:** informe (modelo), sistemasexternos (historial clínico), controlador y vista.
+- **API REST:**
+  - POST /informes → 201 si se crea, 400 si los datos no son válidos o falta un campo obligatorio, 503 si el historial clínico no está disponible. Cuerpo: DatosCreacionInforme; respuesta: ResultadoCreacionInforme { correcto, mensaje, informe }, con informe de tipo InformeRespuesta.
+  - GET /informes/antecedentes?dniPaciente=…&especialidad=… → 200 con ResultadoAntecedentes { correcto, mensaje, antecedentes, historialEspecialidad }, 400 si faltan parámetros y 503 si el historial no está disponible.
+- **Comunicación por interfaces:** ServicioInforme, HistorialClinico, ClienteInformes, ControladorCrearInforme, VistaCrearInforme. Las implementaciones se inyectan por constructor.
+
+Modelo de diseño
+
+Diagrama de secuencia
+
+### 4. Implementación
+- Servidor:
+  - informe/: ServicioInforme, ServicioInformeImpl, Informe, DatosCreacionInforme, InformeRespuesta, ResultadoCreacionInforme, ResultadoAntecedentes, InformeResumen, DatosInformeInvalidosException, DniPacienteInvalidoException, HistorialClinicoNoDisponibleException, InformeNoEncontradoException.
+  - sistemasexternos/: HistorialClinico, HistorialClinicoSimulado (persistencia en HistorialClinicoBBDD.csv).
+  - controlador/: ControladorInforme, RutasInforme.
+  - Servidor: arranque; monta RutasInforme(new ControladorInforme(new ServicioInformeImpl(new HistorialClinicoSimulado()))).
+- Cliente:
+  - informe/: ClienteInformes, ClienteInformesHttp, DatosCreacionInforme, Informe, InformeRespuesta, InformeResumen, ResultadoCreacionInforme, ResultadoAntecedentes, ErrorComunicacionException.
+  - controlador/: ControladorCrearInforme, ControladorCrearInformeImpl.
+  - vista/: VistaCrearInforme, VentanaCrearInforme.
+  - AplicacionCliente: entrada de menú “Crear informe” y método abrirCrearInforme, que conecta la vista con ClienteInformesHttp usando SERVIDOR_URL (por defecto http://localhost:7070).
+
+---
+
 ## Iteración 2
 
 | Caso de uso | Responsable |
