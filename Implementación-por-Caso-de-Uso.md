@@ -540,6 +540,7 @@ El desarrollo se hace en la rama `feature/cdu-1-consultar-cita`, creada desde `d
 |---|---|
 | CdU13 – Solicitar prueba de seguimiento periódica | Roberto |
 | CdU11 – Consultar prueba de seguimiento periódica | Lucas |
+| CdU12 – Solicitar prueba diagnostica | David |
 
 # CdU 13: Solicitar prueba de seguimiento periódica
 
@@ -854,3 +855,183 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 - **Cobertura:** `ServicioCitasImpl` 100 % de líneas y ramas; resto de clases del CdU25 por encima del 80 % (detalle en el diseño de pruebas, anexo C).
 - **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos
 - **Informe completo:** página «Informes de pruebas».
+
+
+## CdU12 – Solicitar prueba diagnóstica (RF-6)
+
+### 1. Requisitos
+
+- **RF-6:** el sistema debe permitir registrar una solicitud de prueba diagnóstica asociada a un paciente y a una prueba seleccionada. *(El código RF definitivo debe contrastarse con el documento de requisitos; la issue #75 no lo indica.)*
+- **Actor:** ___ **
+- **Precondiciones:** existe un paciente dado de alta (CdU22) con sesión HTTP que permite identificarlo por su DNI. El catálogo de pruebas está accesible y el servidor disponible.
+- **Flujo principal:**
+  1. El usuario abre «CU12 · Solicitar prueba diagnóstica». El cliente pide el catálogo (`GET /pruebas-disponibles`) y la ventana muestra las opciones.
+  2. El usuario elige el tipo de prueba y la prioridad y pulsa «Solicitar prueba».
+  3. El controlador comprueba que ambos están seleccionados y bloquea el envío para evitar solicitudes duplicadas.
+  4. El cliente envía la solicitud (`POST /solicitudes`, con `tipoPrueba` y `prioridad` en JSON).
+  5. El servidor obtiene el DNI de la sesión; el servicio valida los datos y que la prueba esté en el catálogo.
+  6. El servicio crea la solicitud (identificador con prefijo `SOL-`, estado `PENDIENTE`) y el repositorio la guarda.
+  7. El servidor responde **201** con el resultado y el cliente muestra el identificador y el estado, y vuelve a habilitar el envío.
+- **Flujos alternativos:**
+  * No se puede cargar el catálogo → error de comunicación.
+  * No se ha elegido tipo de prueba o prioridad → el cliente avisa y no envía nada.
+  * No hay sesión autenticada → **401**.
+  * Petición mal formada, datos obligatorios ausentes o prueba no disponible → **400** con el mensaje del error.
+  * Falla la persistencia → **500** y el cliente informa de que no se pudo registrar.
+  * El servidor no responde → error de comunicación; no se presenta como registrada.
+  * Se intenta enviar otra solicitud con un envío en curso → el controlador ignora la segunda invocación.
+- **Postcondiciones:** si termina bien, la solicitud queda guardada, asociada al paciente y a la prueba, en estado `PENDIENTE`. Si se rechaza, no se muestra confirmación de éxito.
+- **Reglas de validación:** el DNI sale de la sesión, no del cuerpo JSON; no puede ser nulo, vacío ni solo espacios; los datos de la solicitud son obligatorios; el tipo de prueba debe estar en el catálogo; la prioridad debe estar informada y ser válida; el identificador lo genera el servidor.
+
+### 2. Análisis
+
+| Clase de análisis              | Tipo                                | Responsabilidad                                                                   |
+| ------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------- |
+| VentanaSolicitarPrueba         | Interfaz (boundary)                 | Mostrar las pruebas, permitir elegir tipo y prioridad y pedir el envío            |
+| ControladorSolicitarPruebaImpl | Control                             | Cargar las pruebas, validar las selecciones y coordinar el envío sin duplicados   |
+| ClienteSolicitudesHttp         | Interfaz de comunicación (boundary) | Consultar el catálogo y enviar las solicitudes por la API REST                    |
+| RutasSolicitudes               | Control                             | Recibir las peticiones, identificar al paciente por la sesión y gestionar respuestas |
+| ControladorSolicitudes         | Control                             | Coordinar la consulta del catálogo y el registro de solicitudes                   |
+| ServicioSolicitudesImpl        | Control                             | Validar, comprobar la prueba, crear la solicitud y pedir su persistencia          |
+| CatalogoPruebas                | Entidad                             | Dar la lista de pruebas disponibles y comprobar si una puede solicitarse          |
+| SolicitudRepositorio           | Entidad                             | Definir la persistencia y consulta de solicitudes                                 |
+| SolicitudRepositorioMySql      | Entidad                             | Guardar y consultar solicitudes en MySQL                                          |
+| SolicitudRepositorioEnMemoria  | Entidad                             | Guardar y consultar solicitudes en memoria                                        |
+| SolicitudPrueba                | Entidad                             | Solicitud con identificador, paciente, prueba, prioridad y estado                 |
+| DatosSolicitudPrueba           | Datos de transferencia              | Llevar el tipo de prueba y la prioridad del cliente al servidor                   |
+| ResultadoSolicitud             | Datos de respuesta                  | Resultado de la operación: mensaje, identificador y estado                        |
+
+**Modelo de análisis**
+
+![CdU12-analisis](___)
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `solicitud` (modelo), `controlador`, `vista`.
+- **API REST:**
+  * `GET /pruebas-disponibles` → catálogo de pruebas disponibles.
+  * `POST /solicitudes` → **201** si se registra, **400** si la petición está mal formada o los datos no son válidos, **401** si el paciente no está autenticado, **500** si hay un error interno o de persistencia.
+  * El cuerpo contiene `tipoPrueba` y `prioridad`; el DNI se obtiene del atributo de sesión `dniPaciente`.
+- **Comunicación por interfaces:**
+  * `ClienteSolicitudes`: `obtenerPruebasDisponibles()` y `solicitar(DatosSolicitudPrueba)`.
+  * `ControladorSolicitarPrueba`: `cargarPruebas()` y `solicitar()`.
+  * `VistaSolicitarPrueba`: `mostrarPruebas(List<String>)`, `obtenerTipoPrueba()`, `obtenerPrioridad()`, `establecerEnviando(boolean)`, `mostrarExito(String)` y `mostrarError(String)`.
+  * `ServicioSolicitudes`: `listarPruebasDisponibles()` y `solicitar(String dniPaciente, DatosSolicitudPrueba)`.
+  * `SolicitudRepositorio.guardar(SolicitudPrueba)`.
+- **Modelo de datos:** `SolicitudPrueba` (`id`, `dniPaciente`, `tipoPrueba`, `prioridad`, `estado`). Estados: `PENDIENTE` y `CITADA`. Prioridades: `URGENTE`, `PREFERENTE` y `ORDINARIO`.
+- **Persistencia:** tabla `solicitud`, con clave primaria `id` y clave externa `dni_paciente` hacia `paciente(dni)`.
+- **Reutilización:** el servidor comparte `SolicitudRepositorio` con el CdU25 (que recoge las solicitudes pendientes) y con el CdU10.
+
+**Modelo de diseño**
+
+![CdU12-diseno](___)
+
+**Diagrama de secuencia**
+
+![CdU12-secuencia](___)
+
+### 4. Implementación
+
+- **Servidor:**
+  * `solicitud/`: `SolicitudPrueba`, `DatosSolicitudPrueba`, `ResultadoSolicitud`, `EstadoSolicitud`, `PrioridadSolicitud`, `CatalogoPruebas`, `DatosSolicitudInvalidosException`, `ServicioSolicitudes`, `ServicioSolicitudesImpl`, `SolicitudRepositorio`, `SolicitudRepositorioMySql`, `SolicitudRepositorioEnMemoria`.
+  * `controlador/`: `ControladorSolicitudes`, `RutasSolicitudes`.
+  * `schema.sql`: tabla `solicitud` (identificador, DNI del paciente, tipo de prueba, prioridad y estado inicial).
+  * `Servidor`: registra `RutasSolicitudes` junto con las rutas del resto de casos de uso.
+- **Cliente:**
+  * `solicitud/`: `ClienteSolicitudes`, `ClienteSolicitudesHttp`, `DatosSolicitudPrueba`, `ResultadoSolicitud`, `ErrorComunicacionException`.
+  * `controlador/`: `ControladorSolicitarPrueba`, `ControladorSolicitarPruebaImpl`.
+  * `vista/`: `VistaSolicitarPrueba`, `VentanaSolicitarPrueba` (JavaFX), arrancada desde `AplicacionCliente` (opción «CU12 · Solicitar prueba diagnóstica»).
+- **Catálogo implementado:** Radiografía, Ecografía, Mamografía, TAC y Resonancia magnética.
+- **Rama y PR:** `feature/CU12-solicitar-prueba-diagnostica` · PR #78 (integrado en `develop`). Rediseño de pruebas: PR #97 (pendiente de revisión e integración).
+- **Issues:** #75 (grupo funcional), #77 (servidor), #76 (cliente).
+- **Versión del módulo:** servidor `0.4.0-SNAPSHOT` · cliente `0.4.0-SNAPSHOT` (padre `0.3.0-SNAPSHOT`)
+- **Datos de prueba:** tipos de prueba del catálogo, las tres prioridades, DNI ficticio de paciente autenticado y solicitudes con estado inicial `PENDIENTE`.
+- **Pendiente de integración:** el inicio de sesión debe establecer la sesión que usa `RutasSolicitudes` para recuperar `dniPaciente`, y el cliente HTTP debe compartir las cookies de sesión con el Login.
+
+### 5. Pruebas
+
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante ligera), conjetura de errores, each use y pairwise, y cobertura de decisiones. Se usan JUnit 5 (`@Nested`, `@ParameterizedTest`, `@CsvFileSource`), dobles manuales y un servidor HTTP local.
+- **Diseño de pruebas:** `docs/testing/CdU12-diseno-pruebas.md`, más el modelo PICT `CdU12-SP` y su semilla.
+- **Clases de prueba:**
+  * Servidor: `ServicioSolicitudesImplCdU12Test`, `ControladorSolicitudesCdU12Test`, `SolicitudRepositorioMySqlCdU12Test`, `SolicitudRepositorioEnMemoriaCdU12Test`.
+  * Cliente: `ControladorSolicitarPruebaImplCdU12Test`, `ClienteSolicitudesHttpCdU12Test`, `VentanaSolicitarPruebaCdU12Test`.
+- **Datos de prueba:** ficheros CSV en `servidor/src/test/resources/cdu12/` y `cliente/src/test/resources/cdu12/`.
+- **Fallos encontrados:**
+  * **Corregidos:** PX-1 (al actualizar el catálogo, la ventana conservaba una prueba seleccionada que ya no estaba disponible; ahora se limpia también el valor del `ComboBox` en `mostrarPruebas`).
+  * **Pendientes del equipo:** ninguno.
+- **Cobertura:** las comprobaciones de JaCoCo pasan. Global: servidor 85,4 % de líneas y 70,3 % de ramas; cliente 80,1 % de líneas y 85,8 % de ramas. La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsqueda compartidos que no son del CdU12.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 50 tests nuevos del CdU12 (servidor 31, cliente 19) · servidor 873 tests (866 pasan, 7 omitidos preexistentes) · cliente 725 tests.
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 12: Solicitar prueba diagnóstica
+
+Responsable: David Iteración: 2 Versión: 0.4.0-SNAPSHOT(pre-reversionado) Prioridad: 1 Requisito: RF-6 Rama: `feature/CU12-solicitar-prueba-diagnostica` Issue: #75 (#77 servidor, #76 cliente)
+
+## Índice
+
+1. Descripción.
+2. Actores, precondiciones y postcondiciones.
+3. Flujo principal.
+4. Flujos alternativos.
+5. Implementación.
+6. Esfuerzo.
+
+## 1. Descripción
+
+Se registra una solicitud de prueba diagnóstica asociada a un paciente y a una prueba del catálogo (radiografía, ecografía, mamografía, TAC o resonancia magnética), con una prioridad (urgente, preferente u ordinaria). La solicitud queda en estado pendiente, a la espera de que se le asigne cita (CdU25).
+
+## 2. Actores, precondiciones y postcondiciones
+
+| Elemento        | Descripción                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| Actor principal | ___                                                                                                          |
+| Precondiciones  | El paciente está dado de alta y tiene una sesión que permite identificarlo por su DNI. El catálogo de pruebas y el servidor están disponibles. |
+| Postcondiciones | La solicitud queda guardada con el estado `PENDIENTE`, asociada al paciente y a la prueba.                    |
+
+## 3. Flujo principal
+
+| Paso | Actor              | Acción                                                                                         |
+| ---- | ------------------ | ---------------------------------------------------------------------------------------------- |
+| 1    | Usuario            | Abre la pantalla «Solicitar prueba diagnóstica» en el cliente.                                 |
+| 2    | Sistema (cliente)  | Pide el catálogo (`GET /pruebas-disponibles`) y muestra las pruebas disponibles.               |
+| 3    | Usuario            | Elige el tipo de prueba y la prioridad y pulsa «Solicitar prueba».                             |
+| 4    | Sistema (cliente)  | Comprueba que ambos están elegidos, bloquea el envío y envía `POST /solicitudes`.              |
+| 5    | Sistema (servidor) | Obtiene el DNI de la sesión, valida los datos y que la prueba esté en el catálogo.             |
+| 6    | Sistema (servidor) | Crea la solicitud (`SOL-…`, estado `PENDIENTE`), la guarda y responde 201.                     |
+| 7    | Sistema (cliente)  | Muestra el identificador y el estado de la solicitud y habilita de nuevo el envío.             |
+
+## 4. Flujos alternativos
+
+| Paso | Situación                                                 | Respuesta del sistema                                                            |
+| ---- | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 2a   | No se puede cargar el catálogo.                           | El cliente muestra un error de comunicación.                                     |
+| 4a   | No se ha elegido el tipo de prueba o la prioridad.        | El cliente avisa y no envía nada. Vuelve al paso 3.                              |
+| 4b   | Se intenta enviar otra solicitud con un envío en curso.   | El controlador ignora la segunda invocación.                                     |
+| 5a   | No hay sesión autenticada.                                | El servidor responde 401.                                                        |
+| 5b   | Petición mal formada, faltan datos o la prueba no está disponible. | El servidor responde 400 con el mensaje del error. Vuelve al paso 3.      |
+| 6a   | Falla la persistencia.                                    | El servidor responde 500 y el cliente informa de que no se pudo registrar.       |
+| 6b   | El servidor no responde.                                  | El cliente muestra un error y no presenta la solicitud como registrada.          |
+
+## 5. Implementación
+
+| Módulo   | Elemento     | Descripción                                                              |
+| -------- | ------------ | ------------------------------------------------------------------------ |
+| Servidor | Modelo       | `SolicitudPrueba`, `CatalogoPruebas`, `ServicioSolicitudesImpl` y repositorios MySQL y en memoria. |
+| Servidor | Controlador  | `ControladorSolicitudes` coordina el catálogo y el registro.             |
+| Servidor | Ruta         | `GET /pruebas-disponibles` y `POST /solicitudes` (`RutasSolicitudes`)    |
+| Servidor | Pruebas      | Pruebas unitarias y de repositorios.                                     |
+| Cliente  | Pantalla     | Selección de prueba y prioridad (JavaFX).                                |
+| Cliente  | Controlador  | `ControladorSolicitarPruebaImpl` valida y evita envíos duplicados.       |
+| Cliente  | Cliente HTTP | `ClienteSolicitudesHttp` consulta el catálogo y envía la solicitud.      |
+| Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.               |
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| ---------- | -------- | ------ | -------------- | ------- | ----- |
+| 3          | 4        | 5      | 6              | 5       | 23    |
+
+Esfuerzo: 23 horas. Coste: 460 €.
+
+El desarrollo se hace en la rama `feature/CU12-solicitar-prueba-diagnostica`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
