@@ -464,6 +464,93 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 ---
 
+## CdU17 – Crear imagen (RF-11)
+
+**Responsable:** Alejandro · **Iteración:** 1 (elaboración) · **Versión del módulo:** servidor 0.13.5-SNAPSHOT · cliente 0.13.5-SNAPSHOT · **Prioridad:** 1 · **Rama:** `feature/CU17-crear-imagen` · **Issue:** #27 (#29 cliente, #30 servidor)
+
+El médico añade una imagen (radiografía, ecografía, TAC...) a un informe de un paciente. La imagen se archiva en el RIS/PACS y queda guardada en el sistema con la referencia que devuelve el PACS.
+
+### 1. Requisitos
+- **RF-11:** el sistema debe permitir a los médicos crear informes e imágenes de sus pacientes.
+- **Actores:** médico (principal) y RIS/PACS (secundario).
+- **Relación:** Crear imagen `<<extend>>` Crear informe (CdU16).
+- **Precondiciones:** el médico tiene el informe y el fichero de la imagen.
+- **Flujo principal:**
+  1. El médico abre la ventana «Crear imagen», escribe el informe, el DNI del paciente y su código de médico, elige el tipo de prueba y selecciona el fichero.
+  2. El cliente envía los datos al servidor (`POST /imagenes`), con el fichero en Base64.
+  3. El servidor valida los datos, asigna el identificador (`IMG-001`, `IMG-002`...), archiva la imagen en el PACS y la guarda con su referencia.
+  4. El cliente muestra la confirmación y limpia el formulario.
+- **Flujos alternativos:**
+  - Falta un campo, el DNI no es válido, el fichero está vacío o su formato no está permitido → se rechaza con un mensaje del error.
+  - El PACS no está disponible o no devuelve referencia → se rechaza y no se guarda nada.
+  - Falla la base de datos → se muestra un error interno, sin detalles.
+  - No hay conexión con el servidor → se muestra un error de conexión y se conservan los datos.
+- **Postcondiciones:** la imagen queda archivada en el PACS y guardada (en MySQL, o en memoria si no hay base de datos).
+- **Reglas de validación:** todos los campos son obligatorios; DNI con 8 dígitos y letra de control correcta; formatos `.dcm`, `.png`, `.jpg` y `.jpeg` (sin distinguir mayúsculas), con nombre delante de la extensión; el fichero no puede estar vacío.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaCrearImagen | Interfaz (boundary) | Recoger los datos y el fichero y mostrar el resultado |
+| ControladorCrearImagen | Control | Enviar la petición y decidir qué muestra la vista |
+| ControladorImagenes | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioImagenes | Control | Validar los datos, asignar el identificador y coordinar el archivado |
+| SistemaPacs | Interfaz (boundary) | Comunicarse con el RIS/PACS |
+| Imagen | Entidad | Datos de la imagen y su referencia en el PACS |
+| ImagenRepositorio | Entidad | Guardar y contar imágenes |
+
+**Modelo de análisis**
+
+<img width="1557" height="203" alt="CdU17-analisis" src="https://github.com/user-attachments/assets/d6343785-e210-4c68-b9d4-ad04d0c54c65" />
+
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010). Reutiliza el paquete `informe` (D-006).
+- **Paquetes:** `informe` (modelo), `controlador`, `vista`.
+- **API REST:** `POST /imagenes` → **201** si se crea, **400** si se rechaza (con un mensaje en `ResultadoCreacionImagen`).
+- **Comunicación por interfaces:** `ServicioImagenes`, `ImagenRepositorio`, `SistemaPacs`, `ClienteImagenes`, `ControladorCrearImagen`, `VistaCrearImagen`.
+
+**Modelo de diseño**
+
+<img width="2385" height="899" alt="CdU17-diseno" src="https://github.com/user-attachments/assets/2e5a4a60-fc15-4237-bd8c-593a57e2220e" />
+
+**Diagrama de secuencia**
+
+<img width="1968" height="989" alt="CdU17-secuencia" src="https://github.com/user-attachments/assets/c84f80d1-56ba-4fb1-a55c-7f10121f029a" />
+
+### 4. Implementación
+- **Servidor:**
+  - `informe/`: `ServicioImagenesImpl`, `Imagen`, `DatosImagen`, `ResultadoCreacionImagen`, `ImagenRepositorioMySql`, `ImagenRepositorioEnMemoria`, `SistemaPacsSimulado`, `DatosImagenInvalidosException`, `PacsNoDisponibleException`.
+  - `controlador/`: `ControladorImagenes`, `RutasImagenes`.
+- **Cliente:**
+  - `informe/`: `ClienteImagenesHttp`, `DatosImagen`, `ResultadoCreacionImagen`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorCrearImagenImpl`.
+  - `vista/`: `VentanaCrearImagen`, arrancada desde `AplicacionCliente`.
+- **Ramas y PR:** `feature/CU17-crear-imagen` · PR #36; `feature/CU17-javafx-rest` · PR #49; pruebas y correcciones: `bugfix/CdU17-CdU2-pruebas-y-correcciones` · PR #___ · issue #105
+- **Versión del módulo:** servidor 0.13.5-SNAPSHOT · cliente 0.13.5-SNAPSHOT (incluido en la release v0.1.0)
+- **Datos de prueba:** informe `INF-001`, DNI `12345678Z`, médico `MED-001` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante ligera) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU17-diseno-pruebas.md`, más los modelos PICT `CdU17-SI` y `CdU17-VI`.
+- **Clases de prueba:**
+  - Servidor: `ServicioImagenesImplCdU17Test`, `ImagenRepositorioEnMemoriaCdU17Test`, `ImagenRepositorioMySqlCdU17Test`, `SistemaPacsSimuladoCdU17Test`, `ControladorImagenesCdU17Test`.
+  - Cliente: `ControladorCrearImagenImplCdU17Test`, `ClienteImagenesHttpCdU17Test`, `VentanaCrearImagenCdU17Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-3 (fichero solo «.png»), PF-4 (DNI sin validar), PF-6 (PACS sin referencia), PF-7 (`guardar(null)`), PF-8 (respuesta `null` del servidor), PF-9 (URL no válida).
+  - **Pendientes del equipo:** PF-5 (identificadores repetidos con altas simultáneas; no se puede provocar en una prueba unitaria).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17
+- **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 4 | 6 | 7 | 8 | 7 | 32 |
+
+Esfuerzo: 32 horas. Coste: 640 €.
+
+---
+
 ## Iteración 2
 
 | Caso de uso | Responsable |
@@ -855,3 +942,90 @@ Las pruebas se diseñaron conforme a las técnicas de T.4, siguiendo el diseño 
 
 No se encontraron fallos PX; no hay fallos corregidos ni pendientes. La ejecución de `mvn verify` finalizó con **BUILD SUCCESS**.
 
+---
+
+## CdU02 – Confirmar cita (RF-02)
+
+**Responsable:** Alejandro · **Iteración:** 2 (elaboración) · **Versión del módulo:** servidor 0.13.5-SNAPSHOT · cliente 0.13.5-SNAPSHOT · **Prioridad:** 2 · **Rama:** `feature/CU2-confirmar-cita` · **Issue:** #37 (#38, #39)
+
+El paciente confirma que acudirá a una cita que le han asignado. Solo puede confirmar sus propias citas, que estén asignadas y que no hayan pasado.
+
+### 1. Requisitos
+- **RF-02:** el sistema debe permitir a los pacientes consultar y gestionar sus citas programadas (confirmación, solicitud de cambio o cancelación).
+- **Actor:** paciente.
+- **Relación:** Confirmar cita es `<<include>>` de Consultar cita (CdU01).
+- **Precondiciones:** el paciente tiene una cita asignada (CdU25).
+- **Flujo principal:**
+  1. El paciente abre la ventana «Confirmar cita» y escribe el código de la cita y su DNI.
+  2. El cliente envía la confirmación al servidor (`POST /citas/{idCita}/confirmacion`).
+  3. El servidor busca la cita, comprueba que es del paciente, que está ASIGNADA y que no ha pasado, y la guarda como CONFIRMADA.
+  4. El cliente muestra la confirmación con la fecha y la sala.
+- **Flujos alternativos:**
+  - Falta el código o el DNI → se rechaza con un mensaje.
+  - La cita no existe o es de otro paciente → «No existe la cita ... para este paciente» (no se revelan citas ajenas).
+  - La cita ya está confirmada o ya ha pasado → se rechaza.
+  - Falla la base de datos → se muestra un error interno, sin detalles.
+  - No hay conexión con el servidor → se muestra un error de conexión.
+- **Postcondiciones:** la cita queda en estado CONFIRMADA.
+- **Reglas:** el DNI se compara sin distinguir mayúsculas; los espacios del principio y del final del código y del DNI se ignoran.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaConfirmarCita | Interfaz (boundary) | Recoger el código y el DNI y mostrar el resultado |
+| ControladorConfirmarCita | Control | Enviar la confirmación y decidir qué muestra la vista |
+| ControladorConfirmacionCitas | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioConfirmacionCitas | Control | Comprobar que la cita se puede confirmar y cambiar su estado |
+| Cita | Entidad | Datos de la cita y su estado |
+| CitaRepositorio | Entidad | Buscar y actualizar citas |
+
+**Modelo de análisis**
+
+<img width="1732" height="118" alt="CdU2-analisis" src="https://github.com/user-attachments/assets/29eb1a84-1b23-4753-b613-a52ea99787a1" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` (modelo), `controlador`, `vista`.
+- **API REST:** `POST /citas/{idCita}/confirmacion` → **200** si se confirma, **400** si se rechaza (con un mensaje en `ResultadoConfirmacion`).
+- **Comunicación por interfaces:** `ServicioConfirmacionCitas`, `CitaRepositorio`, `ClienteConfirmacionCitas`, `ControladorConfirmarCita`, `VistaConfirmarCita`.
+
+**Modelo de diseño**
+
+<img width="2347" height="995" alt="CdU2-diseno" src="https://github.com/user-attachments/assets/0404610d-8733-4830-9e22-0c179946c8c0" />
+
+**Diagrama de secuencia**
+
+<img width="1794" height="885" alt="CdU2-secuencia" src="https://github.com/user-attachments/assets/80825fbc-87e0-4ff5-a4e1-73c2f899defa" />
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioConfirmacionCitasImpl`, `Cita`, `EstadoCita`, `CitaRepositorioMySql` y `CitaRepositorioEnMemoria` (métodos `buscarPorId` y `actualizar`), `DatosConfirmacionInvalidosException`, `CitaNoEncontradaException`, `CitaNoConfirmableException`.
+  - `controlador/`: `ControladorConfirmacionCitas`, `RutasConfirmacionCitas`.
+- **Cliente:**
+  - `cita/`: `ClienteConfirmacionCitasHttp`, `DatosConfirmacionCita`, `ResultadoConfirmacion`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorConfirmarCitaImpl`.
+  - `vista/`: `VentanaConfirmarCita`, arrancada desde `AplicacionCliente`.
+- **Ramas y PR:** `feature/CU2-confirmar-cita` · PR #50; pruebas y correcciones: `bugfix/CdU17-CdU2-pruebas-y-correcciones` · PR #___ · issue #105
+- **Versión del módulo:** servidor 0.13.5-SNAPSHOT · cliente 0.13.5-SNAPSHOT (incluido en la release v0.1.0)
+- **Datos de prueba:** cita `CITA-SOL-001`, DNI `12345678Z`, sala `SALA-RX-1` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante ligera) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU2-diseno-pruebas.md`, más el modelo PICT `CdU2-SC`.
+- **Clases de prueba:**
+  - Servidor: `ServicioConfirmacionCitasImplCdU2Test`, `CitaRepositorioEnMemoriaCdU2Test`, `CitaRepositorioMySqlCdU2Test`, `ControladorConfirmacionCitasCdU2Test`.
+  - Cliente: `ControladorConfirmarCitaImplCdU2Test`, `ClienteConfirmacionCitasHttpCdU2Test`, `VentanaConfirmarCitaCdU2Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (fallo de la base de datos en el controlador), PF-3 (citas pasadas), PF-8 (respuesta `null`), PF-9 (código con espacios), PF-10 (cita sin DNI), PF-11 (estado desconocido en MySQL), PF-12 (URL no válida), PF-13 (`actualizar(null)`).
+  - **Pendientes del equipo:** PF-2 (cuerpo `null` en `RutasConfirmacionCitas`, fuera de las unidades probadas).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 153 casos del CdU2
+- **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo: 11 horas. Coste: 220 €.
+
+---
