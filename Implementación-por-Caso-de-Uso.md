@@ -2,8 +2,9 @@
 
 | Caso de uso | Responsable |
 |---|---|
-| CdU22 – Dar de alta paciente | Roberto |
-| CdU10 – Consultar pruebas históricas | Lucas |
+| CU22 – Dar de alta paciente | Roberto |
+| CU10 – Consultar pruebas históricas | Lucas |
+| CU16 - Crear Informe | Carlos |
 
 ## CdU22 – Dar de alta paciente (RF-15)
 
