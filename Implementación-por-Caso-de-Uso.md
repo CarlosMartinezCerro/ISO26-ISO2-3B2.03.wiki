@@ -218,7 +218,7 @@ El desarrollo se hace en la rama `feature/cdu22-dar-alta-paciente`, creada desde
   - `controlador/`: `ControladorHistorialPruebasImpl`.
   - `vista/`: `VentanaHistorialPruebas` (JavaFX), arrancada desde `AplicacionCliente`.
 - **Ramas y PR:** iteración 1: `feature/cdu10-consultar-pruebas-historicas` · PR #46 (servidor) y #47 (cliente). Iteración 2 (se completa el caso de uso y se diseñan las pruebas): `feature/CdU10-pruebas` · PR #93
-- **Versión del módulo:** servidor ___ · cliente ___
+- **Versión del módulo:** servidor 0.13.1 · cliente 0.13.1
 - **Datos de prueba:** DNI `12345678Z` (ficticio).
 
 ### 5. Pruebas
@@ -237,7 +237,7 @@ El desarrollo se hace en la rama `feature/cdu22-dar-alta-paciente`, creada desde
 
 Responsable: Lucas
 Iteración: 1 (fase de elaboración); completado y probado en la iteración 2
-Versión: 0.13.1
+Versión del módulo: servidor 0.13.1 · cliente 0.13.1
 Prioridad: 1
 Requisito: RF-04
 Ramas: `feature/cdu10-consultar-pruebas-historicas`, `feature/CdU10-pruebas`
@@ -440,7 +440,7 @@ Issue: #58
 - **Paquetes:** `prueba` (modelo, compartido con el CdU13), `controlador`, `vista`.
 - **API REST:** `GET /seguimientos?dniPaciente=` → **200** con la lista (aunque esté vacía), **400** si el DNI se rechaza. Comparte ruta con el `POST /seguimientos` del CdU13.
 - **Comunicación por interfaces:** `ServicioConsultaSeguimiento`, `ServicioSolicitudSeguimiento`, `ClienteConsultaSeguimientos`, `ControladorConsultarSeguimientos`, `VistaConsultarSeguimientos`.
-- **Reutilización (D-012):** no crea entidades ni repositorios: usa el bloque `prueba` del CdU13 y su `ServicioSolicitudSeguimiento.buscarPorPaciente`, y en el cliente añade `consultarSeguimientos` a `ClienteSeguimientosHttp`. Del CdU10 reutiliza `DniPacienteInvalidoException` y el mensaje de sin conexión. El reloj se inyecta (`Clock`) para poder probar con cualquier fecha.
+- **Reutilización (D-015):** no crea entidades ni repositorios: usa el bloque `prueba` del CdU13 y su `ServicioSolicitudSeguimiento.buscarPorPaciente`, y en el cliente añade `consultarSeguimientos` a `ClienteSeguimientosHttp`. Del CdU10 reutiliza `DniPacienteInvalidoException` y el mensaje de sin conexión. El reloj se inyecta (`Clock`) para poder probar con cualquier fecha.
 
 **Modelo de diseño**
 
@@ -478,7 +478,7 @@ Issue: #58
 
 Responsable: Lucas
 Iteración: 2 (fase de elaboración)
-Versión: 0.13.0
+Versión del módulo: servidor 0.13.0 · cliente 0.13.0
 Prioridad: 1
 Requisito: RF-06
 Rama: `feature/CdU11-consultar-prueba-seguimiento`
