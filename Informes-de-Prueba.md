@@ -171,3 +171,82 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 308 tests nuevos (161 servidor, 147 cliente) · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos · cobertura de `ServicioCitasImpl`: 100 % de líneas y ramas.
 
+
+---
+
+## CdU01
+
+
+**Consultar cita (RF-01)** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-caso-de-uso#cdu01--consultar-cita-rf-01) · Diseño: `docs/testing/CdU1-diseno-pruebas.md`
+
+Se aplicaron clases de equivalencia, valores límite ligeros, conjetura de errores, pairwise para `ClienteCitasHttp.consultarCitas`, cobertura de decisiones y MC/DC para la condición de sesión de la ruta. Se añadieron 68 tests.
+
+**Clases de prueba**
+
+| Módulo   | Clase                                      | Técnica                                     | Tests |
+| -------- | ------------------------------------------ | ------------------------------------------- | ----- |
+| Servidor | `CitaRepositorioEnMemoriaCdU01Test`        | Each use, conjetura de errores | 7     |
+| Servidor | `CitaRepositorioMySqlCdU01Test`            | Each use, conjetura de errores, clases de equivalencia en constructor | 7     |
+| Servidor | `ServicioCitasImplCdU01Test`               | Each use, conjetura de errores, clases de equivalencia en constructor | 10    |
+| Servidor | `ControladorCitasCdU01Test`                | Each use, conjetura de errores, clases de equivalencia en constructor| 7     |
+| Servidor | `RutasCitasCdU01Test`                      | Decisiones, MC/DC (condición de sesión)     | 3     |
+| Cliente  | `ClienteCitasHttpCdU01Test`                | Pairwise, conjetura de errores              | 24    |
+| Cliente  | `ControladorConsultarCitasImplCdU01Test`   | Each use, decisiones, conjetura de errores, clases de equivalencia en constructor| 6     |
+| Cliente  | `VentanaConsultarCitasCdU01Test`           | Each use                                    | 4     |
+
+Total: 68 tests (servidor 34, cliente 34). Los diálogos modales quedan fuera del test unitario de la ventana.
+
+**Fallos encontrados**
+
+| Id | Descripción | Estado |
+| -- | ----------- | ------ |
+| — | No se encontraron fallos funcionales PX. No hay fallos corregidos ni pendientes y no se deshabilitó ningún test. | — |
+
+**Duda documentada:** cómo debe tratarse un cuerpo JSON `null` en la respuesta del servidor.
+
+**PICT:** el modelo y la semilla están incluidos; no se pudo ejecutar el comando PICT porque no está disponible en el entorno.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 876 tests (0 fallos, 0 errores, 7 omitidos preexistentes) · cliente 740 tests (0 fallos, 0 errores, 0 omitidos) · JaCoCo muestra cobertura completa de líneas y ramas en los métodos CdU01 probados:
+
+* `ClienteCitasHttp.consultarCitas`: 19/19 líneas, 4/4 ramas.
+* `ControladorConsultarCitasImpl.consultarCitas`: 8/8 líneas, 2/2 ramas.
+* Condición de sesión de la ruta: 11/11 líneas, 4/4 ramas.
+
+La salida de Maven conserva el aviso preexistente por declaraciones duplicadas de Surefire en el POM raíz.
+
+
+---
+
+## CdU12
+
+[#cdu12](#cdu12)
+
+**Solicitar prueba diagnóstica** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-caso-de-uso#cdu12--solicitar-prueba-diagn%C3%B3stica) · Diseño: `docs/testing/CdU12-diseno-pruebas.md`
+
+Se diseñaron y ejecutaron pruebas con clases de equivalencia, valores límite ligeros, conjetura de errores, pairwise y cobertura de decisiones. Las pruebas nuevas usan JUnit 5, `@Nested`, casos parametrizados con `@CsvFileSource`, dobles manuales y un servidor HTTP local.
+
+**Clases de prueba**
+
+| Módulo   | Clase                                         | Técnica                                                                  | Casos nuevos |
+| -------- | --------------------------------------------- | ------------------------------------------------------------------------ | ------------ |
+| Servidor | `ServicioSolicitudesImplCdU12Test`            | Each use, pairwise, valores límite, conjetura de errores, decisiones compuestas | 22    |
+| Servidor | `ControladorSolicitudesCdU12Test`             | Each use, conjetura de errores                                           | 4            |
+| Servidor | `SolicitudRepositorioMySqlCdU12Test`          | Each use, conjetura de errores                                           | 4            |
+| Servidor | `SolicitudRepositorioEnMemoriaCdU12Test`      | Each use                                                                 | 1            |
+| Cliente  | `ControladorSolicitarPruebaImplCdU12Test`     | Each use, pairwise, conjetura de errores                                 | 10           |
+| Cliente  | `ClienteSolicitudesHttpCdU12Test`             | Each use, conjetura de errores                                           | 6            |
+| Cliente  | `VentanaSolicitarPruebaCdU12Test`             | Each use                                                                 | 3            |
+
+Total: 50 casos nuevos (servidor 31, cliente 19).
+
+**Fallos encontrados**
+
+| Id   | Descripción                                                                                                                              | Estado      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| PX-1 | Al actualizar el catálogo, la ventana conservaba una prueba seleccionada que ya no estaba disponible (se limpia ahora también el valor del `ComboBox` en `mostrarPruebas`) | ✔ Corregido |
+
+No quedan PX pendientes.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 873 tests (866 pasan, 7 omitidos preexistentes) · cliente 725 tests (todos pasan, 0 omitidos) · cobertura global de JaCoCo: servidor 85,4 % de líneas y 70,3 % de ramas, cliente 80,1 % de líneas y 85,8 % de ramas. Las comprobaciones de cobertura configuradas pasan.
+
+La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsqueda compartidos que no pertenecen al alcance de CdU12; las pruebas nuevas se centran en guardar. La ventana tiene menor cobertura de líneas porque sus diálogos modales quedan fuera de estas pruebas unitarias.
