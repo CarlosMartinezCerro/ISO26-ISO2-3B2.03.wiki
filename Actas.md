@@ -413,3 +413,72 @@ La reunión se centró en analizar los problemas de versionado detectados durant
 * **Planificación:** La redefinición de releases intermedias puede afectar a las fechas y dependencias ya establecidas, especialmente con el hito del 29/11/2026.
 * **Cobertura de pruebas:** Alcanzar la cobertura *pairwise* y de decisiones exige rehacer el *testing* de ambas iteraciones, lo que puede retrasar la integración de la Iteración 2.
 * **Imputaciones:** La menor dedicación horaria y el uso de IA generan desviaciones frente a la planificación que deben quedar justificadas de forma homogénea en todo el equipo.
+
+
+
+# ACTA 7 - REPLANIFICACIÓN, CORRECCIÓN DE PRUEBAS, VERSIONADO Y RELEASES
+
+### Asistentes
+
+Ana María Gamarra Muñoz
+
+Carlos Martínez Cerro
+
+Lucas Cano Jiménez
+
+Alejandro Gálvez García-Calvo
+
+Roberto Diezma Bravo
+
+David Utrilla Ortega
+
+### Resumen de la reunión
+
+La reunión, celebrada en clase, se centró en acordar cómo recuperar el retraso acumulado respecto a la planificación inicial y en adaptar el trabajo realizado al formato pedido en la clase del 30/11. Se decidió replanificar el proyecto para alcanzar el plan inicial en la iteración 6, corregir en un plazo de dos días las pruebas de todos los casos de uso que estaban mal y dejar la wiki correcta.
+
+También se trató el desajuste de versionado detectado en las primeras iteraciones. Se acordó continuar desde la versión 0.12.0 tras el release, realizar un release inmediato como cierre de la iteración 2 y otro al finalizar la iteración 4. Por último, se decidió crear una página de imputaciones por cada caso de uso y adaptar toda la documentación al formato pedido cuanto antes.
+
+## Acuerdos alcanzados
+
+### Replanificación
+
+- Replanificar el proyecto para alcanzar el plan inicial en la iteración 6.
+- Reflejar la replanificación en las páginas de Planificación y Replanificación de la wiki, manteniendo la coherencia entre ambas.
+
+### Calidad y pruebas
+
+- Arreglar, en un plazo de dos días, las pruebas de todos los casos de uso que no estaban correctamente diseñados o implementados.
+- Dejar la wiki correcta y actualizada en ese mismo plazo, incluyendo los informes de pruebas de cada caso de uso.
+
+### Versionado y releases
+
+- Continuar el versionado desde la versión 0.12.0 tras el release, para corregir el desajuste que se produjo en el versionado.
+- Realizar un release inmediatamente, como finalización de la iteración 2.
+- Realizar otro release al finalizar la iteración 4.
+
+### Imputaciones y documentación
+
+- Crear una página de imputaciones por cada caso de uso.
+- Adaptar toda la documentación al formato pedido en la clase del 30/11 cuanto antes.
+
+## Tareas pendientes
+
+### Carlos
+
+- Realizar el release de finalización de la iteración 2 con el nuevo versionado.
+- Actualizar la planificación y la replanificación con el objetivo de alcanzar el plan inicial en la iteración 6.
+
+### Todo el equipo
+
+- Corregir las pruebas de todos los casos de uso en un plazo de dos días.
+- Dejar la wiki correcta en ese plazo.
+- Crear la página de imputaciones de cada caso de uso.
+- Adaptar la documentación al formato de la clase del 30/11.
+- Aplicar el nuevo versionado a partir de la versión 0.12.0 en las próximas pull requests.
+
+## Riesgos y dudas identificadas
+
+- **Plazo de corrección:** Corregir las pruebas de todos los casos de uso y la wiki en dos días es exigente y puede retrasar el avance de las iteraciones siguientes.
+- **Replanificación:** Alcanzar el plan inicial en la iteración 6 exige recuperar el retraso acumulado, con riesgo de que se resientan las fechas de los releases de las iteraciones 2 y 4.
+- **Versionado:** Continuar desde la versión 0.12.0 puede generar confusión respecto a lo acordado en el acta 6 (release v1.0.0), por lo que conviene dejarlo claramente documentado.
+- **Documentación:** Adaptar todo al formato de la clase del 30/11 puede obligar a rehacer páginas ya publicadas.
