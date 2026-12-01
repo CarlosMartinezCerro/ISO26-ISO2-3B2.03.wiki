@@ -184,7 +184,7 @@ Esfuerzo: 18 horas. Coste: 360 €.
 
 ## CdU16 – Crear informe (RF-11)
 
-**Responsable:** Carlos · **Iteración:** 1
+**Responsable:** Carlos · **Iteración:** 1 (Elaboración) · **Versión:** v1.1.0 (Antes del arreglo de versiones) · **Prioridad:** 1 · **Rama:** `feature/CU16-CrearInforme` · **Issue:** #14
 
 ### 1. Requisitos
 - **RF-11:** el sistema debe permitir a los médicos crear informes e imagenes de sus pacientes. Este caso de uso cubre la parte de informes; las imágenes se tratan en los CU17/CU19.
@@ -278,6 +278,13 @@ Se diseñaron e implementaron pruebas JUnit 5 para el CdU16, **crear informe y c
 | **Total CdU16** | **175** |
 
 La última ejecución de `mvn verify` terminó correctamente: cliente, **985 tests pasados**; servidor, **1110 pasados y 7 omitidos**; **0 fallos y 0 errores**. No se registraron fallos PX ni hay correcciones PX pendientes. Las dudas de especificación siguen documentadas en el `diseño de pruebas`.
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 5 | 6 | 7 | 6 | 27 |
+
+Esfuerzo: 27 horas. Coste: 540 €.
 
 ---
 
@@ -973,6 +980,13 @@ Las pruebas se diseñaron conforme a las técnicas de T.4, siguiendo el diseño 
 | **Total** | **51** | **0** |
 
 No se encontraron fallos PX; no hay fallos corregidos ni pendientes. La ejecución de `mvn verify` finalizó con **BUILD SUCCESS**.
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo: 11 horas. Coste: 220 €.
 
 ---
 
