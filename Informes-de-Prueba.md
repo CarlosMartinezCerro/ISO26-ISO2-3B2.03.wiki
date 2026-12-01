@@ -168,3 +168,4 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | PF-8 | La hora 24:00 se leía como las 00:00 del mismo día | ✔ Corregido |
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 308 tests nuevos (161 servidor, 147 cliente) · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos · cobertura de `ServicioCitasImpl`: 100 % de líneas y ramas.
+
