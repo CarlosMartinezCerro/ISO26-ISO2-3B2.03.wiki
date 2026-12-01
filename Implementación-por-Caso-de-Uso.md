@@ -7,6 +7,7 @@
 | CdU16 – Crear informe | Carlos |
 | CdU01 – Consultar cita | David |
 | CdU25 – Asignar cita solicitada | Ana |
+| CdU17 – Crear imagen | Alejandro |
 
 ---
 
@@ -559,6 +560,7 @@ Esfuerzo: 32 horas. Coste: 640 €.
 | CdU11 – Consultar prueba de seguimiento periódica | Lucas |
 | CdU12 – Solicitar prueba diagnóstica | David |
 | CdU18 – Consultar informe | Carlos |
+| CdU02 – Confirmar cita | Alejandro |
 
 ---
 
