@@ -930,7 +930,8 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 
 **Modelo de análisis**
 
-![CdU12-analisis](___)
+<img width="1642" height="372" alt="image" src="https://github.com/user-attachments/assets/b13fee50-8b91-46cb-92e4-842d9c721257" />
+
 
 ### 3. Diseño
 
