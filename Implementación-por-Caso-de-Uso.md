@@ -37,7 +37,7 @@
 
 **Modelo de análisis**
 
-<img width="1120" height="1077" alt="image" src="https://github.com/user-attachments/assets/e2c1a7e9-dc63-4482-a790-419dce3544ee" />
+<img width="1568" height="659" alt="image" src="https://github.com/user-attachments/assets/04244821-420e-4cdd-8f61-4ed78cb4976d" />
 
 
 ### 3. Diseño
