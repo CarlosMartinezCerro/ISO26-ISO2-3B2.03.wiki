@@ -5,6 +5,7 @@
 | CU22 – Dar de alta paciente | Roberto |
 | CU10 – Consultar pruebas históricas | Lucas |
 | CU16 - Crear Informe | Carlos |
+| CU1 - Consultar Cita | David |
 
 ## CdU22 – Dar de alta paciente (RF-15)
 
@@ -369,6 +370,167 @@ Diagrama de secuencia
   - controlador/: ControladorCrearInforme, ControladorCrearInformeImpl.
   - vista/: VistaCrearInforme, VentanaCrearInforme.
   - AplicacionCliente: entrada de menú “Crear informe” y método abrirCrearInforme, que conecta la vista con ClienteInformesHttp usando SERVIDOR_URL (por defecto http://localhost:7070).
+
+## CdU01 – Consultar cita (RF-01)
+
+### 1. Requisitos
+
+- **RF-01 (Req1):** «El sistema debe permitir al paciente consultar sus citas programadas.»
+- **Actor:** paciente
+- **Precondiciones:** el paciente está dado de alta (CdU22) y tiene una sesión autenticada que permite identificarlo mediante su DNI. El servidor está disponible.
+- **Flujo principal:**
+  1. El paciente abre la ventana de consulta de citas y pulsa «Consultar mis citas».
+  2. El cliente envía la consulta al servidor (`GET /citas`).
+  3. El servidor obtiene el DNI del paciente de la sesión HTTP y pide al repositorio las citas de ese DNI.
+  4. El servidor responde con **200** y la lista de citas en JSON.
+  5. El cliente la transforma en objetos `CitaPaciente` y la ventana las muestra en una tabla.
+- **Flujos alternativos:**
+  * No hay sesión autenticada o no se puede obtener el DNI → el servidor responde **401** y el cliente muestra un error.
+  * El paciente no tiene citas → lista vacía con **200** y el cliente muestra «No tienes citas programadas» (no es un error).
+  * Falla la consulta o la persistencia → el servidor responde **500** y el cliente informa del error.
+  * No hay conexión con el servidor o la respuesta no se puede interpretar → se muestra un error de comunicación.
+- **Postcondiciones:** no se modifica ningún dato. Solo se muestran las citas del paciente de la sesión.
+- **Reglas de validación y seguridad:** la identidad del paciente se obtiene de la sesión del servidor; no se puede consultar las citas de otro paciente enviando un DNI desde la interfaz; la consulta devuelve solo las citas cuyo `dniPaciente` coincide con el de la sesión.
+
+### 2. Análisis
+
+| Clase de análisis             | Tipo                                | Responsabilidad                                                      |
+| ----------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
+| VentanaConsultarCitas         | Interfaz (boundary)                 | Permitir iniciar la consulta y mostrar las citas en una tabla        |
+| ControladorConsultarCitasImpl | Control                             | Coordinar la consulta desde la interfaz y decidir qué resultado mostrar |
+| ClienteCitasHttp              | Interfaz de comunicación (boundary) | Enviar `GET /citas` y transformar la respuesta JSON                  |
+| RutasCitas                    | Control                             | Recibir la petición, obtener el DNI de la sesión y gestionar la respuesta |
+| ControladorCitas              | Control                             | Recibir la consulta y delegar en el servicio                         |
+| ServicioCitasImpl             | Control                             | Ejecutar la consulta de las citas del paciente                       |
+| CitaRepositorio               | Entidad                             | Definir la búsqueda de citas por DNI                                 |
+| CitaRepositorioMySql          | Entidad                             | Consultar las citas en MySQL                                         |
+| CitaRepositorioEnMemoria      | Entidad                             | Consultar las citas en memoria                                       |
+| Cita                          | Entidad                             | Información de una cita                                              |
+| CitaPaciente                  | Entidad (DTO del cliente)           | Datos de una cita recibidos por el cliente                           |
+
+**Modelo de análisis**
+
+![CdU01-analisis](___)
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` (modelo), `controlador`, `vista`.
+- **API REST:** `GET /citas` → **200** con la lista de citas del paciente de la sesión (vacía si no tiene), **401** si no hay sesión autenticada válida, **500** si falla la consulta.
+- **Comunicación por interfaces:**
+  * `ClienteCitas.consultarCitas()`: pide la lista de citas al servidor.
+  * `ControladorConsultarCitas.consultarCitas()`: inicia la consulta desde el cliente.
+  * `VistaConsultarCitas`: `mostrarCitas(List<CitaPaciente>)`, `mostrarMensaje(String)` (sin citas) y `mostrarError(String)`.
+  * `ControladorCitas.consultarCitas(String dniPaciente)`: recibe el DNI identificado por la ruta.
+  * `ServicioCitas.buscarCitasPorPaciente(String dniPaciente)` y `CitaRepositorio.buscarPorDniPaciente(String dniPaciente)`.
+- **Persistencia:** `CitaRepositorioMySql` usa la tabla `cita` y ordena los resultados por fecha y hora; `CitaRepositorioEnMemoria` mantiene una colección de citas.
+
+**Modelo de diseño**
+
+![CdU01-diseno](___)
+
+**Diagrama de secuencia**
+
+![CdU01-secuencia](___)
+
+### 4. Implementación
+
+- **Servidor:**
+  * `cita/`: `Cita`, `ServicioCitas`, `ServicioCitasImpl`, `CitaRepositorio`, `CitaRepositorioMySql`, `CitaRepositorioEnMemoria`.
+  * `controlador/`: `ControladorCitas`, `RutasCitas`.
+  * `schema.sql`: tabla `cita` (identificador, solicitud asociada, DNI del paciente, tipo de prueba, fecha y hora, sala y estado).
+  * `Servidor`: registra las rutas de citas junto con las de los demás casos de uso.
+- **Cliente:**
+  * `cita/`: `ClienteCitas`, `ClienteCitasHttp`, `CitaPaciente`, `ErrorComunicacionException`.
+  * `controlador/`: `ControladorConsultarCitas`, `ControladorConsultarCitasImpl`.
+  * `vista/`: `VistaConsultarCitas`, `VentanaConsultarCitas` (JavaFX), arrancada desde `AplicacionCliente` (opción «CU1 · Consultar citas»).
+- **Rama y PR:** `feature/cdu-1-consultar-cita` · PR #51 (integrado en `develop`). Rediseño de pruebas: PR #96 (pendiente de revisión e integración).
+- **Issues:** #35 (grupo funcional), #34 (servidor), #33 (cliente).
+- **Versión del módulo:** servidor `1.1.0-SNAPSHOT` · cliente `1.1.0-SNAPSHOT` (padre `0.2.0-SNAPSHOT`)
+- **Datos de prueba:** DNI ficticio y citas de prueba de distintos pacientes, para comprobar que solo se recuperan las del paciente consultado.
+- **Pendiente de integración:** el Login debe compartir la sesión/cookie con el cliente HTTP. La ruta usa la sesión del servidor, pero la integración completa con el Login no está terminada.
+
+### 5. Pruebas
+
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante ligera), conjetura de errores, each use y pairwise (para `ClienteCitasHttp.consultarCitas`), cobertura de decisiones y MC/DC (condición de sesión de la ruta).
+- **Diseño de pruebas:** `docs/testing/CdU01-diseno-pruebas.md`, más el modelo PICT `CdU01-CH` y su semilla. No se pudo ejecutar el comando PICT en el entorno.
+- **Clases de prueba:**
+  * Servidor: `CitaRepositorioEnMemoriaCdU01Test`, `CitaRepositorioMySqlCdU01Test`, `ServicioCitasImplCdU01Test`, `ControladorCitasCdU01Test`, `RutasCitasCdU01Test`.
+  * Cliente: `ClienteCitasHttpCdU01Test` (con el doble `HttpClientFalsoCdU01`), `ControladorConsultarCitasImplCdU01Test`, `VentanaConsultarCitasCdU01Test`.
+- **Datos de prueba:** ficheros CSV en `servidor/src/test/resources/cdu01/` y `cliente/src/test/resources/cdu01/`.
+- **Fallos encontrados:** ninguno funcional (no hay PX corregidos ni pendientes y no se deshabilitó ningún test). Queda documentada la duda sobre cómo tratar un cuerpo JSON `null`.
+- **Cobertura:** completa de líneas y ramas en los métodos CdU01 probados: `ClienteCitasHttp.consultarCitas` (19/19 líneas, 4/4 ramas), `ControladorConsultarCitasImpl.consultarCitas` (8/8, 2/2) y la condición de sesión de la ruta (11/11, 4/4). Los diálogos modales quedan fuera del test unitario de la ventana.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 68 tests del CdU01 (servidor 34, cliente 34) · servidor 876 tests (7 omitidos preexistentes) · cliente 740 tests.
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 01: Consultar cita
+
+Responsable: David Iteración: 1 Versión: 1.1.0-SNAPSHOT(pre-arreglo de versiones) Prioridad: 1  Requisito: RF-01 Rama: `feature/cdu-1-consultar-cita` Issue: #35 (#34 servidor, #33 cliente)
+
+## Índice
+
+1. Descripción.
+2. Actores, precondiciones y postcondiciones.
+3. Flujo principal.
+4. Flujos alternativos.
+5. Implementación.
+6. Esfuerzo.
+
+## 1. Descripción
+
+El paciente consulta sus citas programadas. El servidor identifica al paciente por la sesión (no por un DNI enviado desde la interfaz) y devuelve solo sus citas, que el cliente muestra en una tabla.
+
+## 2. Actores, precondiciones y postcondiciones
+
+| Elemento        | Descripción                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| Actor principal | Paciente                                                                                                     |
+| Precondiciones  | El paciente está dado de alta y tiene una sesión autenticada que permite identificarlo por su DNI. El servidor está disponible. |
+| Postcondiciones | Ninguna: la consulta no modifica datos.                                                                      |
+
+## 3. Flujo principal
+
+| Paso | Actor              | Acción                                                                                |
+| ---- | ------------------ | ------------------------------------------------------------------------------------- |
+| 1    | Paciente           | Abre la pantalla «Consultar citas» en el cliente.                                     |
+| 2    | Paciente           | Pulsa «Consultar mis citas».                                                          |
+| 3    | Sistema (cliente)  | Envía `GET /citas` al servidor.                                                       |
+| 4    | Sistema (servidor) | Obtiene el DNI de la sesión y busca las citas de ese paciente.                        |
+| 5    | Sistema (servidor) | Responde con la lista de citas (200).                                                 |
+| 6    | Sistema (cliente)  | Muestra las citas en una tabla.                                                       |
+
+## 4. Flujos alternativos
+
+| Paso | Situación                                            | Respuesta del sistema                                                            |
+| ---- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 4a   | No hay sesión autenticada o no se obtiene el DNI.    | El servidor responde 401 y el cliente muestra un mensaje de error.               |
+| 4b   | El paciente no tiene citas.                          | El servidor responde con la lista vacía y el cliente muestra «No tienes citas programadas». |
+| 4c   | Falla la consulta o la persistencia.                 | El servidor responde 500 y el cliente informa del error.                         |
+| 5a   | El servidor no responde o la respuesta no es válida. | El cliente muestra un error de comunicación.                                     |
+
+## 5. Implementación
+
+| Módulo   | Elemento     | Descripción                                                              |
+| -------- | ------------ | ------------------------------------------------------------------------ |
+| Servidor | Modelo       | `Cita`, `ServicioCitasImpl` y repositorios MySQL y en memoria.            |
+| Servidor | Controlador  | `ControladorCitas` delega en el servicio la consulta del DNI de la sesión. |
+| Servidor | Ruta         | `GET /citas` (`RutasCitas`, con la sesión)                               |
+| Servidor | Pruebas      | Pruebas unitarias, de repositorios y de rutas.                           |
+| Cliente  | Pantalla     | Tabla de citas (JavaFX).                                                 |
+| Cliente  | Controlador  | `ControladorConsultarCitasImpl` gestiona la consulta y la respuesta.     |
+| Cliente  | Cliente HTTP | `ClienteCitasHttp.consultarCitas` envía `GET /citas`.                    |
+| Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.               |
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| ---------- | -------- | ------ | -------------- | ------- | ----- |
+| 2          | 2        | 2      | 3              | 2       | 11    |
+
+Esfuerzo: 11 horas. Coste: 220 €.
+
+El desarrollo se hace en la rama `feature/cdu-1-consultar-cita`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+
 
 ---
 
