@@ -219,8 +219,6 @@ La salida de Maven conserva el aviso preexistente por declaraciones duplicadas d
 
 ## CdU12
 
-[#cdu12](#cdu12)
-
 **Solicitar prueba diagnóstica** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-caso-de-uso#cdu12--solicitar-prueba-diagn%C3%B3stica) · Diseño: `docs/testing/CdU12-diseno-pruebas.md`
 
 Se diseñaron y ejecutaron pruebas con clases de equivalencia, valores límite ligeros, conjetura de errores, pairwise y cobertura de decisiones. Las pruebas nuevas usan JUnit 5, `@Nested`, casos parametrizados con `@CsvFileSource`, dobles manuales y un servidor HTTP local.
