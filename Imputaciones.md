@@ -48,6 +48,8 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req6 | CdU12 | Solicitar prueba diagnostica | 1 | 3 | 4 | 5 | 6 | 5 | 23 |
 | Req2 | CdU2 | Confirmar cita | 2 | 2 | 2 | 2 | 3 | 2 | 11 |
 | Req12 | CdU18 | Consultar informe | 2 | 2 | 2 | 2 | 3 | 2 | 11 |
+| Req10 | CdU19 | Consultar imagen | 2 | 2 | 4 | 5 | 6 | 5 | 22 |
+
 
 
 **Esfuerzo real**
@@ -59,18 +61,6 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req6 | CdU12 | Solicitar prueba diagnostica | 1 | 1 | 1 | 1,5 | 3,5 | 3 | 10 |
 | Req2 | CdU2 | Confirmar cita | 2 | 0,5 | 1 | 1 | 3 | 2 | 7,5 |
 | Req12 | CdU18 | Consultar informe | 2 | 0,5 | 1 | 1,5 | 3,5 | 5 | 11,5 |
+| Req10 | CdU19 | Consultar imagen | 2 | 1 | 2 | 2 | 5 | 6 | 16 |
 
 
-**Esfuerzo previsto**
-
-| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
-|---|---|---|---|---|---|---|---|---|---|
-| Req10 | CdU19 | Consultar imagen | ___ | ___ | ___ | ___ | ___ | ___ | ___ |
-
-**Esfuerzo real**
-
-| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
-|---|---|---|---|---|---|---|---|---|---|
-| Req10 | CdU19 | Consultar imagen | ___ | 1 | 2 | 2 | 5 | 6 | 16 |
-
-> El esfuerzo real es menor que el previsto porque la implementación y las pruebas se generaron con apoyo de IA; el tiempo se dedicó principalmente a revisar, integrar y validar los resultados.
