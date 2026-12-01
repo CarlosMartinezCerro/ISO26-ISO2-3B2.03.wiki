@@ -930,7 +930,14 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 
 **Modelo de diseño**
 
-![CdU12-diseno](___)
+**Cliente**
+
+<img width="867" height="838" alt="image" src="https://github.com/user-attachments/assets/40871415-0b7b-490f-9383-c3f452c5a7cd" />
+
+**Servidor**
+
+<img width="1703" height="723" alt="image" src="https://github.com/user-attachments/assets/a31d1a73-9a64-4fe2-93c7-a93cd77dc2fd" />
+
 
 **Diagrama de secuencia**
 
