@@ -2,12 +2,19 @@
 
 | Caso de uso | Responsable |
 |---|---|
-| CU22 – Dar de alta paciente | Roberto |
-| CU10 – Consultar pruebas históricas | Lucas |
-| CU16 - Crear Informe | Carlos |
-| CU1 - Consultar Cita | David |
+| CdU22 – Dar de alta paciente | Roberto |
+| CdU10 – Consultar pruebas históricas | Lucas |
+| CdU16 – Crear informe | Carlos |
+| CdU01 – Consultar cita | David |
+| CdU25 – Asignar cita solicitada | Ana |
+
+---
 
 ## CdU22 – Dar de alta paciente (RF-15)
+
+**Responsable:** Roberto · **Iteración:** 1 (elaboración) · **Versión:** 0.2.0 · **Prioridad:** 1 · **Rama:** `feature/cdu22-dar-alta-paciente` · **Issue:** #11
+
+El personal administrativo registra un nuevo paciente en el sistema con sus datos personales y de contacto. Una vez dado de alta, el paciente puede recibir solicitudes de pruebas, citas y notificaciones.
 
 ### 1. Requisitos
 - **RF-15:** el sistema debe permitir dar de alta a un paciente nuevo.
@@ -39,7 +46,6 @@
 
 <img width="1568" height="659" alt="image" src="https://github.com/user-attachments/assets/04244821-420e-4cdd-8f61-4ed78cb4976d" />
 
-
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
 - **Paquetes:** `paciente` (modelo), `controlador`, `vista`.
@@ -50,9 +56,9 @@
 
 <img width="1120" height="1077" alt="image" src="https://github.com/user-attachments/assets/e2c1a7e9-dc63-4482-a790-419dce3544ee" />
 
-## Diagrama de secuencia
-<img width="1434" height="840" alt="image" src="https://github.com/user-attachments/assets/f9a11812-3dff-4dd1-b6b4-7628d2c61ae7" />
+**Diagrama de secuencia**
 
+<img width="1434" height="840" alt="image" src="https://github.com/user-attachments/assets/f9a11812-3dff-4dd1-b6b4-7628d2c61ae7" />
 
 ### 4. Implementación
 - **Servidor:**
@@ -80,90 +86,20 @@
 - **Resultado:** `mvn verify` → BUILD SUCCESS · ___ tests
 - **Informe completo:** página «Informes de pruebas».
 
-# CdU 22: Dar de alta paciente
-
-Responsable: Roberto
-Iteración: 1 (fase de elaboración)
-Versión: 0.2.0
-Prioridad: 1
-Requisito: RF-15
-Rama: `feature/cdu22-dar-alta-paciente`
-Issue: #11
-
-
-## Índice
-1. Descripción.
-2. Actores, precondiciones y postcondiciones.
-3. Flujo principal.
-4. Flujos alternativos.
-5. Implementación.
-6. Esfuerzo.
-
-
-## 1. Descripción
-El personal administrativo registra un nuevo paciente en el sistema con sus datos personales y de contacto. Una vez dado de alta, el paciente puede recibir solicitudes de pruebas, citas y notificaciones.
-
-
-## 2. Actores, precondiciones y postcondiciones
-
-| Elemento | Descripción |
-|---|---|
-| Actor principal | Personal administrativo |
-| Precondiciones | El usuario ha iniciado sesión con rol de personal administrativo. El paciente no está registrado en el sistema. |
-| Postcondiciones | El paciente queda registrado en el servidor y disponible para el resto de casos de uso (solicitar pruebas, asignar citas, notificar). |
-
-
-## 3. Flujo principal
-
-| Paso | Actor | Acción |
-|---|---|---|
-| 1 | Personal administrativo | Abre la pantalla "Dar de alta paciente" en el cliente. |
-| 2 | Sistema | Muestra el formulario de alta. |
-| 3 | Personal administrativo | Introduce los datos del paciente: DNI, nombre, apellidos, fecha de nacimiento y datos de contacto. |
-| 4 | Personal administrativo | Pulsa "Dar de alta". |
-| 5 | Sistema (cliente) | Valida que los campos obligatorios estén completos y tengan el formato correcto, y envía la petición `POST /pacientes` al servidor. |
-| 6 | Sistema (servidor) | Comprueba que el paciente no exista ya y lo registra. |
-| 7 | Sistema (servidor) | Responde con el paciente creado. |
-| 8 | Sistema (cliente) | Muestra un mensaje de confirmación. |
-
-
-## 4. Flujos alternativos
-
-| Paso | Situación | Respuesta del sistema |
-|---|---|---|
-| 4a | El personal administrativo cancela el alta. | El cliente cierra el formulario sin enviar nada. Fin del caso de uso. |
-| 5a | Faltan campos obligatorios o algún dato tiene un formato incorrecto (DNI, fecha, correo). | El cliente no envía la petición y marca los campos que hay que corregir. Vuelve al paso 3. |
-| 6a | Ya existe un paciente con ese DNI. | El servidor rechaza el alta y el cliente informa de que el paciente ya está registrado. Vuelve al paso 3. |
-| 6b | El servidor no responde. | El cliente informa de que no se ha podido conectar con el servidor. El paciente no se registra. |
-
-
-## 5. Implementación
-
-| Módulo | Elemento | Descripción |
-|---|---|---|
-| Servidor | Modelo | Entidad paciente. |
-| Servidor | Controlador | Lógica de validación y registro del paciente. |
-| Servidor | Ruta | `POST /pacientes` |
-| Servidor | Pruebas | Pruebas unitarias y de rutas. |
-| Cliente | Pantalla | Formulario de alta (JavaFX). |
-| Cliente | Controlador | Gestiona el formulario y la respuesta del servidor. |
-| Cliente | Cliente HTTP | Envía la petición `POST /pacientes`. |
-| Cliente | Pruebas | Pruebas del cliente HTTP, del controlador y de la ventana. |
-
-
-## 6. Esfuerzo
-
+### 6. Esfuerzo
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 |---|---|---|---|---|---|
 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 Esfuerzo: 18 horas. Coste: 360 €.
 
-El desarrollo se hace en la rama `feature/cdu22-dar-alta-paciente`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
-
 ---
 
 ## CdU10 – Consultar pruebas históricas (RF-04)
+
+**Responsable:** Lucas · **Iteración:** 1 (elaboración); completado y probado en la iteración 2 · **Versión del módulo:** servidor 0.13.1 · cliente 0.13.1 · **Prioridad:** 1 · **Ramas:** `feature/cdu10-consultar-pruebas-historicas`, `feature/CdU10-pruebas` · **Issue:** #18
+
+El usuario de historial consulta todas las pruebas diagnósticas de un paciente: las que ya se han realizado, con su imagen, informe y referencia PACS, y las que están solicitadas, con su estado. Así puede ver de un vistazo qué se le ha hecho al paciente y qué tiene pendiente.
 
 ### 1. Requisitos
 - **RF-04:** «El sistema debe permitir a los pacientes consultar el historial de pruebas realizadas.»
@@ -236,81 +172,19 @@ El desarrollo se hace en la rama `feature/cdu22-dar-alta-paciente`, creada desde
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 142 casos del CdU10, todos correctos.
 - **Informe completo:** página «Informes de pruebas».
 
-# CdU 10: Consultar pruebas históricas
-
-Responsable: Lucas
-Iteración: 1 (fase de elaboración); completado y probado en la iteración 2
-Versión del módulo: servidor 0.13.1 · cliente 0.13.1
-Prioridad: 1
-Requisito: RF-04
-Ramas: `feature/cdu10-consultar-pruebas-historicas`, `feature/CdU10-pruebas`
-Issue: #18
-
-## Índice
-1. Descripción.
-2. Actores, precondiciones y postcondiciones.
-3. Flujo principal.
-4. Flujos alternativos.
-5. Implementación.
-6. Esfuerzo.
-
-## 1. Descripción
-El usuario de historial consulta todas las pruebas diagnósticas de un paciente: las que ya se han realizado, con su imagen, informe y referencia PACS, y las que están solicitadas, con su estado. Así puede ver de un vistazo qué se le ha hecho al paciente y qué tiene pendiente.
-
-## 2. Actores, precondiciones y postcondiciones
-
-| Elemento | Descripción |
-|---|---|
-| Actor principal | Usuario de historial (paciente o médico) |
-| Precondiciones | El paciente está registrado en el sistema. |
-| Postcondiciones | Ninguna: la consulta no modifica datos. |
-
-## 3. Flujo principal
-
-| Paso | Actor | Acción |
-|---|---|---|
-| 1 | Usuario de historial | Abre la pantalla «Consultar pruebas históricas» en el cliente. |
-| 2 | Usuario de historial | Escribe el DNI del paciente y pulsa «Consultar historial». |
-| 3 | Sistema (cliente) | Comprueba que el DNI no está vacío y envía `GET /historial?dniPaciente=` al servidor. |
-| 4 | Sistema (servidor) | Busca las imágenes y las solicitudes del paciente y las ordena por fecha. |
-| 5 | Sistema (servidor) | Responde con la lista de pruebas. |
-| 6 | Sistema (cliente) | Muestra las pruebas en una tabla: tipo, estado, informe, referencia PACS y fecha. |
-
-## 4. Flujos alternativos
-
-| Paso | Situación | Respuesta del sistema |
-|---|---|---|
-| 3a | El DNI está vacío. | El cliente muestra un aviso y no envía nada. Vuelve al paso 2. |
-| 4a | El paciente no tiene pruebas. | El servidor responde con la lista vacía y el cliente lo informa con un mensaje. |
-| 4b | Falla la base de datos. | El servidor responde con un error genérico y el cliente lo muestra. |
-| 5a | El servidor no responde. | El cliente informa de que no se ha podido conectar y la tabla no cambia. |
-
-## 5. Implementación
-
-| Módulo | Elemento | Descripción |
-|---|---|---|
-| Servidor | Modelo | `PruebaHistorica` y `ServicioHistorialPruebasImpl` (reúne imágenes y solicitudes). |
-| Servidor | Controlador | Traduce el resultado y los errores en un mensaje. |
-| Servidor | Ruta | `GET /historial` |
-| Servidor | Pruebas | Pruebas unitarias y de rutas. |
-| Cliente | Pantalla | Tabla del historial (JavaFX). |
-| Cliente | Controlador | Gestiona la consulta y la respuesta del servidor. |
-| Cliente | Cliente HTTP | Envía la petición `GET /historial`. |
-| Cliente | Pruebas | Pruebas del cliente HTTP, del controlador y de la ventana. |
-
-## 6. Esfuerzo
-
+### 6. Esfuerzo
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 |---|---|---|---|---|---|
 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 Esfuerzo: 18 horas. Coste: 360 €.
 
-El desarrollo se hace en ramas `feature/` creadas desde `develop` y entra por pull request con al menos una revisión aprobada.
-
 ---
 
-## CdU16 – Crear informe
+## CdU16 – Crear informe (RF-11)
+
+**Responsable:** Carlos · **Iteración:** 1
+
 ### 1. Requisitos
 - **RF-11:** el sistema debe permitir a los médicos crear informes e imagenes de sus pacientes. Este caso de uso cubre la parte de informes; las imágenes se tratan en los CU17/CU19.
 - **Actor:** médico.
@@ -339,14 +213,16 @@ El desarrollo se hace en ramas `feature/` creadas desde `develop` y entra por pu
   - motivoConsulta, pruebas, tratamiento, anamnesis, antecedentes, historialEspecialidad y alta son opcionales.
 
 ### 2. Análisis
-Clase de análisis	Tipo	Responsabilidad
-VentanaCrearInforme	Interfaz (boundary)	Recoger los datos del informe, mostrar los antecedentes y el resultado de la operación
-ControladorCrearInforme	Control	Pedir los antecedentes, enviar la creación y decidir qué mensaje muestra la vista
-ControladorInforme	Control	Recibir la petición del servidor, delegar en el servicio y traducir los errores a resultados
-ServicioInforme	Control	Validar los datos obligatorios y archivar/consultar el informe en el historial clínico
-Informe	Entidad	Datos del informe médico
-HistorialClinico	Actor (sistema externo)	Proporcionar los antecedentes del paciente y archivar los informes
-Modelo de análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaCrearInforme | Interfaz (boundary) | Recoger los datos del informe, mostrar los antecedentes y el resultado de la operación |
+| ControladorCrearInforme | Control | Pedir los antecedentes, enviar la creación y decidir qué mensaje muestra la vista |
+| ControladorInforme | Control | Recibir la petición del servidor, delegar en el servicio y traducir los errores a resultados |
+| ServicioInforme | Control | Validar los datos obligatorios y archivar/consultar el informe en el historial clínico |
+| Informe | Entidad | Datos del informe médico |
+| HistorialClinico | Actor (sistema externo) | Proporcionar los antecedentes del paciente y archivar los informes |
+
+**Modelo de análisis**
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). El informe se archiva en el historial clínico externo simulado, no en MySQL: HistorialClinicoSimulado guarda en servidor/src/main/resources/HistorialClinicoBBDD.csv. D-010 no a este CU porque los informes los gestiona un actor externo.
@@ -356,9 +232,9 @@ Modelo de análisis
   - GET /informes/antecedentes?dniPaciente=…&especialidad=… → 200 con ResultadoAntecedentes { correcto, mensaje, antecedentes, historialEspecialidad }, 400 si faltan parámetros y 503 si el historial no está disponible.
 - **Comunicación por interfaces:** ServicioInforme, HistorialClinico, ClienteInformes, ControladorCrearInforme, VistaCrearInforme. Las implementaciones se inyectan por constructor.
 
-Modelo de diseño
+**Modelo de diseño**
 
-Diagrama de secuencia
+**Diagrama de secuencia**
 
 ### 4. Implementación
 - Servidor:
@@ -390,6 +266,10 @@ La última ejecución de `mvn verify` terminó correctamente: cliente, **985 tes
 ---
 
 ## CdU01 – Consultar cita (RF-01)
+
+**Responsable:** David · **Iteración:** 1 · **Versión:** 1.1.0-SNAPSHOT (pre-arreglo de versiones) · **Prioridad:** 1 · **Rama:** `feature/cdu-1-consultar-cita` · **Issue:** #35 (#34 servidor, #33 cliente)
+
+El paciente consulta sus citas programadas. El servidor identifica al paciente por la sesión (no por un DNI enviado desde la interfaz) y devuelve solo sus citas, que el cliente muestra en una tabla.
 
 ### 1. Requisitos
 
@@ -430,7 +310,6 @@ La última ejecución de `mvn verify` terminó correctamente: cliente, **985 tes
 
 <img width="1381" height="332" alt="image" src="https://github.com/user-attachments/assets/1b236df0-b8fe-47f4-a3a3-ce5ab3096d93" />
 
-
 ### 3. Diseño
 
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
@@ -453,7 +332,6 @@ La última ejecución de `mvn verify` terminó correctamente: cliente, **985 tes
 **Cliente**
 
 <img width="776" height="762" alt="image" src="https://github.com/user-attachments/assets/31f4bafc-cf44-4e78-b554-ff615833542c" />
-
 
 **Diagrama de secuencia**
 
@@ -489,65 +367,7 @@ La última ejecución de `mvn verify` terminó correctamente: cliente, **985 tes
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 68 tests del CdU01 (servidor 34, cliente 34) · servidor 876 tests (7 omitidos preexistentes) · cliente 740 tests.
 - **Informe completo:** página «Informes de pruebas».
 
-# CdU 01: Consultar cita
-
-Responsable: David Iteración: 1 Versión: 1.1.0-SNAPSHOT(pre-arreglo de versiones) Prioridad: 1  Requisito: RF-01 Rama: `feature/cdu-1-consultar-cita` Issue: #35 (#34 servidor, #33 cliente)
-
-## Índice
-
-1. Descripción.
-2. Actores, precondiciones y postcondiciones.
-3. Flujo principal.
-4. Flujos alternativos.
-5. Implementación.
-6. Esfuerzo.
-
-## 1. Descripción
-
-El paciente consulta sus citas programadas. El servidor identifica al paciente por la sesión (no por un DNI enviado desde la interfaz) y devuelve solo sus citas, que el cliente muestra en una tabla.
-
-## 2. Actores, precondiciones y postcondiciones
-
-| Elemento        | Descripción                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| Actor principal | Paciente                                                                                                     |
-| Precondiciones  | El paciente está dado de alta y tiene una sesión autenticada que permite identificarlo por su DNI. El servidor está disponible. |
-| Postcondiciones | Ninguna: la consulta no modifica datos.                                                                      |
-
-## 3. Flujo principal
-
-| Paso | Actor              | Acción                                                                                |
-| ---- | ------------------ | ------------------------------------------------------------------------------------- |
-| 1    | Paciente           | Abre la pantalla «Consultar citas» en el cliente.                                     |
-| 2    | Paciente           | Pulsa «Consultar mis citas».                                                          |
-| 3    | Sistema (cliente)  | Envía `GET /citas` al servidor.                                                       |
-| 4    | Sistema (servidor) | Obtiene el DNI de la sesión y busca las citas de ese paciente.                        |
-| 5    | Sistema (servidor) | Responde con la lista de citas (200).                                                 |
-| 6    | Sistema (cliente)  | Muestra las citas en una tabla.                                                       |
-
-## 4. Flujos alternativos
-
-| Paso | Situación                                            | Respuesta del sistema                                                            |
-| ---- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 4a   | No hay sesión autenticada o no se obtiene el DNI.    | El servidor responde 401 y el cliente muestra un mensaje de error.               |
-| 4b   | El paciente no tiene citas.                          | El servidor responde con la lista vacía y el cliente muestra «No tienes citas programadas». |
-| 4c   | Falla la consulta o la persistencia.                 | El servidor responde 500 y el cliente informa del error.                         |
-| 5a   | El servidor no responde o la respuesta no es válida. | El cliente muestra un error de comunicación.                                     |
-
-## 5. Implementación
-
-| Módulo   | Elemento     | Descripción                                                              |
-| -------- | ------------ | ------------------------------------------------------------------------ |
-| Servidor | Modelo       | `Cita`, `ServicioCitasImpl` y repositorios MySQL y en memoria.            |
-| Servidor | Controlador  | `ControladorCitas` delega en el servicio la consulta del DNI de la sesión. |
-| Servidor | Ruta         | `GET /citas` (`RutasCitas`, con la sesión)                               |
-| Servidor | Pruebas      | Pruebas unitarias, de repositorios y de rutas.                           |
-| Cliente  | Pantalla     | Tabla de citas (JavaFX).                                                 |
-| Cliente  | Controlador  | `ControladorConsultarCitasImpl` gestiona la consulta y la respuesta.     |
-| Cliente  | Cliente HTTP | `ClienteCitasHttp.consultarCitas` envía `GET /citas`.                    |
-| Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.               |
-
-## 6. Esfuerzo
+### 6. Esfuerzo
 
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 | ---------- | -------- | ------ | -------------- | ------- | ----- |
@@ -555,8 +375,92 @@ El paciente consulta sus citas programadas. El servidor identifica al paciente p
 
 Esfuerzo: 11 horas. Coste: 220 €.
 
-El desarrollo se hace en la rama `feature/cdu-1-consultar-cita`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+---
 
+## CdU25 – Asignar cita solicitada (RF-18)
+
+**Responsable:** Ana · **Iteración:** 1
+
+### 1. Requisitos
+- **RF-18:** el sistema debe permitir al personal administrativo asignar citas de las pruebas solicitadas por los médicos.
+- **Actor:** personal administrativo
+- **Precondiciones:** hay solicitudes de prueba pendientes (las crea el médico con el CdU12; mientras no estaba hecho, el servidor arranca con tres solicitudes de ejemplo). Con MySQL, el paciente de la solicitud tiene que estar dado de alta (CdU22).
+- **Flujo principal:**
+  1. El usuario abre la ventana y ve las solicitudes pendientes, ordenadas por prioridad (urgente, preferente, ordinario) (`GET /solicitudes/pendientes`).
+  2. Elige una solicitud e indica la fecha, la hora y la sala.
+  3. El cliente envía la cita al servidor (`POST /citas`).
+  4. El servidor comprueba los datos, que la solicitud siga pendiente y que la sala esté libre a esa hora; guarda la cita y marca la solicitud como citada.
+  5. El cliente muestra la confirmación y recarga la lista, en la que ya no aparece esa solicitud.
+- **Flujos alternativos:**
+  - No hay solicitud seleccionada, o la fecha o la hora están vacías o mal escritas → el cliente no envía nada y avisa.
+  - Falta un dato, o la fecha no es posterior a ahora → se rechaza con un mensaje del error.
+  - La solicitud no existe o ya tiene cita → se rechaza.
+  - La sala ya está ocupada a esa hora → se rechaza.
+  - Falla la base de datos → se rechaza con un mensaje genérico y no se guarda nada.
+  - No hay conexión con el servidor → se muestra un error de conexión.
+- **Postcondiciones:** la cita queda guardada y la solicitud pasa a CITADA. O se guardan las dos cosas o ninguna.
+- **Reglas de validación:** id de solicitud y sala obligatorios (se recortan los espacios); fecha y hora obligatorias y posteriores a ahora; fecha en formato dd/mm/aaaa y hora en formato h:mm, ambas estrictas (no se acepta el 31/02 ni las 24:00); no puede haber dos citas en la misma sala a la misma hora.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaAsignarCita | Interfaz (boundary) | Mostrar las solicitudes pendientes, recoger fecha, hora y sala y mostrar el resultado |
+| ControladorAsignarCita | Control | Pedir las solicitudes, enviar la cita y decidir qué muestra la vista |
+| ControladorCitas | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioCitas | Control | Validar los datos, comprobar que la solicitud está pendiente y que la sala está libre |
+| SolicitudPrueba | Entidad | Solicitud del médico: paciente, tipo de prueba, prioridad y estado |
+| Cita | Entidad | Cita asignada: solicitud, paciente, fecha y hora, sala y estado |
+| SolicitudRepositorio | Entidad | Buscar y guardar solicitudes |
+| CitaRepositorio | Entidad | Guardar citas y comprobar si una sala está ocupada |
+
+**Modelo de análisis**
+
+<img width="1588" height="177" alt="CdU25-analisis" src="https://github.com/user-attachments/assets/f0e14244-4406-485c-9dce-fef79d1b317a" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` y `solicitud` (modelo), `controlador`, `vista`.
+- **API REST:**
+  - `GET /solicitudes/pendientes` → **200** con la lista ordenada por prioridad.
+  - `POST /citas` → **201** si se asigna, **400** si se rechaza (con un mensaje en `ResultadoAsignacion`).
+- **Comunicación por interfaces:** `ServicioCitas`, `SolicitudRepositorio`, `CitaRepositorio`, `ClienteCitas`, `ControladorAsignarCita`, `VistaAsignarCita`.
+- **Reloj inyectado** (`Clock`) en el servicio, para poder probar «posterior a ahora» con instantes exactos.
+- **Fuentes de los diagramas:** `docs/diseno/CdU25/` (PlantUML).
+
+**Modelo de diseño**
+
+<img width="3200" height="1122" alt="CdU25-diseno" src="https://github.com/user-attachments/assets/51cccee7-beca-467d-a55a-f3aaa6d54088" />
+
+**Diagrama de secuencia**
+
+<img width="1803" height="1421" alt="CdU25-secuencia" src="https://github.com/user-attachments/assets/da8d2353-84ce-4b27-b60c-f9f0342a2d2b" />
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioCitasImpl`, `Cita`, `DatosAsignacionCita`, `ResultadoAsignacion`, `CitaRepositorioEnMemoria`, `DatosAsignacionInvalidosException`, `SolicitudNoPendienteException`, `HuecoOcupadoException`.
+  - `solicitud/`: `SolicitudPrueba`, `PrioridadSolicitud`, `EstadoSolicitud`, `SolicitudRepositorioEnMemoria`, `SolicitudNoEncontradaException`.
+  - `controlador/`: `ControladorCitas`, `RutasCitas`.
+  - `Servidor`: arranque; usa MySQL si está definida `MYSQL_URL` y, si no, guarda en memoria.
+- **Cliente:**
+  - `cita/`: `ClienteCitasHttp`, `SolicitudPendiente`, `DatosAsignacionCita`, `ResultadoAsignacion`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorAsignarCitaImpl`.
+  - `vista/`: `VentanaAsignarCita`, arrancada desde `AplicacionCliente` (botón «CdU25 · Asignar cita solicitada»).
+- **Rama y PR:** `feature/CdU25-asignar-cita` · PR #40 · Correcciones y pruebas: `bugfix/CdU25-pruebas-y-correcciones` · PR #___ (issue #94)
+- **Versión del módulo:** servidor `0.12.1-SNAPSHOT` · cliente `0.12.1-SNAPSHOT` (padre `0.1.0`)
+- **Datos de prueba:** solicitudes SOL-001 a SOL-003 y pacientes `12345678Z`, `01234567L` y `87654321X` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU25-diseno-pruebas.md`, más los modelos PICT `CdU25-SA` y `CdU25-VD`.
+- **Clases de prueba:**
+  - Servidor: `ServicioCitasImplCdU25Test`, `ControladorCitasCdU25Test`, `CitaRepositorioEnMemoriaCdU25Test`, `SolicitudRepositorioEnMemoriaCdU25Test`.
+  - Cliente: `ControladorAsignarCitaImplCdU25Test`, `ClienteCitasHttpCdU25Test`, `VentanaAsignarCitaCdU25Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (la sala con espacios permitía dos citas a la vez en la misma sala), PF-3 (si fallaba guardar la solicitud, la cita quedaba guardada), PF-5 (respuesta vacía o `null` del servidor), PF-6 (URL del servidor sin `http://`), PF-7 (fechas inexistentes como el 31/02, y fecha leída según el idioma del ordenador), PF-8 (la hora 24:00 se leía como las 00:00 del mismo día).
+  - **Pendientes del equipo (`@Disabled`):** PF-2 (longitud máxima de la sala), PF-4 (si las salas distinguen mayúsculas).
+- **Cobertura:** `ServicioCitasImpl` 100 % de líneas y ramas; resto de clases del CdU25 por encima del 80 % (detalle en el diseño de pruebas, anexo C).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos
+- **Informe completo:** página «Informes de pruebas».
 
 ---
 
@@ -566,20 +470,14 @@ El desarrollo se hace en la rama `feature/cdu-1-consultar-cita`, creada desde `d
 |---|---|
 | CdU13 – Solicitar prueba de seguimiento periódica | Roberto |
 | CdU11 – Consultar prueba de seguimiento periódica | Lucas |
-| CdU12 – Solicitar prueba diagnostica | David |
-| CU18 - Consultar Informe | Carlos |
+| CdU12 – Solicitar prueba diagnóstica | David |
+| CdU18 – Consultar informe | Carlos |
 
-# CdU 13: Solicitar prueba de seguimiento periódica
-
-Responsable: Roberto
-Iteración: 2 (fase de elaboración)
-Versión: 0.8.0
-Prioridad: 1
-Requisito: RF-08
-Rama: `feature/CdU13-solicitar-prueba-seguimiento`
-Issue: #58
+---
 
 ## CdU13 – Solicitar prueba de seguimiento periódica (RF-08)
+
+**Responsable:** Roberto · **Iteración:** 2 (elaboración) · **Versión:** 0.8.0 · **Prioridad:** 1 · **Rama:** `feature/CdU13-solicitar-prueba-seguimiento` · **Issue:** #58
 
 ### 1. Requisitos
 - **RF-08:** «El sistema debe permitir a los médicos prescribir pruebas de seguimiento con periodicidad y generar automáticamente la necesidad de nuevas citas.»
@@ -658,6 +556,10 @@ Issue: #58
 
 ## CdU11 – Consultar prueba de seguimiento periódica (RF-06)
 
+**Responsable:** Lucas · **Iteración:** 2 (elaboración) · **Versión del módulo:** servidor 0.13.0 · cliente 0.13.0 · **Prioridad:** 1 · **Rama:** `feature/CdU11-consultar-prueba-seguimiento` · **Issue:** #64 (#62 servidor, #63 cliente)
+
+El usuario de historial consulta las pruebas de seguimiento periódicas de un paciente (las que prescribe un médico con el CdU13): qué prueba es, cada cuánto se repite, cuándo toca la próxima, cuántas repeticiones están ya citadas y si el seguimiento sigue en curso o ha terminado.
+
 ### 1. Requisitos
 - **RF-06:** «El sistema debe permitir a los pacientes acceder a información sobre pruebas de seguimiento y revisiones periódicas.»
 - **Actor:** usuario de historial (paciente o médico)
@@ -729,167 +631,25 @@ Issue: #58
 - **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · 170 casos del CdU11, todos correctos.
 - **Informe completo:** página «Informes de pruebas».
 
-# CdU 11: Consultar prueba de seguimiento periódica
-
-Responsable: Lucas
-Iteración: 2 (fase de elaboración)
-Versión del módulo: servidor 0.13.0 · cliente 0.13.0
-Prioridad: 1
-Requisito: RF-06
-Rama: `feature/CdU11-consultar-prueba-seguimiento`
-Issue: #64 (#62 servidor, #63 cliente)
-
-## Índice
-1. Descripción.
-2. Actores, precondiciones y postcondiciones.
-3. Flujo principal.
-4. Flujos alternativos.
-5. Implementación.
-6. Esfuerzo.
-
-## 1. Descripción
-El usuario de historial consulta las pruebas de seguimiento periódicas de un paciente (las que prescribe un médico con el CdU13): qué prueba es, cada cuánto se repite, cuándo toca la próxima, cuántas repeticiones están ya citadas y si el seguimiento sigue en curso o ha terminado.
-
-## 2. Actores, precondiciones y postcondiciones
-
-| Elemento | Descripción |
-|---|---|
-| Actor principal | Usuario de historial (paciente o médico) |
-| Precondiciones | El paciente está registrado. Sus pruebas de seguimiento se han prescrito con el CdU13. |
-| Postcondiciones | Ninguna: la consulta no modifica datos. |
-
-## 3. Flujo principal
-
-| Paso | Actor | Acción |
-|---|---|---|
-| 1 | Usuario de historial | Abre la pantalla «Consultar prueba de seguimiento periódica» en el cliente. |
-| 2 | Usuario de historial | Escribe el DNI del paciente y pulsa «Consultar». |
-| 3 | Sistema (cliente) | Comprueba que el DNI no está vacío y envía `GET /seguimientos?dniPaciente=` al servidor. |
-| 4 | Sistema (servidor) | Busca los seguimientos del paciente y calcula de cada uno la próxima fecha, el fin, las citadas, el estado y la periodicidad. |
-| 5 | Sistema (servidor) | Responde con la lista, primero los seguimientos en curso. |
-| 6 | Sistema (cliente) | Muestra los seguimientos y, del seleccionado, sus repeticiones con su fecha y estado. |
-
-## 4. Flujos alternativos
-
-| Paso | Situación | Respuesta del sistema |
-|---|---|---|
-| 3a | El DNI está vacío. | El cliente muestra un aviso y no envía nada. Vuelve al paso 2. |
-| 4a | El paciente no tiene pruebas de seguimiento. | El servidor responde con la lista vacía y el cliente lo informa con un mensaje. |
-| 4b | Falla la base de datos. | El servidor responde con un error genérico y el cliente lo muestra. |
-| 5a | El servidor no responde o la respuesta no es válida. | El cliente informa de que no se ha podido conectar. |
-
-## 5. Implementación
-
-| Módulo | Elemento | Descripción |
-|---|---|---|
-| Servidor | Modelo | `SeguimientoPeriodico` y `ServicioConsultaSeguimientoImpl` (resume los seguimientos del CdU13). |
-| Servidor | Controlador | Traduce el resultado y los errores en un mensaje. |
-| Servidor | Ruta | `GET /seguimientos` |
-| Servidor | Pruebas | Pruebas unitarias y de rutas. |
-| Cliente | Pantalla | Tabla de seguimientos y de repeticiones (JavaFX). |
-| Cliente | Controlador | Gestiona la consulta y la respuesta del servidor. |
-| Cliente | Cliente HTTP | `consultarSeguimientos` en `ClienteSeguimientosHttp` (`GET /seguimientos`). |
-| Cliente | Pruebas | Pruebas del cliente HTTP, del controlador y de la ventana. |
-
-## 6. Esfuerzo
-
+### 6. Esfuerzo
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 |---|---|---|---|---|---|
 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 Esfuerzo: 18 horas. Coste: 360 €.
 
-El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, creada desde la del CdU13, y entra por pull request con al menos una revisión aprobada.
-
-## CdU25 – Asignar cita solicitada (RF-18)
-
-### 1. Requisitos
-- **RF-18:** el sistema debe permitir al personal administrativo asignar citas de las pruebas solicitadas por los médicos.
-- **Actor:** personal administrativo
-- **Precondiciones:** hay solicitudes de prueba pendientes (las crea el médico con el CdU12; mientras no estaba hecho, el servidor arranca con tres solicitudes de ejemplo). Con MySQL, el paciente de la solicitud tiene que estar dado de alta (CdU22).
-- **Flujo principal:**
-  1. El usuario abre la ventana y ve las solicitudes pendientes, ordenadas por prioridad (urgente, preferente, ordinario) (`GET /solicitudes/pendientes`).
-  2. Elige una solicitud e indica la fecha, la hora y la sala.
-  3. El cliente envía la cita al servidor (`POST /citas`).
-  4. El servidor comprueba los datos, que la solicitud siga pendiente y que la sala esté libre a esa hora; guarda la cita y marca la solicitud como citada.
-  5. El cliente muestra la confirmación y recarga la lista, en la que ya no aparece esa solicitud.
-- **Flujos alternativos:**
-  - No hay solicitud seleccionada, o la fecha o la hora están vacías o mal escritas → el cliente no envía nada y avisa.
-  - Falta un dato, o la fecha no es posterior a ahora → se rechaza con un mensaje del error.
-  - La solicitud no existe o ya tiene cita → se rechaza.
-  - La sala ya está ocupada a esa hora → se rechaza.
-  - Falla la base de datos → se rechaza con un mensaje genérico y no se guarda nada.
-  - No hay conexión con el servidor → se muestra un error de conexión.
-- **Postcondiciones:** la cita queda guardada y la solicitud pasa a CITADA. O se guardan las dos cosas o ninguna.
-- **Reglas de validación:** id de solicitud y sala obligatorios (se recortan los espacios); fecha y hora obligatorias y posteriores a ahora; fecha en formato dd/mm/aaaa y hora en formato h:mm, ambas estrictas (no se acepta el 31/02 ni las 24:00); no puede haber dos citas en la misma sala a la misma hora.
-
-### 2. Análisis
-| Clase de análisis | Tipo | Responsabilidad |
-|---|---|---|
-| VentanaAsignarCita | Interfaz (boundary) | Mostrar las solicitudes pendientes, recoger fecha, hora y sala y mostrar el resultado |
-| ControladorAsignarCita | Control | Pedir las solicitudes, enviar la cita y decidir qué muestra la vista |
-| ControladorCitas | Control | Recibir la petición y traducir los errores en un resultado |
-| ServicioCitas | Control | Validar los datos, comprobar que la solicitud está pendiente y que la sala está libre |
-| SolicitudPrueba | Entidad | Solicitud del médico: paciente, tipo de prueba, prioridad y estado |
-| Cita | Entidad | Cita asignada: solicitud, paciente, fecha y hora, sala y estado |
-| SolicitudRepositorio | Entidad | Buscar y guardar solicitudes |
-| CitaRepositorio | Entidad | Guardar citas y comprobar si una sala está ocupada |
-
-**Modelo de análisis**
-<img width="1588" height="177" alt="CdU25-analisis" src="https://github.com/user-attachments/assets/f0e14244-4406-485c-9dce-fef79d1b317a" />
-
-
-### 3. Diseño
-- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
-- **Paquetes:** `cita` y `solicitud` (modelo), `controlador`, `vista`.
-- **API REST:**
-  - `GET /solicitudes/pendientes` → **200** con la lista ordenada por prioridad.
-  - `POST /citas` → **201** si se asigna, **400** si se rechaza (con un mensaje en `ResultadoAsignacion`).
-- **Comunicación por interfaces:** `ServicioCitas`, `SolicitudRepositorio`, `CitaRepositorio`, `ClienteCitas`, `ControladorAsignarCita`, `VistaAsignarCita`.
-- **Reloj inyectado** (`Clock`) en el servicio, para poder probar «posterior a ahora» con instantes exactos.
-- **Fuentes de los diagramas:** `docs/diseno/CdU25/` (PlantUML).
-
-**Modelo de diseño**
-<img width="3200" height="1122" alt="CdU25-diseno" src="https://github.com/user-attachments/assets/51cccee7-beca-467d-a55a-f3aaa6d54088" />
-
-**Diagrama de secuencia**
-
-<img width="1803" height="1421" alt="CdU25-secuencia" src="https://github.com/user-attachments/assets/da8d2353-84ce-4b27-b60c-f9f0342a2d2b" />
-
-### 4. Implementación
-- **Servidor:**
-  - `cita/`: `ServicioCitasImpl`, `Cita`, `DatosAsignacionCita`, `ResultadoAsignacion`, `CitaRepositorioEnMemoria`, `DatosAsignacionInvalidosException`, `SolicitudNoPendienteException`, `HuecoOcupadoException`.
-  - `solicitud/`: `SolicitudPrueba`, `PrioridadSolicitud`, `EstadoSolicitud`, `SolicitudRepositorioEnMemoria`, `SolicitudNoEncontradaException`.
-  - `controlador/`: `ControladorCitas`, `RutasCitas`.
-  - `Servidor`: arranque; usa MySQL si está definida `MYSQL_URL` y, si no, guarda en memoria.
-- **Cliente:**
-  - `cita/`: `ClienteCitasHttp`, `SolicitudPendiente`, `DatosAsignacionCita`, `ResultadoAsignacion`, `ErrorComunicacionException`.
-  - `controlador/`: `ControladorAsignarCitaImpl`.
-  - `vista/`: `VentanaAsignarCita`, arrancada desde `AplicacionCliente` (botón «CdU25 · Asignar cita solicitada»).
-- **Rama y PR:** `feature/CdU25-asignar-cita` · PR #40 · Correcciones y pruebas: `bugfix/CdU25-pruebas-y-correcciones` · PR #___ (issue #94)
-- **Versión del módulo:** servidor `0.12.1-SNAPSHOT` · cliente `0.12.1-SNAPSHOT` (padre `0.1.0`)
-- **Datos de prueba:** solicitudes SOL-001 a SOL-003 y pacientes `12345678Z`, `01234567L` y `87654321X` (ficticios).
-
-### 5. Pruebas
-- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
-- **Diseño de pruebas:** `docs/testing/CdU25-diseno-pruebas.md`, más los modelos PICT `CdU25-SA` y `CdU25-VD`.
-- **Clases de prueba:**
-  - Servidor: `ServicioCitasImplCdU25Test`, `ControladorCitasCdU25Test`, `CitaRepositorioEnMemoriaCdU25Test`, `SolicitudRepositorioEnMemoriaCdU25Test`.
-  - Cliente: `ControladorAsignarCitaImplCdU25Test`, `ClienteCitasHttpCdU25Test`, `VentanaAsignarCitaCdU25Test`.
-- **Fallos encontrados:**
-  - **Corregidos:** PF-1 (la sala con espacios permitía dos citas a la vez en la misma sala), PF-3 (si fallaba guardar la solicitud, la cita quedaba guardada), PF-5 (respuesta vacía o `null` del servidor), PF-6 (URL del servidor sin `http://`), PF-7 (fechas inexistentes como el 31/02, y fecha leída según el idioma del ordenador), PF-8 (la hora 24:00 se leía como las 00:00 del mismo día).
-  - **Pendientes del equipo (`@Disabled`):** PF-2 (longitud máxima de la sala), PF-4 (si las salas distinguen mayúsculas).
-- **Cobertura:** `ServicioCitasImpl` 100 % de líneas y ramas; resto de clases del CdU25 por encima del 80 % (detalle en el diseño de pruebas, anexo C).
-- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos
-- **Informe completo:** página «Informes de pruebas».
-
+---
 
 ## CdU12 – Solicitar prueba diagnóstica (RF-6)
+
+**Responsable:** David · **Iteración:** 2 · **Versión:** 0.4.0-SNAPSHOT (pre-reversionado) · **Prioridad:** 1 · **Rama:** `feature/CU12-solicitar-prueba-diagnostica` · **Issue:** #75 (#77 servidor, #76 cliente)
+
+Se registra una solicitud de prueba diagnóstica asociada a un paciente y a una prueba del catálogo (radiografía, ecografía, mamografía, TAC o resonancia magnética), con una prioridad (urgente, preferente u ordinaria). La solicitud queda en estado pendiente, a la espera de que se le asigne cita (CdU25).
 
 ### 1. Requisitos
 
 - **RF-6:** el sistema debe permitir registrar una solicitud de prueba diagnóstica asociada a un paciente y a una prueba seleccionada. *(El código RF definitivo debe contrastarse con el documento de requisitos; la issue #75 no lo indica.)*
-- **Actor:** ___ **
+- **Actor:** ___
 - **Precondiciones:** existe un paciente dado de alta (CdU22) con sesión HTTP que permite identificarlo por su DNI. El catálogo de pruebas está accesible y el servidor disponible.
 - **Flujo principal:**
   1. El usuario abre «CU12 · Solicitar prueba diagnóstica». El cliente pide el catálogo (`GET /pruebas-disponibles`) y la ventana muestra las opciones.
@@ -932,7 +692,6 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 
 <img width="1642" height="372" alt="image" src="https://github.com/user-attachments/assets/b13fee50-8b91-46cb-92e4-842d9c721257" />
 
-
 ### 3. Diseño
 
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
@@ -961,11 +720,9 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 
 <img width="1703" height="723" alt="image" src="https://github.com/user-attachments/assets/a31d1a73-9a64-4fe2-93c7-a93cd77dc2fd" />
 
-
 **Diagrama de secuencia**
 
 <img width="941" height="667" alt="image" src="https://github.com/user-attachments/assets/59068de5-71a7-42e5-9bea-e43e5e9fb97e" />
-
 
 ### 4. Implementación
 
@@ -1000,69 +757,7 @@ El desarrollo se hace en la rama `feature/CdU11-consultar-prueba-seguimiento`, c
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 50 tests nuevos del CdU12 (servidor 31, cliente 19) · servidor 873 tests (866 pasan, 7 omitidos preexistentes) · cliente 725 tests.
 - **Informe completo:** página «Informes de pruebas».
 
-# CdU 12: Solicitar prueba diagnóstica
-
-Responsable: David Iteración: 2 Versión: 0.4.0-SNAPSHOT(pre-reversionado) Prioridad: 1 Requisito: RF-6 Rama: `feature/CU12-solicitar-prueba-diagnostica` Issue: #75 (#77 servidor, #76 cliente)
-
-## Índice
-
-1. Descripción.
-2. Actores, precondiciones y postcondiciones.
-3. Flujo principal.
-4. Flujos alternativos.
-5. Implementación.
-6. Esfuerzo.
-
-## 1. Descripción
-
-Se registra una solicitud de prueba diagnóstica asociada a un paciente y a una prueba del catálogo (radiografía, ecografía, mamografía, TAC o resonancia magnética), con una prioridad (urgente, preferente u ordinaria). La solicitud queda en estado pendiente, a la espera de que se le asigne cita (CdU25).
-
-## 2. Actores, precondiciones y postcondiciones
-
-| Elemento        | Descripción                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| Actor principal | ___                                                                                                          |
-| Precondiciones  | El paciente está dado de alta y tiene una sesión que permite identificarlo por su DNI. El catálogo de pruebas y el servidor están disponibles. |
-| Postcondiciones | La solicitud queda guardada con el estado `PENDIENTE`, asociada al paciente y a la prueba.                    |
-
-## 3. Flujo principal
-
-| Paso | Actor              | Acción                                                                                         |
-| ---- | ------------------ | ---------------------------------------------------------------------------------------------- |
-| 1    | Usuario            | Abre la pantalla «Solicitar prueba diagnóstica» en el cliente.                                 |
-| 2    | Sistema (cliente)  | Pide el catálogo (`GET /pruebas-disponibles`) y muestra las pruebas disponibles.               |
-| 3    | Usuario            | Elige el tipo de prueba y la prioridad y pulsa «Solicitar prueba».                             |
-| 4    | Sistema (cliente)  | Comprueba que ambos están elegidos, bloquea el envío y envía `POST /solicitudes`.              |
-| 5    | Sistema (servidor) | Obtiene el DNI de la sesión, valida los datos y que la prueba esté en el catálogo.             |
-| 6    | Sistema (servidor) | Crea la solicitud (`SOL-…`, estado `PENDIENTE`), la guarda y responde 201.                     |
-| 7    | Sistema (cliente)  | Muestra el identificador y el estado de la solicitud y habilita de nuevo el envío.             |
-
-## 4. Flujos alternativos
-
-| Paso | Situación                                                 | Respuesta del sistema                                                            |
-| ---- | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 2a   | No se puede cargar el catálogo.                           | El cliente muestra un error de comunicación.                                     |
-| 4a   | No se ha elegido el tipo de prueba o la prioridad.        | El cliente avisa y no envía nada. Vuelve al paso 3.                              |
-| 4b   | Se intenta enviar otra solicitud con un envío en curso.   | El controlador ignora la segunda invocación.                                     |
-| 5a   | No hay sesión autenticada.                                | El servidor responde 401.                                                        |
-| 5b   | Petición mal formada, faltan datos o la prueba no está disponible. | El servidor responde 400 con el mensaje del error. Vuelve al paso 3.      |
-| 6a   | Falla la persistencia.                                    | El servidor responde 500 y el cliente informa de que no se pudo registrar.       |
-| 6b   | El servidor no responde.                                  | El cliente muestra un error y no presenta la solicitud como registrada.          |
-
-## 5. Implementación
-
-| Módulo   | Elemento     | Descripción                                                              |
-| -------- | ------------ | ------------------------------------------------------------------------ |
-| Servidor | Modelo       | `SolicitudPrueba`, `CatalogoPruebas`, `ServicioSolicitudesImpl` y repositorios MySQL y en memoria. |
-| Servidor | Controlador  | `ControladorSolicitudes` coordina el catálogo y el registro.             |
-| Servidor | Ruta         | `GET /pruebas-disponibles` y `POST /solicitudes` (`RutasSolicitudes`)    |
-| Servidor | Pruebas      | Pruebas unitarias y de repositorios.                                     |
-| Cliente  | Pantalla     | Selección de prueba y prioridad (JavaFX).                                |
-| Cliente  | Controlador  | `ControladorSolicitarPruebaImpl` valida y evita envíos duplicados.       |
-| Cliente  | Cliente HTTP | `ClienteSolicitudesHttp` consulta el catálogo y envía la solicitud.      |
-| Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.               |
-
-## 6. Esfuerzo
+### 6. Esfuerzo
 
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 | ---------- | -------- | ------ | -------------- | ------- | ----- |
@@ -1070,15 +765,13 @@ Se registra una solicitud de prueba diagnóstica asociada a un paciente y a una 
 
 Esfuerzo: 23 horas. Coste: 460 €.
 
-El desarrollo se hace en la rama `feature/CU12-solicitar-prueba-diagnostica`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
-
 ---
 
-# CdU18 – Consultar informe
+## CdU18 – Consultar informe (RF-12)
 
-RF-12 · Fase Elaboración · Iteración 2 · Issue #65 · PR #82 · cierra #66 y #81
+**Responsable:** Carlos · **Fase:** Elaboración · **Iteración:** 2 · **Issue:** #65 · **PR:** #82 · cierra #66 y #81
 
-## 1. Requisitos
+### 1. Requisitos
 
 - **RF-12:** el sistema debe permitir a los médicos y pacientes consultar los informes e imagenes de sus pacientes. Este caso de uso cubre el listado y el detalle de los informes.
 - **Actor:** Usuario de Historial (Médico y Paciente).
@@ -1106,7 +799,7 @@ RF-12 · Fase Elaboración · Iteración 2 · Issue #65 · PR #82 · cierra #66 
   - `dniPaciente`: obligatorio y no vacío; el controlador cliente lo recorta antes de enviarlo.
   - `idInforme`: debe ser numérico, mayor que cero y existente.
 
-## 2. Análisis
+### 2. Análisis
 
 | Clase de análisis | Tipo | Responsabilidad |
 |---|---|---|
@@ -1118,10 +811,9 @@ RF-12 · Fase Elaboración · Iteración 2 · Issue #65 · PR #82 · cierra #66 
 | `InformeResumido` | Entidad | Resumen del informe para pode identificar un informe |
 | `HistorialClinico` | Actor (sistema externo) | Proporcionar los informes de un paciente y el informe concreto por su id |
 
-### Modelo de análisis
+**Modelo de análisis**
 
-
-## 3. Diseño
+### 3. Diseño
 
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Los informes se leen del historial clínico externo simulado, no de MySQL: `HistorialClinicoSimulado` usa `servidor/src/main/resources/HistorialClinicoBBDD.csv`. D-010 no aplica a este CU porque los informes los gestiona un actor externo.
 - **Paquetes:** `cliente` con `vista`, `controlador` e `informe`; `servidor` con `informe`, `controlador` y `sistemasexternos`.
@@ -1130,14 +822,11 @@ RF-12 · Fase Elaboración · Iteración 2 · Issue #65 · PR #82 · cierra #66 
   - `GET /informes/{idInforme}` → 200 con `InformeRespuesta` (los 14 campos del informe); 400 si el id no es válido; 404 si no existe; 503 si el historial clínico no está disponible.
 - **Comunicación por interfaces:** `VistaConsultarInforme`, `ControladorConsultarInforme`, `ClienteInformes`, `ServicioInforme`, `HistorialClinico` y `Rutas`. Las implementaciones se inyectan por constructor.
 
-### Modelo de diseño
+**Modelo de diseño**
 
+**Diagrama de secuencia**
 
-
-### Diagrama de secuencia
-
-
-## 4. Implementación
+### 4. Implementación
 
 - **Servidor:**
   - `informe/`: `ServicioInforme`, `ServicioInformeImpl`, `Informe`, `InformeResumen`, `InformeRespuesta`, `InformeNoEncontradoException`, `DniPacienteInvalidoException`, `DatosInformeInvalidosException`, `HistorialClinicoNoDisponibleException`.
@@ -1149,4 +838,3 @@ RF-12 · Fase Elaboración · Iteración 2 · Issue #65 · PR #82 · cierra #66 
   - `controlador/`: `ControladorConsultarInforme`, `ControladorConsultarInformeImpl`.
   - `vista/`: `VistaConsultarInforme`, `VentanaConsultarInforme` (tabla con ID, Especialidad y Fecha; detalle en `TextArea` no editables; botón “Volver a la lista”).
   - `AplicacionCliente`: menú “CU18 · Consultar informe” y método `abrirConsultarInforme`, que conecta `alPulsarListar(controlador::listarInformes)` y `alSeleccionarInforme(controlador::obtenerInforme)` con `ClienteInformesHttp` usando `SERVIDOR_URL` (por defecto `http://localhost:7070`).
-
