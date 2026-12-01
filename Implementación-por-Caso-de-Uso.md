@@ -37,7 +37,8 @@
 
 **Modelo de análisis**
 
-<img width="1568" height="659" alt="image" src="https://github.com/user-attachments/assets/04244821-420e-4cdd-8f61-4ed78cb4976d" />
+<img width="1381" height="332" alt="image" src="https://github.com/user-attachments/assets/e4059e02-05ce-4490-ba27-4dbca1bc53a3" />
+
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
