@@ -527,7 +527,7 @@ El médico añade una imagen (radiografía, ecografía, TAC...) a un informe de 
   - `informe/`: `ClienteImagenesHttp`, `DatosImagen`, `ResultadoCreacionImagen`, `ErrorComunicacionException`.
   - `controlador/`: `ControladorCrearImagenImpl`.
   - `vista/`: `VentanaCrearImagen`, arrancada desde `AplicacionCliente`.
-- **Ramas y PR:** `feature/CU17-crear-imagen` · PR #36; `feature/CU17-javafx-rest` · PR #49; pruebas y correcciones: `bugfix/CdU17-CdU2-pruebas-y-correcciones` · PR #___ · issue #105
+- **Ramas y PR:** `feature/CU17-crear-imagen` · PR #36; `feature/CU17-javafx-rest` · PR #49; pruebas y correcciones: `bugfix/CdU17-CdU2-pruebas-y-correcciones` · PR #106· issue #105
 - **Versión del módulo:** servidor 0.13.5-SNAPSHOT · cliente 0.13.5-SNAPSHOT (incluido en la release v0.1.0)
 - **Datos de prueba:** informe `INF-001`, DNI `12345678Z`, médico `MED-001` (ficticios).
 
@@ -1007,7 +1007,7 @@ El paciente confirma que acudirá a una cita que le han asignado. Solo puede con
   - `cita/`: `ClienteConfirmacionCitasHttp`, `DatosConfirmacionCita`, `ResultadoConfirmacion`, `ErrorComunicacionException`.
   - `controlador/`: `ControladorConfirmarCitaImpl`.
   - `vista/`: `VentanaConfirmarCita`, arrancada desde `AplicacionCliente`.
-- **Ramas y PR:** `feature/CU2-confirmar-cita` · PR #50; pruebas y correcciones: `bugfix/CdU17-CdU2-pruebas-y-correcciones` · PR #___ · issue #105
+- **Ramas y PR:** `feature/CU2-confirmar-cita` · PR #50; pruebas y correcciones: `bugfix/CdU17-CdU2-pruebas-y-correcciones` · PR #106 · issue #105
 - **Versión del módulo:** servidor 0.13.5-SNAPSHOT · cliente 0.13.5-SNAPSHOT (incluido en la release v0.1.0)
 - **Datos de prueba:** cita `CITA-SOL-001`, DNI `12345678Z`, sala `SALA-RX-1` (ficticios).
 
