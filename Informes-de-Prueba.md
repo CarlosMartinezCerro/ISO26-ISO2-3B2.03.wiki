@@ -22,7 +22,8 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU12](#cdu12) | 7 | 1 | 1 | 0 | servidor 85,4 % · cliente 80,1 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
-
+| [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
 ---
 
 ## CdU22
