@@ -541,6 +541,7 @@ El desarrollo se hace en la rama `feature/cdu-1-consultar-cita`, creada desde `d
 | CdU13 – Solicitar prueba de seguimiento periódica | Roberto |
 | CdU11 – Consultar prueba de seguimiento periódica | Lucas |
 | CdU12 – Solicitar prueba diagnostica | David |
+| CU18 - Consultar Informe | Carlos |
 
 # CdU 13: Solicitar prueba de seguimiento periódica
 
@@ -1035,3 +1036,82 @@ Se registra una solicitud de prueba diagnóstica asociada a un paciente y a una 
 Esfuerzo: 23 horas. Coste: 460 €.
 
 El desarrollo se hace en la rama `feature/CU12-solicitar-prueba-diagnostica`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+
+---
+
+# CdU18 – Consultar informe
+
+RF-12 · Fase Elaboración · Iteración 2 · Issue #65 · PR #82 · cierra #66 y #81
+
+## 1. Requisitos
+
+- **RF-12:** el sistema debe permitir a los médicos y pacientes consultar los informes e imagenes de sus pacientes. Este caso de uso cubre el listado y el detalle de los informes.
+- **Actor:** Usuario de Historial (Médico y Paciente).
+- **Precondiciones:**
+  - El usuario actúa está identificado (Actualmente no, se dará cuando se implemente el inicio de sesión.
+  - Existe un historial clínico accesible para recuperar los informes.
+  - El servidor está accesible.
+- **Flujo principal:**
+  1. El usuario abre la ventana “Consultar informe” desde el menú del cliente.
+  2. Introduce el DNI del paciente y pulsa “Consultar informes”.
+  3. El cliente envía `GET /informes?dniPaciente=…`.
+  4. El servidor valida el parámetro y consulta en el historial clínico, y devuelve la lista de resúmenes de informes.
+  5. El cliente muestra la tabla con información breve de cada informe.
+  6. El médico selecciona una fila de la tabla.
+  7. El cliente envía `GET /informes/{idInforme}`.
+  8. El servidor valida el identificador, obtiene el informe del historial clínico y devuelve un informe con todos sus datos.
+  9. El cliente muestra el detalle completo del informe y el botón “Volver a la lista”.
+- **Flujos alternativos:**
+  - A1. Ningún informe seleccionado o no incluye DNI del paciente: No se realiza la petición.
+  - A2. Identificador no válido o no se encuentra el informe: el servidor informa del error
+  - A3. Historial clínico no disponible: Se informa.
+  - A4. No hay conexión con el servidor: Se informa.
+- **Postcondiciones:** el historial clínico no se modifica. El médico obtiene el listado de informes del paciente y, si selecciona uno, el detalle completo del informe.
+- **Reglas de validación:**
+  - `dniPaciente`: obligatorio y no vacío; el controlador cliente lo recorta antes de enviarlo.
+  - `idInforme`: debe ser numérico, mayor que cero y existente.
+
+## 2. Análisis
+
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| `VentanaConsultarInforme` | Interfaz (boundary) | Recoger el DNI y la fila seleccionada; mostrar la tabla, el detalle y los mensajes |
+| `ControladorConsultarInforme` | Control | Validar la entrada local, pedir los datos al cliente y decidir qué muestra la vista |
+| `ControladorInforme` | Control | Recibir la petición REST, delegar en el servicio y traducir los errores a resultados HTTP |
+| `ServicioInforme` | Control | Validar DNI e identificador y coordinar la consulta con el historial clínico |
+| `Informe` | Entidad | Datos del informe |
+| `InformeResumido` | Entidad | Resumen del informe para pode identificar un informe |
+| `HistorialClinico` | Actor (sistema externo) | Proporcionar los informes de un paciente y el informe concreto por su id |
+
+### Modelo de análisis
+
+
+## 3. Diseño
+
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Los informes se leen del historial clínico externo simulado, no de MySQL: `HistorialClinicoSimulado` usa `servidor/src/main/resources/HistorialClinicoBBDD.csv`. D-010 no aplica a este CU porque los informes los gestiona un actor externo.
+- **Paquetes:** `cliente` con `vista`, `controlador` e `informe`; `servidor` con `informe`, `controlador` y `sistemasexternos`.
+- **API REST:**
+  - `GET /informes?dniPaciente=…` → 200 con una lista de `InformeResumen { id, especialidad, fecha }`; 400 si falta el parámetro; 503 si el historial clínico no está disponible.
+  - `GET /informes/{idInforme}` → 200 con `InformeRespuesta` (los 14 campos del informe); 400 si el id no es válido; 404 si no existe; 503 si el historial clínico no está disponible.
+- **Comunicación por interfaces:** `VistaConsultarInforme`, `ControladorConsultarInforme`, `ClienteInformes`, `ServicioInforme`, `HistorialClinico` y `Rutas`. Las implementaciones se inyectan por constructor.
+
+### Modelo de diseño
+
+
+
+### Diagrama de secuencia
+
+
+## 4. Implementación
+
+- **Servidor:**
+  - `informe/`: `ServicioInforme`, `ServicioInformeImpl`, `Informe`, `InformeResumen`, `InformeRespuesta`, `InformeNoEncontradoException`, `DniPacienteInvalidoException`, `DatosInformeInvalidosException`, `HistorialClinicoNoDisponibleException`.
+  - `sistemasexternos/`: `HistorialClinico`, `HistorialClinicoSimulado` (persistencia en `HistorialClinicoBBDD.csv`; `getInformes` filtra por DNI y `getInforme` busca por id).
+  - `controlador/`: `Rutas`, `RutasInforme`, `ControladorInforme`. `registrar()` añade `GET /informes` y `GET /informes/{idInforme}` a los ya existentes del CdU16.
+  - `Servidor`: arranque; monta `new RutasInforme(new ControladorInforme(new ServicioInformeImpl(new HistorialClinicoSimulado())))`.
+- **Cliente:**
+  - `informe/`: `ClienteInformes`, `ClienteInformesHttp`, `InformeResumen`, `InformeRespuesta`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorConsultarInforme`, `ControladorConsultarInformeImpl`.
+  - `vista/`: `VistaConsultarInforme`, `VentanaConsultarInforme` (tabla con ID, Especialidad y Fecha; detalle en `TextArea` no editables; botón “Volver a la lista”).
+  - `AplicacionCliente`: menú “CU18 · Consultar informe” y método `abrirConsultarInforme`, que conecta `alPulsarListar(controlador::listarInformes)` y `alSeleccionarInforme(controlador::obtenerInforme)` con `ClienteInformesHttp` usando `SERVIDOR_URL` (por defecto `http://localhost:7070`).
+
