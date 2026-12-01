@@ -435,7 +435,7 @@ Diagrama de secuencia
 
 **Diagrama de secuencia**
 
-![CdU01-secuencia](___)
+<img width="1025" height="828" alt="image" src="https://github.com/user-attachments/assets/4cad636e-95e3-41a4-aadc-0c2920fadb9e" />
 
 ### 4. Implementación
 
