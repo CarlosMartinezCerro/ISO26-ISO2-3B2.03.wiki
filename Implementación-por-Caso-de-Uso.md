@@ -225,6 +225,9 @@ Esfuerzo: 18 horas. Coste: 360 €.
 
 **Modelo de análisis**
 
+<img width="1176" height="237" alt="Diagrama Analisis It1" src="https://github.com/user-attachments/assets/fcec81bd-ec30-4a5b-90ac-35a9c58ba711" />
+
+
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). El informe se archiva en el historial clínico externo simulado, no en MySQL: HistorialClinicoSimulado guarda en servidor/src/main/resources/HistorialClinicoBBDD.csv. D-010 no a este CU porque los informes los gestiona un actor externo.
 - **Paquetes:** informe (modelo), sistemasexternos (historial clínico), controlador y vista.
@@ -235,7 +238,19 @@ Esfuerzo: 18 horas. Coste: 360 €.
 
 **Modelo de diseño**
 
+  **Cliente**
+
+<img width="884" height="696" alt="Diagrama clases It1 Cliente" src="https://github.com/user-attachments/assets/1e3ebec2-763b-4243-8aad-d466a31915e9" />
+
+  **Servidor**
+
+<img width="1012" height="662" alt="Diagrama Clases It1 Servidor" src="https://github.com/user-attachments/assets/0ddbdf5d-9ece-48c7-959c-8f3f9a16f8c3" />
+
+
 **Diagrama de secuencia**
+
+<img width="2828" height="3323" alt="Diagrama Secuencia It1" src="https://github.com/user-attachments/assets/746ba2bc-0490-4b3f-9a37-b09becc6f003" />
+
 
 ### 4. Implementación
 - Servidor:
@@ -902,6 +917,9 @@ Esfuerzo: 23 horas. Coste: 460 €.
 
 **Modelo de análisis**
 
+<img width="1214" height="288" alt="Diagrama Analisis It2" src="https://github.com/user-attachments/assets/36d8f107-171a-45c6-bbc2-6973fd66fdb6" />
+
+
 ### 3. Diseño
 
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Los informes se leen del historial clínico externo simulado, no de MySQL: `HistorialClinicoSimulado` usa `servidor/src/main/resources/HistorialClinicoBBDD.csv`. D-010 no aplica a este CU porque los informes los gestiona un actor externo.
@@ -913,7 +931,19 @@ Esfuerzo: 23 horas. Coste: 460 €.
 
 **Modelo de diseño**
 
+  **Cliente**
+
+<img width="1179" height="702" alt="Diagrama Clases It2 Cliente" src="https://github.com/user-attachments/assets/975b7ca0-0116-4a08-82d0-e1942a4f3b3b" />
+
+  **Servidor**
+
+<img width="1153" height="814" alt="Diagrama Clases It2 Servidor" src="https://github.com/user-attachments/assets/91267021-35e3-4ed9-9761-614f694f9b21" />
+
+
 **Diagrama de secuencia**
+
+<img width="3107" height="2607" alt="Diagrama Secuencia It2" src="https://github.com/user-attachments/assets/6a857bbf-c8b5-422f-a119-19cd0209dff7" />
+
 
 ### 4. Implementación
 
