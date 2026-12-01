@@ -1031,3 +1031,144 @@ El paciente confirma que acudirá a una cita que le han asignado. Solo puede con
 Esfuerzo: 11 horas. Coste: 220 €.
 
 ---
+
+## CdU19 – Consultar imagen (Req10)
+
+### 1. Requisitos
+- **Req10:** el médico debe poder consultar las imágenes de las pruebas de sus pacientes.
+- **Actor:** médico
+- **Precondiciones:** el médico está identificado en el cliente (hasta que exista el inicio de sesión, se indica con la variable `MEDICO`; por defecto `MED-001`). Las imágenes se han creado antes con el CdU17 · Crear imagen.
+- **Flujo principal:**
+  1. El médico escribe el DNI del paciente y pulsa «Buscar imágenes» (`GET /pacientes/{dni}/imagenes`, cabecera `X-Medico`).
+  2. El servidor devuelve las imágenes de ese paciente que ha creado ese médico, de la más reciente a la más antigua, sin el contenido.
+  3. El médico elige una imagen y pulsa «Ver imagen» (`GET /imagenes/{id}`).
+  4. El servidor comprueba que la imagen existe y que es del médico, y la devuelve con su contenido (Base64).
+  5. El cliente muestra sus datos y, si es PNG o JPG, una vista previa.
+- **Flujos alternativos:**
+  - El DNI está vacío o no hay ninguna imagen seleccionada → el cliente avisa y no llama al servidor.
+  - Falta el médico, el DNI o el id → se rechaza con un mensaje.
+  - El paciente no tiene imágenes de ese médico → lista vacía con un aviso.
+  - La imagen no existe o es de otro médico → se rechaza.
+  - Falla la base de datos → se rechaza con un mensaje genérico.
+  - No hay conexión o la respuesta no es válida → se muestra un error de conexión.
+  - La imagen es DICOM u otro formato → se muestran los datos sin vista previa.
+- **Postcondiciones:** ninguna: consultar no modifica nada.
+- **Reglas:** el médico, el DNI y el id son obligatorios (se recortan los espacios); un médico solo ve las imágenes que ha creado él.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaConsultarImagen | Interfaz (boundary) | Recoger el DNI, mostrar el listado, la imagen elegida y su vista previa |
+| ControladorConsultarImagen | Control | Pedir el listado y la imagen y decidir qué muestra la vista |
+| ControladorImagenes | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioImagenes | Control | Validar los datos, filtrar por médico, ordenar y comprobar el acceso |
+| ImagenRepositorio | Entidad | Buscar imágenes por paciente y por id |
+| Imagen | Entidad | Imagen de una prueba: informe, paciente, médico, fichero, contenido, fecha y referencia RIS/PACS |
+
+**Modelo de análisis**
+
+(ARRASTRA AQUÍ CdU19-analisis.png)
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `informe` (modelo, compartido con el CdU17), `controlador`, `vista`.
+- **API REST:**
+  - `GET /pacientes/{dni}/imagenes` (cabecera `X-Medico`) → **200** con la lista (sin contenido), **400** si se rechaza.
+  - `GET /imagenes/{id}` (cabecera `X-Medico`) → **200** con la imagen y su contenido en Base64, **400** si se rechaza.
+- **Comunicación por interfaces:** `ServicioImagenes`, `ImagenRepositorio`, `ClienteConsultaImagenes` (separada de la del CdU17), `ControladorConsultarImagen`, `VistaConsultarImagen`.
+- **Listado ligero:** el listado no lleva el contenido (`ResumenImagen`); el contenido solo viaja al abrir una imagen.
+- **Fuentes de los diagramas:** `docs/diseno/CdU19/` (PlantUML).
+
+**Modelo de diseño**
+
+(ARRASTRA AQUÍ CdU19-diseno.png)
+
+**Diagrama de secuencia**
+
+(ARRASTRA AQUÍ CdU19-secuencia.png)
+
+### 4. Implementación
+- **Servidor:**
+  - `informe/`: `ServicioImagenesImpl` (`listarImagenesPaciente`, `consultarImagen`), `Imagen`, `ImagenRepositorioEnMemoria`, `ImagenRepositorioMySql`, `ResumenImagen`, `RespuestaListadoImagenes`, `ResultadoListadoImagenes`, `ResultadoConsultaImagen`, `ImagenNoEncontradaException`, `AccesoDenegadoException`.
+  - `controlador/`: `ControladorImagenes`, `RutasImagenes`.
+- **Cliente:**
+  - `informe/`: `ClienteConsultaImagenesHttp`, `ResumenImagen`, `ImagenConsultada`, `RespuestaListadoImagenes`, `RespuestaConsultaImagen`.
+  - `controlador/`: `ControladorConsultarImagenImpl`.
+  - `vista/`: `VentanaConsultarImagen`, arrancada desde `AplicacionCliente` (botón «CdU19 · Consultar imagen»).
+- **Rama y PR:** PR #54 · Correcciones y pruebas: `bugfix/CdU19-pruebas-y-correcciones` · PR #___ (issue #107)
+- **Versión del módulo:** servidor `0.13.8-SNAPSHOT` · cliente `0.13.8-SNAPSHOT` (padre `0.1.0`)
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU19-diseno-pruebas.md`, más los modelos PICT `CdU19-SL` y `CdU19-SI`.
+- **Clases de prueba:**
+  - Servidor: `ServicioImagenesImplCdU19Test`, `ControladorImagenesCdU19Test`, `ImagenRepositorioEnMemoriaCdU19Test`, `RespuestaListadoImagenesCdU19Test`.
+  - Cliente: `ControladorConsultarImagenImplCdU19Test`, `ClienteConsultaImagenesHttpCdU19Test`, `VentanaConsultarImagenCdU19Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (no se recortaban los espacios del médico, el DNI y el id), PF-4 (respuesta `null` o incompleta del servidor), PF-5 (URL del servidor no válida), PF-6 (ver imagen con un id vacío llamaba al servidor).
+  - **Pendientes del equipo (`@Disabled`):** PF-2 (si el médico distingue mayúsculas), PF-3 (si se valida el formato del DNI).
+- **Cobertura:** métodos del CdU19 al 100 % de líneas y ramas; `VentanaConsultarImagen` 94 % de líneas (detalle en el diseño de pruebas, anexo C).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 291 tests nuevos (187 servidor, 104 cliente) · 0 fallos
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 19: Consultar imagen
+
+**Responsable:** Ana · **Iteración:** 2 · **Versión:** 0.13.8-SNAPSHOT · **Prioridad:** ___ · **Requisito:** Req10 · **Ramas:** `feature/CdU19-...`, `bugfix/CdU19-pruebas-y-correcciones` · **Issue:** #107
+
+## Índice
+1. Descripción
+2. Actores, precondiciones y postcondiciones
+3. Flujo principal
+4. Flujos alternativos
+5. Implementación
+6. Esfuerzo
+
+## 1. Descripción
+El médico escribe el DNI de un paciente y obtiene la lista de las imágenes de sus pruebas que ha creado él, de la más reciente a la más antigua. Al elegir una, el sistema comprueba que existe y que le pertenece, y la muestra con sus datos y, si es PNG o JPG, con una vista previa. Consultar no modifica nada.
+
+## 2. Actores, precondiciones y postcondiciones
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Médico |
+| Precondiciones | El médico está identificado en el cliente. Las imágenes se han creado antes con el CdU17. |
+| Postcondiciones | Ninguna: el sistema no cambia. |
+
+## 3. Flujo principal
+| Paso | Actor | Acción |
+|---|---|---|
+| 1 | Médico | Abre la ventana «CdU19 · Consultar imagen», escribe el DNI y pulsa «Buscar imágenes». |
+| 2 | Sistema | Pide al servidor las imágenes del paciente (`GET /pacientes/{dni}/imagenes`, cabecera `X-Medico`). |
+| 3 | Sistema | Muestra las imágenes del médico, de la más reciente a la más antigua, y cuántas hay. |
+| 4 | Médico | Elige una imagen y pulsa «Ver imagen». |
+| 5 | Sistema | Pide la imagen (`GET /imagenes/{id}`) y comprueba que existe y que es del médico. |
+| 6 | Sistema | Muestra los datos de la imagen y su vista previa. |
+
+## 4. Flujos alternativos
+| Paso | Situación | Respuesta del sistema |
+|---|---|---|
+| 1a | El DNI está vacío | El cliente avisa «Introduzca el DNI del paciente.» sin llamar al servidor. |
+| 3a | El paciente no tiene imágenes del médico | Muestra la lista vacía y el aviso. |
+| 4a | No hay ninguna imagen seleccionada | El cliente avisa «Seleccione una imagen de la lista.» |
+| 5a | La imagen no existe o es de otro médico | Responde 400 con el mensaje. |
+| 5b | Falla la base de datos | Responde con un mensaje genérico. |
+| 6a | La imagen es DICOM u otro formato | Muestra los datos sin vista previa. |
+| * | No hay conexión o la respuesta no es válida | El cliente muestra un error de conexión. |
+
+## 5. Implementación
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | `ServicioImagenesImpl` | Valida, filtra por médico, ordena por fecha y comprueba el acceso a cada imagen. |
+| Servidor | `ControladorImagenes` / `RutasImagenes` | Endpoints `GET /pacientes/{dni}/imagenes` y `GET /imagenes/{id}`; traduce excepciones a 400. |
+| Servidor | `ImagenRepositorio` | Persistencia en memoria o MySQL (`MYSQL_URL`), compartida con el CdU17. |
+| Servidor | `ResumenImagen`, `RespuestaListadoImagenes` | Listado sin el contenido de las imágenes. |
+| Cliente | `ClienteConsultaImagenesHttp` | Llamadas REST; trata respuestas no válidas y errores de comunicación. |
+| Cliente | `ControladorConsultarImagenImpl` | Pide el listado y la imagen y decide qué muestra la vista. |
+| Cliente | `VentanaConsultarImagen` | Ventana JavaFX con la tabla, los datos y la vista previa. |
+| Cliente | `AplicacionCliente` | Botón de acceso «CdU19 · Consultar imagen». |
+
+## 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 1 | 2 | 2 | 5 | 6 | 16 |
+
+Esfuerzo total: 16 horas. El desarrollo se ha realizado en ramas creadas desde `develop` e integradas mediante pull request, con apoyo de IA en la implementación y las pruebas.
