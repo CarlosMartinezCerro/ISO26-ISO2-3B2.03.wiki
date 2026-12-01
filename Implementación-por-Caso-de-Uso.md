@@ -411,7 +411,8 @@ Diagrama de secuencia
 
 **Modelo de análisis**
 
-![CdU01-analisis](___)
+<img width="1381" height="332" alt="image" src="https://github.com/user-attachments/assets/1b236df0-b8fe-47f4-a3a3-ce5ab3096d93" />
+
 
 ### 3. Diseño
 
