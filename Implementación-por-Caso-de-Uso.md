@@ -649,7 +649,7 @@ Se registra una solicitud de prueba diagnóstica asociada a un paciente y a una 
 ### 1. Requisitos
 
 - **RF-6:** el sistema debe permitir registrar una solicitud de prueba diagnóstica asociada a un paciente y a una prueba seleccionada. *(El código RF definitivo debe contrastarse con el documento de requisitos; la issue #75 no lo indica.)*
-- **Actor:** ___
+- **Actor:** Médico
 - **Precondiciones:** existe un paciente dado de alta (CdU22) con sesión HTTP que permite identificarlo por su DNI. El catálogo de pruebas está accesible y el servidor disponible.
 - **Flujo principal:**
   1. El usuario abre «CU12 · Solicitar prueba diagnóstica». El cliente pide el catálogo (`GET /pruebas-disponibles`) y la ventana muestra las opciones.
