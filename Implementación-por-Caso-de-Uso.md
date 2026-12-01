@@ -372,6 +372,23 @@ Diagrama de secuencia
   - vista/: VistaCrearInforme, VentanaCrearInforme.
   - AplicacionCliente: entrada de menú “Crear informe” y método abrirCrearInforme, que conecta la vista con ClienteInformesHttp usando SERVIDOR_URL (por defecto http://localhost:7070).
 
+### 5. Pruebas
+Se diseñaron e implementaron pruebas JUnit 5 para el CdU16, **crear informe y cargar antecedentes**, utilizando equivalencia, valores límite, pairwise, each use, conjetura de errores y MC/DC. Los casos se alimentan desde CSV de prueba.
+
+| Clase de prueba | Casos |
+|---|---:|
+| `ServicioInformeImplCdU16Test.java` | 39 |
+| `ControladorInformeCdU16Test.java` | 8 |
+| `RutasInformeCdU16Test.java` | 42 |
+| `ClienteInformesHttpCdU16Test.java` | 30 |
+| `ControladorCrearInformeImplCdU16Test.java` | 25 |
+| `VentanaCrearInformeCdU16Test.java` | 31 |
+| **Total CdU16** | **175** |
+
+La última ejecución de `mvn verify` terminó correctamente: cliente, **985 tests pasados**; servidor, **1110 pasados y 7 omitidos**; **0 fallos y 0 errores**. No se registraron fallos PX ni hay correcciones PX pendientes. Las dudas de especificación siguen documentadas en el `diseño de pruebas`.
+
+---
+
 ## CdU01 – Consultar cita (RF-01)
 
 ### 1. Requisitos
