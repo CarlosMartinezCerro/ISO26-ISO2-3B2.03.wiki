@@ -1,4 +1,4 @@
-## Iteración 1
+# Iteración 1
 
 | Caso de uso | Responsable |
 |---|---|
@@ -574,7 +574,7 @@ Esfuerzo: 32 horas. Coste: 640 €.
 
 ---
 
-## Iteración 2
+# Iteración 2
 
 | Caso de uso | Responsable |
 |---|---|
@@ -1154,4 +1154,99 @@ Esfuerzo: 11 horas. Coste: 220 €.
 - **Cobertura:** métodos del CdU19 al 100 % de líneas y ramas; `VentanaConsultarImagen` 94 % de líneas (detalle en el diseño de pruebas, anexo C).
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 291 tests nuevos (187 servidor, 104 cliente) · 0 fallos
 - **Informe completo:** página «Informes de pruebas».
+
+---
+
+# Iteración 3
+
+| Caso de uso | Responsable |
+|---|---|
+| CU3 - Solicitar cambio de cita | Carlos |
+
+---
+
+## CU3 – Solicitar cambio de cita (RF-2)
+
+**Responsable:** Carlos · **Iteración:** 3 · **Fase:** Construcción · **Versión:**  · **Prioridad:** 2 · **Rama:** `feature/CU3-solicitar-cambio-cita` · **Issue:** #85
+
+### 1. Requisitos
+
+- **RF-2:** El sistema debe permitir a los pacientes consultar y gestionar sus citas programadas (confirmación, solicitud de cambio o cancelación).
+- **Actor:** paciente.
+- **Precondiciones:**
+  - El paciente proporciona su DNI. En este flujo el DNI se envía explícitamente; no se presupone que haya inicio de sesión.
+  - La cita existe, pertenece al paciente y está en el futuro, con estado `ASIGNADA` o `CONFIRMADA`.
+- **Flujo principal:**
+  1. El paciente abre «Solicitar cambio de cita» desde el menú.
+  2. Introduce el DNI y solicita cargar sus citas.
+  3. El cliente consulta `GET /citas?dni=...` al servidor.
+  4. El cliente muestra las citas futuras `ASIGNADA` o `CONFIRMADA`.
+  5. El paciente elige una cita, introduce fecha/hora propuesta y motivo.
+  6. El cliente envía `POST /citas/{idCita}/cambios` con la solicitud de cambio al servidor.
+  7. El servidor valida los datos de la solicitud.
+  8. El servidor registra una solicitud `PENDIENTE`, sin modificar la cita.
+  9. El cliente muestra el resultado y el identificador de la solicitud.
+- **Flujos alternativos:**
+  - A1. DNI vacío al cargar: se informa al paciente y no se consulta al servidor.
+  - A2. Datos incompletos o fecha propuesta no futura: se rechaza la solicitud.
+  - A3. Cita inexistente, cita pasada, perteneciente a otra persona: se rechaza la solicitud.
+  - A4. Fallo al guardar o al conectar con el servidor: se informa del error; no se confirma la creación.
+- **Postcondiciones:** si la solicitud se acepta, queda registrada como `PENDIENTE`; la cita original permanece intacta.
+- **Reglas de validación:**
+  - DNI, identificador de cita, motivo y fecha/hora propuesta son obligatorios.
+  - La fecha propuesta y la fecha actual de la cita deben ser futuras.
+  - La cita debe pertenecer al DNI indicado.
+  - Solo se admiten citas `ASIGNADA` o `CONFIRMADA`.
+
+### 2. Análisis
+
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| `VentanaSolicitarCambioCita` | Interfaz (boundary) | Recoger el DNI, la cita, la fecha/hora y el motivo; mostrar el resultado. |
+| `ControladorSolicitarCambioCita` | Control | Cargar y filtrar citas; validar datos de vista y coordinar la solicitud |
+| `ControladorCambioCitas` | Control | Invocar el servicio y traducir errores a `ResultadoCambioCita`. |
+| `ServicioCambioCitas` | Control de negocio | Validar la cita y registrar el cambio pendiente. |
+| `Cita` | Entidad | Representar la cita que se solicita cambiar, sin alterarla. |
+| `SolicitudCambioCita` | Entidad | Registrar los datos de la solicitud y el estado `PENDIENTE`. |
+| `SolicitudCambioCitaRepositorio` | Control | Guardar solicitudes y buscar las existentes por cita. |
+
+**Modelo de análisis**
+
+
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor, MVC en cliente, JavaFX para la interfaz y API REST Javalin con JSON/Jackson.
+- **Identificación para consultas:** `GET /citas` sin parámetro conserva el flujo autenticado de CU1 y obtiene el DNI de la sesión. `GET /citas?dni=...` permite consultar las citas del DNI indicado, según el flujo de CU3.
+- **API REST:**
+  - `GET /citas?dni=...` → `200` con las citas del DNI; `400` si el parámetro está presente pero vacío.
+  - `GET /citas` → `200` con las citas de la sesión; `401` si no hay sesión.
+  - `POST /citas/{idCita}/cambios` → `201` con `ResultadoCambioCita` si se registra; `400` si se rechaza o el cuerpo no es válido.
+- **Comunicación por interfaces:** `ClienteCitas`, `ClienteCambioCitas`, `VistaSolicitarCambioCita`, `ServicioCambioCitas` y `SolicitudCambioCitaRepositorio`. Las implementaciones se conectan por constructor en los composition roots.
+- **Persistencia:** repositorio en memoria si no está configurado `MYSQL_URL`; repositorio MySQL en caso contrario. El esquema añade `solicitud_cambio_cita`.
+- **DNI:** el flujo de CU3 confía en el DNI declarado por el cliente y lo contrasta con el de la cita; no equivale a autenticación. La ruta de consulta por DNI permite indicar una identidad explícita.
+
+**Modelo de diseño**
+
+**Diagrama de secuencia**
+
+
+
+### 4. Implementación
+
+- **Servidor:**
+  - `cita/`: `SolicitudCambioCita`, `EstadoSolicitudCambio`, `DatosCambioCita`, `ResultadoCambioCita`, excepciones, `ServicioCambioCitas` y su implementación.
+  - Persistencia: `SolicitudCambioCitaRepositorio` con implementaciones en memoria y MySQL.
+  - `controlador/`: `ControladorCambioCitas` y `RutasCambioCitas`.
+  - `RutasCitas`: mantiene la consulta autenticada sin parámetro y admite la consulta explícita `?dni=...`.
+  - `Servidor`: crea el repositorio y registra la ruta de cambios.
+  - `schema.sql`: tabla `solicitud_cambio_cita`.
+- **Cliente:**
+  - `cita/`: `ClienteCambioCitas`, `ClienteCambioCitasHttp`, y DTOs.
+  - `controlador/`: `ControladorSolicitarCambioCita` y su implementación.
+  - `vista/`: `VistaSolicitarCambioCita` y `VentanaSolicitarCambioCita`.
+  - `AplicacionCliente`: opción de menú y cableado de la ventana.
+  - El controlador filtra las citas recibidas por fecha futura y estado antes de mostrarlas.
+
+Las rutas se encuentran en `RutasCitas.java` y `RutasCambioCitas.java`; la lógica de negocio, en `ServicioCambioCitasImpl.java`.
 
