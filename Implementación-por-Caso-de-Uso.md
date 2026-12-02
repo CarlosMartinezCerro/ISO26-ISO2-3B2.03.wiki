@@ -1170,7 +1170,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 ## CU3 – Solicitar cambio de cita (RF-2)
 
-**Responsable:** Carlos · **Iteración:** 3 · **Fase:** Construcción · **Versión:**  · **Prioridad:** 2 · **Rama:** `feature/CU3-solicitar-cambio-cita` · **Issue:** #85
+**Responsable:** Carlos · **Iteración:** 3 · **Fase:** Construcción · **Versión:** v0.18.0  · **Prioridad:** 2 · **Rama:** `feature/CU3-solicitar-cambio-cita` · **Issue:** #85
 
 ### 1. Requisitos
 
@@ -1298,6 +1298,13 @@ Las rutas se encuentran en `RutasCitas.java` y `RutasCambioCitas.java`; la lógi
 
 **Dudas de especificación pendientes, no defectos PX:** plazo mínimo/máximo de la propuesta; si el límite de 500 caracteres del motivo es requisito funcional; autenticación/autorización para personal administrativo; y estados de cita permitidos en futuras ampliaciones.
 
+### 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 5 | 4 | 18 |
+
+Esfuerzo: 18 horas. Coste: 360 €.
 ---
 
 ## CdU27 – Cancelar cita solicitada (RF-18)
