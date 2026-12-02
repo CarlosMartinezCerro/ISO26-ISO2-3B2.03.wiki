@@ -1605,7 +1605,11 @@ Esfuerzo: 23 horas. Coste: 460 €.
 
 **Modelo de diseño**
 
-![CdU20-diseno](___)
+**Cliente**
+
+**Servidor**
+
+<img width="1152" height="841" alt="image" src="https://github.com/user-attachments/assets/89bda410-0c05-43b8-8f48-7f2a1b819068" />
 
 **Diagrama de secuencia**
 
