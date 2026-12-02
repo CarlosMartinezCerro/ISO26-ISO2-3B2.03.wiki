@@ -1707,6 +1707,6 @@ El médico busca una cita y registra que la prueba diagnóstica asociada se ha r
 | ---------- | -------- | ------ | -------------- | ------- | ----- |
 | 2          | 3        | 3      | 6              | 3       | 17    |
 
-Esfuerzo: 17 horas (12 con IA, incluyendo la revisión humana). Coste: 340 €.
+Esfuerzo: 17 horas. Coste: 340 €.
 
 El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
