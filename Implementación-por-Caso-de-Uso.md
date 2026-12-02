@@ -1666,5 +1666,93 @@ Esfuerzo: 18 horas. Coste: 340 €.
 
 El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
 
+---
 
+## CdU04 – Cancelar cita (RF-02)
+
+**Responsable:** Alejandro · **Iteración:** 3 (construcción) · **Versión del módulo:** servidor 0.18.0-SNAPSHOT · cliente 0.18.0-SNAPSHOT · **Prioridad:** 2 · **Rama:** `feature/CdU4-cancelar-cita` · **Issue:** #73 (#125 servidor, #74 cliente)
+
+El paciente cancela una de sus citas indicando el motivo. Se aplican las mismas reglas que cuando cancela el personal administrativo (CdU27, D-016): la cita no se borra, queda cancelada para los informes de cancelaciones (RF-23) y la sala queda libre.
+
+### 1. Requisitos
+- **RF-02:** el sistema debe permitir a los pacientes consultar y gestionar sus citas programadas (confirmación, solicitud de cambio o cancelación).
+- **Actor:** paciente.
+- **Relación:** Cancelar cita es `<<include>>` de Consultar cita (CdU01).
+- **Precondiciones:** el paciente tiene una cita asignada (CdU25), ASIGNADA o CONFIRMADA, que todavía no ha pasado.
+- **Flujo principal:**
+  1. El paciente abre «CdU4 · Cancelar mi cita» y escribe el código de la cita, su DNI y el motivo.
+  2. El cliente pide confirmación («¿Seguro que quiere cancelar su cita…? No se puede deshacer»).
+  3. El cliente envía `POST /citas/{idCita}/cancelacion-paciente` con el DNI y el motivo.
+  4. El servidor comprueba los datos y que la cita es del paciente, y la cancela con el servicio del CdU27.
+  5. La cita y su solicitud quedan CANCELADA y se registra el motivo con la fecha.
+  6. El cliente muestra la confirmación y limpia el formulario.
+- **Flujos alternativos:**
+  - Falta un dato → el cliente avisa sin llamar al servidor; si llega así al servidor, responde 400.
+  - El paciente no confirma → no se envía nada.
+  - La cita no existe o es de otro paciente → «No existe la cita ... para este paciente» (no se revelan citas ajenas).
+  - Motivo de más de 200 caracteres, cita ya cancelada, realizada o pasada → se rechaza con un mensaje.
+  - Falla la base de datos → mensaje genérico, sin detalles, y no cambia nada (todo o nada).
+  - No hay conexión o la respuesta no es válida → error de comunicación.
+- **Postcondiciones:** la cita y su solicitud quedan CANCELADA y la cancelación queda registrada.
+- **Reglas:** código, DNI y motivo obligatorios (se ignoran los espacios de los extremos); el DNI se compara sin distinguir mayúsculas; motivo de 200 caracteres como máximo.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaCancelarCitaPaciente | Interfaz (boundary) | Recoger código, DNI y motivo, pedir confirmación y mostrar el resultado |
+| ControladorCancelarCitaPaciente (cliente) | Control | Enviar la cancelación y decidir qué muestra la vista |
+| ControladorCancelacionCitasPaciente (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioCancelacionCitasPaciente | Control | Comprobar que la cita es del paciente y delegar la cancelación |
+| ServicioCancelacionCitas (CdU27) | Control | Cancelar la cita y su solicitud y registrar el motivo (todo o nada) |
+| Cita, SolicitudPrueba (CdU25) | Entidad | La cita que se cancela y su solicitud |
+| Cancelacion (CdU27) | Entidad | Registro de la cancelación: cita, motivo y fecha |
+
+**Modelo de análisis**
+
+<img width="2141" height="261" alt="CdU4-analisis" src="https://github.com/user-attachments/assets/c1283ffa-26c7-4ebf-8c1a-a833d91070e0" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Citas y solicitudes en MySQL o en memoria (D-010).
+- **Paquetes:** `cita` (modelo, compartido con el CdU25 y el CdU27), `controlador`, `vista`.
+- **API REST:** `POST /citas/{idCita}/cancelacion-paciente` con `{"dniPaciente", "motivo"}` → **200** si se cancela, **400** si se rechaza (con el mensaje en `ResultadoCancelacion`).
+- **Comunicación por interfaces:** `ServicioCancelacionCitasPaciente`, `ServicioCancelacionCitas`, `CitaRepositorio`, `ClienteCancelacionCitasPaciente`, `ControladorCancelarCitaPaciente`, `VistaCancelarCitaPaciente`.
+- **Reutilización (D-016):** el CdU4 delega en el servicio del CdU27, y en `Servidor` los dos usan la misma instancia. Así las dos cancelaciones siguen las mismas reglas y quedan en el mismo registro.
+
+**Modelo de diseño**
+
+<img width="2513" height="837" alt="CdU4-diseno" src="https://github.com/user-attachments/assets/cdd17e2a-c096-4147-8986-adb96b7b2c52" />
+
+**Diagrama de secuencia**
+
+<img width="2135" height="976" alt="CdU4-secuencia" src="https://github.com/user-attachments/assets/dda3926e-b4ed-4311-92a9-3067fcf30582" />
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioCancelacionCitasPaciente`, `ServicioCancelacionCitasPacienteImpl`, `DatosCancelacionCitaPaciente`.
+  - `controlador/`: `ControladorCancelacionCitasPaciente`, `RutasCancelacionCitasPaciente`.
+  - `Servidor`: un único servicio de cancelación para el CdU27 y el CdU4.
+- **Cliente:**
+  - `cita/`: `ClienteCancelacionCitasPaciente`, `ClienteCancelacionCitasPacienteHttp`, `DatosCancelacionCitaPaciente`.
+  - `controlador/`: `ControladorCancelarCitaPaciente`, `ControladorCancelarCitaPacienteImpl`.
+  - `vista/`: `VistaCancelarCitaPaciente`, `VentanaCancelarCitaPaciente`, arrancada desde `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU4-cancelar-cita` · PR #___ · issues #73 (#125, #74)
+- **Versión del módulo:** servidor 0.18.0-SNAPSHOT · cliente 0.18.0-SNAPSHOT
+- **Datos de prueba:** cita `CITA-SOL-001`, DNI `12345678Z`, sala `SALA-RX-1` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada para el motivo y límite «ahora» para la fecha) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU4-diseno-pruebas.md`, más los modelos PICT `CdU4-SP` y `CdU4-VA`.
+- **Clases de prueba:**
+  - Servidor: `ServicioCancelacionCitasPacienteImplCdU4Test`, `ControladorCancelacionCitasPacienteCdU4Test`, `RutasCancelacionCitasPacienteTest` (integración).
+  - Cliente: `ClienteCancelacionCitasPacienteHttpCdU4Test`, `ControladorCancelarCitaPacienteImplCdU4Test`, `VentanaCancelarCitaPacienteCdU4Test`.
+- **Fallos encontrados:** ninguno.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4
+- **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo: 11 horas. Coste: 220 €.
 
