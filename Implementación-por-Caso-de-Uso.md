@@ -1646,7 +1646,7 @@ Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Priori
 - **Resultado:** `mvn clean verify` → BUILD SUCCESS · 134 tests del CdU20 en local (servidor 65, cliente 69), todos correctos · servidor 1822 tests (13 omitidos de otras suites) · cliente 798 tests. En GitHub Actions `VentanaRealizarPruebaCdU20Test` (12 tests) no se ejecuta porque el entorno no puede arrancar JavaFX; en local pasan todos.
 - **Informe completo:** página «Informes de pruebas».
 
-## 6. Esfuerzo
+### 6. Esfuerzo
 
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 | ---------- | -------- | ------ | -------------- | ------- | ----- |
@@ -1656,50 +1656,5 @@ Esfuerzo: 17 horas. Coste: 340 €.
 
 El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
 
-## 7. Actores, precondiciones y postcondiciones
-
-| Elemento        | Descripción                                                                                                            |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Actor principal | Médico                                                                                                                 |
-| Precondiciones  | La cita existe y está en estado `ASIGNADA` o `CONFIRMADA`. El servidor está disponible.                                |
-| Postcondiciones | La realización queda guardada, con sus incidencias, y la cita pasa a `REALIZADA`. Si falla algo, la cita no se modifica. |
-
-## 8. Flujo principal
-
-| Paso | Actor              | Acción                                                                               |
-| ---- | ------------------ | ------------------------------------------------------------------------------------ |
-| 1    | Médico             | Abre la pantalla «Registrar realización de prueba» en el cliente.                    |
-| 2    | Médico             | Escribe el identificador de la cita y pulsa «Buscar cita».                           |
-| 3    | Sistema (cliente)  | Comprueba que no está vacío y envía `GET /citas/{idCita}` al servidor.               |
-| 4    | Sistema (servidor) | Comprueba que la cita existe y responde con sus datos.                               |
-| 5    | Sistema (cliente)  | Muestra el paciente, la prueba, la fecha, la sala y el estado.                       |
-| 6    | Médico             | Escribe las incidencias, si las hay, y pulsa «Registrar realización».                |
-| 7    | Sistema (cliente)  | Envía `POST /citas/{idCita}/realizacion` con las incidencias.                        |
-| 8    | Sistema (servidor) | Comprueba el estado de la cita, guarda la realización y pasa la cita a `REALIZADA`.  |
-| 9    | Sistema (cliente)  | Muestra la cita con su nuevo estado y un mensaje de confirmación.                    |
-
-## 9. Flujos alternativos
-
-| Paso | Situación                                                  | Respuesta del sistema                                                                   |
-| ---- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 3a   | El identificador está vacío.                               | El cliente muestra un aviso y no envía nada. Vuelve al paso 2.                          |
-| 4a   | La cita no existe.                                         | El servidor responde 404 y el cliente informa de que no se ha encontrado.               |
-| 8a   | La cita no está `ASIGNADA` ni `CONFIRMADA`, o ya está `REALIZADA`. | El servidor rechaza el registro y la cita no se modifica. No se crea un segundo registro. |
-| 8b   | La petición está mal formada o los datos no son válidos.   | El servidor responde 400.                                                               |
-| 8c   | Falla la persistencia.                                     | El servidor responde 500, deshace los cambios y el cliente informa del error.           |
-| 9a   | El servidor no responde o la respuesta no es válida.       | El cliente informa de que no se ha podido conectar y no confirma el registro.           |
-
-## 10. Implementación
-
-| Módulo   | Elemento     | Descripción                                                                                  |
-| -------- | ------------ | -------------------------------------------------------------------------------------------- |
-| Servidor | Modelo       | `RealizacionPrueba` y `ServicioRealizacionPruebaImpl` (valida el estado y registra).         |
-| Servidor | Controlador  | `ControladorRealizacionPrueba` delega en el servicio y traduce los errores.                  |
-| Servidor | Ruta         | `GET /citas/{idCita}` y `POST /citas/{idCita}/realizacion`                                   |
-| Servidor | Pruebas      | Pruebas unitarias, de repositorios y de rutas.                                               |
-| Cliente  | Pantalla     | Búsqueda de cita y formulario de incidencias (JavaFX).                                       |
-| Cliente  | Controlador  | Gestiona la búsqueda y el registro y evita envíos duplicados.                                |
-| Cliente  | Cliente HTTP | `ClienteRealizacionPruebaHttp` envía las dos peticiones.                                     |
-| Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.                                   |
 
 
