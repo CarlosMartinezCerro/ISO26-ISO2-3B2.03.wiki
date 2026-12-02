@@ -506,4 +506,4 @@ Además, `RutasCancelacionCitasPacienteTest` (5 tests de integración de la ruta
 
 **Fallos encontrados:** ninguno. Con conjetura de errores se comprobó expresamente que no se puede cancelar una cita de otro paciente ni una guardada sin DNI, que si falla guardar la solicitud o el registro se deshace todo, y que la ventana no deja enviar campos con solo espacios.
 
-**Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4 · cobertura ___
+**Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4 · cobertura de líneas: servidor 90 % · cliente 87 % · clases del CdU4: `ServicioCancelacionCitasPacienteImpl` y `ControladorCancelarCitaPacienteImpl` 100 % de líneas y ramas, `ControladorCancelacionCitasPaciente` 100 %, `ClienteCancelacionCitasPacienteHttp` 94 %, `RutasCancelacionCitasPaciente` 88 %, `VentanaCancelarCitaPaciente` 73 % (sus diálogos modales no se prueban en las pruebas unitarias).
