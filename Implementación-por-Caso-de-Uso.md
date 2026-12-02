@@ -1510,12 +1510,10 @@ El personal administrativo busca una cita por su código o por el DNI del pacien
 
 **Modelo de diseño**
 
-<img width="6037" height="2904" alt="image" src="https://github.com/user-attachments/assets/53b74ddd-55e2-4f03-bf8a-b45b587a638c" />
-
+<img width="1316" height="897" alt="image" src="https://github.com/user-attachments/assets/5e59602f-7a88-4553-877f-04627b99fe9d" />
 **Diagrama de secuencia**
 
-<img width="1568" height="1344" alt="image" src="https://github.com/user-attachments/assets/09946317-01df-4fce-ad7b-07f1bff77c12" />
-
+<img width="1176" height="1009" alt="image" src="https://github.com/user-attachments/assets/dd54d2b8-d8ce-4664-b7ab-1c5b7eafd6cb" />
 ### 4. Implementación
 - **Servidor:**
   - `cita/`: `ServicioReprogramacionCitas`, `ServicioReprogramacionCitasImpl`, `DatosReprogramacionCita`, `ResultadoReprogramacion`, `DatosReprogramacionInvalidosException`, `CitaNoReprogramableException`, `FueraDeHorarioException`. Cambios: `Cita` (historial, `reprogramar` y constantes), `CitaRepositorio` (`existeSolapamiento`, y `actualizar` conserva el historial) en memoria y en MySQL, y `schema.sql` (columnas `motivo_cambio` y `num_reprogramaciones`).
