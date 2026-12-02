@@ -1617,7 +1617,8 @@ Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Priori
 
 **Diagrama de secuencia**
 
-![CdU20-secuencia](___)
+<img width="1091" height="740" alt="image" src="https://github.com/user-attachments/assets/c397b3f5-53ee-437b-b3ec-7051eeb5c1c0" />
+
 
 ### 4. Implementación
 
