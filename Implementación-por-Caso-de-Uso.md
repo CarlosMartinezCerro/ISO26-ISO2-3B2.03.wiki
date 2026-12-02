@@ -1736,7 +1736,7 @@ El paciente cancela una de sus citas indicando el motivo. Se aplican las mismas 
   - `cita/`: `ClienteCancelacionCitasPaciente`, `ClienteCancelacionCitasPacienteHttp`, `DatosCancelacionCitaPaciente`.
   - `controlador/`: `ControladorCancelarCitaPaciente`, `ControladorCancelarCitaPacienteImpl`.
   - `vista/`: `VistaCancelarCitaPaciente`, `VentanaCancelarCitaPaciente`, arrancada desde `AplicacionCliente`.
-- **Rama y PR:** `feature/CdU4-cancelar-cita` · PR #___ · issues #73 (#125, #74)
+- **Rama y PR:** `feature/CdU4-cancelar-cita` · PR #126 · issues #73 (#125, #74)
 - **Versión del módulo:** servidor 0.18.0-SNAPSHOT · cliente 0.18.0-SNAPSHOT
 - **Datos de prueba:** cita `CITA-SOL-001`, DNI `12345678Z`, sala `SALA-RX-1` (ficticios).
 
