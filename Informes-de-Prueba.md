@@ -436,3 +436,67 @@ JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se g
 **Primera ejecución (código sin corregir):** servidor 150 tests nuevos, 2 fallan (PF-2); cliente 95, 13 fallan (PF-5 y PF-6).
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1595 tests, 0 fallos · 245 tests nuevos del CdU5 (150 servidor, 95 cliente) · 1 deshabilitado (PF-1) · cobertura: `ServicioNotificacionesImpl`, `ControladorNotificaciones` y `ControladorNotificarImpl` 100 % de líneas y ramas; `ClienteNotificacionesHttp` 95 %; `VentanaNotificar` 89 % de líneas.
+## CdU26 – Reprogramar cita
+
+**Responsable:** Roberto · **Iteración:** 3 · **Rama:** `feature/CdU26-Reprogramar-cita` · **Versión:** servidor 0.16.0-SNAPSHOT · cliente 0.16.0-SNAPSHOT · **Fecha:** 02/12/2026
+
+### 1. Objetivo
+Comprobar que el administrativo puede buscar una cita por código o por DNI y reprogramarla a una nueva fecha y hora con un motivo. También se comprueba que se rechazan los datos inválidos, las citas no reprogramables, las fechas fuera de horario y los huecos ocupados.
+
+### 2. Técnicas aplicadas (T.4)
+| Técnica | Dónde se aplica |
+|---|---|
+| Clases de equivalencia | Motivo, código de cita, fecha y hora, estado de la cita, texto de búsqueda |
+| Valores límite (pesada) | Fecha ahora / ahora ± 1, horario 08:00, 19:30, 19:31 y 20:00, fecha máxima |
+| Valores límite (ligera) | Solape entre citas (justo antes, justo después y encima) |
+| Conjetura de errores | Motivo con solo espacios o caracteres de control, 31/02, 24:00, respuesta vacía, URL sin `http://` |
+| Each use | Cubrir cada valor de cada parámetro al menos una vez |
+| Pairwise (IPO, PICT) | Modelos `CdU26-SR`, `CdU26-VA`, `CdU26-CA` y `CdU26-MS` |
+| Cobertura de decisiones y MC/DC | Validaciones de `ServicioReprogramacionCitasImpl` |
+
+**Diseño de pruebas:** `docs/testing/CdU26-diseno-pruebas.md` (600 casos identificados).
+
+### 3. Clases de prueba
+| Módulo | Clase | Qué prueba |
+|---|---|---|
+| servidor | `ServicioReprogramacionCitasImplCdU26Test` | Validaciones, estados, horario, solape y reprogramación |
+| servidor | `CitaCdU26Test` | `reprogramar`, historial y constantes de horario |
+| servidor | `CitaRepositorioEnMemoriaDisenoCdU26Test` | `existeSolapamiento` y `actualizar` en memoria |
+| servidor | `CitaRepositorioMySqlDisenoCdU26Test` | Lo mismo en MySQL (con Mockito) |
+| servidor | `ControladorReprogramacionCitasCdU26Test` | Rutas, códigos 200 / 400 / 500 y mensajes |
+| cliente | `ControladorReprogramarCitaImplCdU26Test` | Flujo de buscar y reprogramar, y errores |
+| cliente | `ClienteReprogramacionCitasHttpCdU26Test` | Peticiones HTTP, JSON y errores de comunicación |
+| cliente | `VentanaReprogramarCitaCdU26Test` | Lectura y validación de fecha, hora y motivo en la ventana |
+
+### 4. Defectos encontrados
+| ID | Descripción | Estado |
+|---|---|---|
+| PX-1 | La ventana aceptaba fechas inexistentes (31/02) | Corregido |
+| PX-2 | Se aceptaba un motivo con solo caracteres de control | Corregido |
+| PX-3 | Una respuesta vacía del servidor no daba error de comunicación | Corregido |
+| PX-4 | Una URL del servidor sin `http://` fallaba | Corregido |
+| PX-5 | Desbordamiento con la fecha máxima | Corregido |
+| PX-6 | El solape excluyendo la propia cita daba resultados distintos en MySQL y en memoria | Corregido |
+| PX-7 | No hay longitud máxima para el motivo | Pendiente del equipo (`@Disabled`) |
+| PX-8 | La hora 24:00 se aceptaba como 00:00 | Corregido |
+| — | Al integrar el CdU27, las citas canceladas bloqueaban la reprogramación | Corregido |
+
+### 5. Cobertura (JaCoCo)
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ServicioReprogramacionCitasImpl` | 100 % | 100 % |
+| `ControladorReprogramacionCitas` / `ControladorReprogramarCitaImpl` | 100 % | 100 % |
+| `ClienteReprogramacionCitasHttp` | 100 % | 100 % |
+| `VentanaReprogramarCita` | 89 % | 92 % |
+
+Lo que falta en la ventana son los diálogos de JavaFX, que no se ejecutan en los tests.
+
+### 6. Resultado
+`mvn verify` → **BUILD SUCCESS**
+- Servidor: 2.250 tests (16 omitidos)
+- Cliente: 1.664 tests
+
+Son los totales del proyecto después del merge con develop (CdU20 y CdU27), no solo los del CdU26.
+
+### 7. Conclusión
+El CdU26 cumple el RF-18 en la parte de reprogramación. Queda pendiente el PX-7, que se decidirá con el equipo. Además, hay que tener en cuenta que las rutas del CdU26 tienen que registrarse antes que las del CdU20, porque `GET /citas/{idCita}` también encaja con `/citas/busqueda`.
