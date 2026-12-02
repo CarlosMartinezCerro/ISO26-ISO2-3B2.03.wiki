@@ -74,6 +74,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req16 | CdU27 | Cancelar cita solicitada | 1 | 2 | 2 | 2 | 3 | 2 | 11 |
 | Req2 | CdU5 | Notificar | 3 | 2 | 3 | 3 | 4 | 3 | 15 |
 | Req16 | CdU26 | Reprogramar cita | 2 | 3 | 4 | 5 | 6 | 5 | 23 |
+| Req11 | CdU20 | Registrar realización de prueba | 2 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 
 **Esfuerzo real**
@@ -83,3 +84,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req16 | CdU27 | Cancelar cita solicitada | 1 | 0,5 | 1 | 1 | 3 | 4,5 | 10 |
 | Req2 | CdU5 | Notificar | 3 | 2 | 2 | 3 | 5 | 6 | 18 |
 | Req16 | CdU26 | Reprogramar cita | 2 | 0,5 | 1,5 | 2 | 4 | 5 | 13 |
+| Req11 | CdU20 | Registrar realización de prueba | 2 | 0,5 | 1 | 1,5 | 3 | 2 | 8 |
