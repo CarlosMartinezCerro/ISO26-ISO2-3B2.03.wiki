@@ -39,6 +39,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU5](#cdu5) | 6 | 4 | 3 | 1 | ServicioNotificacionesImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
 | [CdU26](#cdu26) | 8 | 8 (+1 al integrar) | 8 | 1 | ServicioReprogramacionCitasImpl 100 % | ✔ BUILD SUCCESS |
+| [CdU04](#cdu04) | 5 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 
 ---
 
@@ -486,3 +487,23 @@ JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se g
 **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2250 tests (16 omitidos) · cliente 1664 tests · 0 fallos · cobertura: `ServicioReprogramacionCitasImpl`, `ControladorReprogramacionCitas`, `ControladorReprogramarCitaImpl` y `ClienteReprogramacionCitasHttp` 100 % de líneas y ramas; `VentanaReprogramarCita` 89 % de líneas y 92 % de ramas (sin los diálogos).
 
 **Nota:** `RutasReprogramacionCitas` se registra antes que `RutasRealizacionPrueba` (CdU20), porque `GET /citas/{idCita}` también encaja con `/citas/busqueda`.
+
+---
+
+## CdU04
+**Cancelar cita (RF-02)** · [Ver implementación](Implementación-por-caso-de-uso#cdu04--cancelar-cita-rf-02) · Diseño: `docs/testing/CdU4-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioCancelacionCitasPacienteImplCdU4Test` | Each use, pairwise, valores límite, decisiones, MC/DC | 101 |
+| Servidor | `ControladorCancelacionCitasPacienteCdU4Test` | Each use (producto cartesiano) | 13 |
+| Cliente | `ClienteCancelacionCitasPacienteHttpCdU4Test` | Each use, conjetura de errores | 48 |
+| Cliente | `ControladorCancelarCitaPacienteImplCdU4Test` | Each use (producto cartesiano), decisiones | 23 |
+| Cliente | `VentanaCancelarCitaPacienteCdU4Test` | Each use, pairwise, MC/DC | 25 |
+
+Además, `RutasCancelacionCitasPacienteTest` (5 tests de integración de la ruta).
+
+**Fallos encontrados:** ninguno. Con conjetura de errores se comprobó expresamente que no se puede cancelar una cita de otro paciente ni una guardada sin DNI, que si falla guardar la solicitud o el registro se deshace todo, y que la ventana no deja enviar campos con solo espacios.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4 · cobertura ___
