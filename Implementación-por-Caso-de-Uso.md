@@ -1652,9 +1652,9 @@ Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Priori
 
 | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 | ---------- | -------- | ------ | -------------- | ------- | ----- |
-| 2          | 3        | 3      | 6              | 3       | 17    |
+| 2          | 3        | 4      | 5              | 4       | 18    |
 
-Esfuerzo: 17 horas. Coste: 340 €.
+Esfuerzo: 18 horas. Coste: 340 €.
 
 El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
 
