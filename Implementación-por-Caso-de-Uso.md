@@ -1335,7 +1335,7 @@ El personal administrativo cancela una cita que ya estaba asignada, indicando el
 
 **Modelo de análisis**
 
-<img width="1815" height="344" alt="CdU27-analisis" src="https://github.com/user-attachments/assets/4fff3394-7d70-4968-a396-a19a8ff6caee" />
+<img width="2457" height="467" alt="CdU27-analisis" src="https://github.com/user-attachments/assets/354c002c-b98a-4e77-a555-3e063330dfcb" />
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Citas y solicitudes en MySQL o en memoria (D-010); el registro de cancelaciones, en memoria.
@@ -1346,11 +1346,15 @@ El personal administrativo cancela una cita que ya estaba asignada, indicando el
 
 **Modelo de diseño**
 
-<img width="2984" height="800" alt="CdU27-diseno" src="https://github.com/user-attachments/assets/2b7c9d24-775d-4a7f-965b-5317b05a63ea" />
+  **Cliente**
+<img width="2084" height="579" alt="CdU27-diseno-cliente" src="https://github.com/user-attachments/assets/3be599cc-a5e7-4edf-95ac-5ad343fa1dad" />
+
+  **Servidor**
+<img width="2262" height="760" alt="CdU27-diseno-servidor" src="https://github.com/user-attachments/assets/e714f725-5599-4abd-a812-d17d4bc5f5a8" />
 
 **Diagrama de secuencia**
 
-<img width="2280" height="1176" alt="CdU27-secuencia" src="https://github.com/user-attachments/assets/215b7556-713d-4524-9330-6684dd2b76f6" />
+<img width="3088" height="1593" alt="CdU27-secuencia" src="https://github.com/user-attachments/assets/f7cf0038-cfca-4309-abb0-c89610366982" />
 
 ### 4. Implementación
 - **Servidor:**
