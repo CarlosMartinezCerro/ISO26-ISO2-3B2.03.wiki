@@ -1267,7 +1267,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 Las rutas se encuentran en `RutasCitas.java` y `RutasCambioCitas.java`; la lógica de negocio, en `ServicioCambioCitasImpl.java`.
 
-### CdU3 — Solicitar cambio de cita
+### 6. Pruebas
 
 **Alcance:** pruebas unitarias de `solicitarCambio` y `cargarCitas`. Para `cargarCitas` se verificó solo la lógica nueva de validación, filtrado y presentación; no se repitieron las pruebas de la consulta reutilizada.
 
