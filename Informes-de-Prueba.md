@@ -26,6 +26,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
 | [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
+| [CdU27](#cdu27) | 5 (+1 de integración) | 3 (+2 al integrar) | 5 | 1 | servidor 88 % · cliente 84 % | ✔ BUILD SUCCESS |
 ---
 
 ## CdU22
@@ -380,3 +381,30 @@ JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se g
 * Las incidencias son opcionales. La especificación no establece límites de longitud ni reglas adicionales de validación, por lo que no se inventan.
 * Las instalaciones MySQL existentes deben incorporar la nueva tabla `realizacion_prueba`.
 * El diseño deja anotada una diferencia entre repositorios: el repositorio en memoria no comprueba que la cita recibida tenga estado `REALIZADA`, mientras que el repositorio MySQL sí lo exige. Queda pendiente decidir si debe unificarse ese contrato.
+
+---
+
+## CdU27
+**Cancelar cita solicitada (RF-18)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu27--cancelar-cita-solicitada-rf-18) · Diseño: `docs/testing/CdU27-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioCancelacionCitasImplCdU27Test` | Each use (18), pairwise (PICT: 63 casos, 308 pares), decisiones y MC/DC (12), constructores (5), posible fallo PX-1 (`@Disabled`) | 99 |
+| Servidor | `ControladorCancelacionCitasCdU27Test` | Each use (una por respuesta del servicio), valores límite del formato de fecha, constructor | 8 |
+| Servidor | `RutasCancelacionCitasTest` | Integración con el servidor arrancado | — |
+| Cliente | `ClienteCancelacionCitasHttpCdU27Test` | Each use (9), pairwise (PICT: 30 casos, 52 pares), constructores (3) | 42 |
+| Cliente | `ControladorCancelarCitaImplCdU27Test` | Pairwise (9 de 16), constructores | 11 |
+| Cliente | `VentanaCancelarCitaCdU27Test` | Each use, MC/DC | 8 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Si fallaba guardar el registro de la cancelación, la cita y la solicitud quedaban CANCELADAS sin motivo | ✔ Corregido |
+| PF-2 | El cliente HTTP con datos `null` o código `null` lanzaba `NullPointerException` | ✔ Corregido |
+| PF-3 | Un error inesperado del servicio salía del controlador y el servidor respondía 500 sin mensaje | ✔ Corregido |
+| Integración CdU20 | Una cita `REALIZADA` se podía cancelar (caso SN-DC-07) | ✔ Corregido |
+| Regresión CdU2 | `CitaRepositorioMySqlCdU2Test` usaba `CANCELADA` como estado desconocido; ahora usa `ANULADA` | ✔ Corregido |
+| PX-1 | ¿El límite de 200 caracteres del motivo cuenta los emojis como uno? | ⏸ `@Disabled`, pendiente del equipo |
+
+**Resultado:** primera ejecución 158 correctas y 17 fallidas (PF-1 a PF-3; sin contar la ventana); segunda ejecución, tras las correcciones, todas correctas (1 omitido, PX-1). `mvn verify` → BUILD SUCCESS · servidor 1879 tests · cliente 1404 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 88 % instrucciones / 78 % ramas · cliente 84 % instrucciones / 87 % ramas.
