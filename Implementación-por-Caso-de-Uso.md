@@ -1164,6 +1164,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | CU3 - Solicitar cambio de cita | Carlos |
 | CdU27 – Cancelar cita solicitada | Lucas |
 | CdU26 – Reprogramar cita | Roberto |
+| CdU20 – Registrar realización de prueba | David |
 
 ---
 
@@ -1548,3 +1549,164 @@ El personal administrativo busca una cita por su código o por el DNI del pacien
 Esfuerzo: 23 horas. Coste: 460 €.
 
 ---
+
+## CdU20 – Registrar realización de prueba (RF-11)
+
+### 1. Requisitos
+
+- **RF-11:** el sistema debe permitir al médico consultar una cita existente y registrar que la prueba diagnóstica asociada se ha realizado, guardando las incidencias que se hayan producido y pasando la cita al estado `REALIZADA`.
+- **Actor:** médico (el paciente es el beneficiario: la realización queda asociada a su cita y a su prueba)
+- **Precondiciones:** la cita existe y el médico conoce su identificador. Para registrar la realización, la cita está en estado `ASIGNADA` o `CONFIRMADA`. La autenticación del médico queda fuera de este caso de uso.
+- **Flujo principal:**
+  1. El médico abre «CdU20 · Registrar realización de prueba», escribe el identificador de la cita y pulsa «Buscar cita».
+  2. El cliente pide la cita al servidor (`GET /citas/{idCita}`).
+  3. El servidor comprueba que existe y la devuelve; el cliente muestra el paciente, el tipo de prueba, la fecha, la sala y el estado.
+  4. El médico escribe las incidencias, si las hay, y pulsa «Registrar realización».
+  5. El cliente envía los datos al servidor (`POST /citas/{idCita}/realizacion`).
+  6. El servidor comprueba que la cita existe y que su estado lo permite, guarda la realización con sus incidencias y pasa la cita a `REALIZADA`.
+  7. El cliente muestra la cita con su nuevo estado y la confirmación.
+- **Flujos alternativos:**
+  * El identificador está vacío → el cliente avisa sin llamar al servidor.
+  * La cita no existe → el servidor responde 404 y el cliente informa de que no se ha encontrado.
+  * La cita no está `ASIGNADA` ni `CONFIRMADA`, o ya está `REALIZADA` → se rechaza y no se crea un segundo registro.
+  * La petición está mal formada o los datos no son válidos → el servidor responde 400.
+  * Falla la persistencia → el servidor responde 500 y no se confirma el registro.
+  * No hay conexión con el servidor o la respuesta no se puede interpretar → se muestra un error y no se informa de un registro correcto.
+- **Postcondiciones:** la realización queda guardada, asociada a la cita, con sus incidencias si las hay, y la cita pasa a `REALIZADA`. Si falla algo, la cita no queda a medio actualizar.
+- **Reglas de validación:** solo se registra la realización de citas `ASIGNADA` o `CONFIRMADA`; una cita inexistente no se puede modificar; no se registra dos veces la misma cita; las incidencias son opcionales y se guardan como texto; el registro y el cambio de estado se hacen juntos en MySQL.
+- **Fuera de alcance:** citas en estado `REPROGRAMADA` (pendiente de integrar el CdU26).
+
+### 2. Análisis
+
+| Clase de análisis         | Tipo                | Responsabilidad                                                       |
+| ------------------------- | ------------------- | --------------------------------------------------------------------- |
+| VentanaRealizarPrueba     | Interfaz (boundary) | Recoger el identificador y las incidencias y mostrar la cita o el error |
+| ControladorRealizarPrueba (cliente) | Control   | Buscar la cita, enviar el registro y decidir qué muestra la vista     |
+| ControladorRealizacionPrueba (servidor) | Control | Recibir la petición y delegar en el servicio                      |
+| ServicioRealizacionPrueba | Control             | Validar el estado de la cita y registrar la realización               |
+| Cita                      | Entidad             | Cita de una prueba diagnóstica y su estado                            |
+| RealizacionPrueba         | Entidad             | Realización registrada y sus incidencias                              |
+| CitaRepositorio           | Entidad             | Buscar citas y guardar la realización junto con el cambio de estado   |
+
+**Modelo de análisis**
+
+![CdU20-analisis](___)
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` (modelo), `controlador`, `vista`.
+- **API REST:**
+  * `GET /citas/{idCita}` → **200** con los datos de la cita, **404** si no existe.
+  * `POST /citas/{idCita}/realizacion` → **201** si se registra, **400** si el JSON o el estado no son válidos, **404** si no existe la cita, **500** si falla la persistencia. El cuerpo lleva `incidencias` (puede ser `null`).
+- **Comunicación por interfaces:** `ServicioRealizacionPrueba`, `CitaRepositorio`, `ClienteRealizacionPrueba`, `ControladorRealizarPrueba`, `VistaRealizarPrueba`.
+- **Persistencia:** tabla `realizacion_prueba`, con el identificador de la cita como clave primaria y clave externa hacia `cita(id)` (como mucho una realización por cita). En MySQL se hace en una transacción: se actualiza el estado de la cita comprobando que está en un estado permitido y después se inserta la realización; si algo falla, se hace `rollback`.
+- **Reutilización:** usa `Cita`, `EstadoCita` y `CitaRepositorio` del modelo de citas (CdU25) y `CitaPaciente` en el cliente.
+
+**Modelo de diseño**
+
+![CdU20-diseno](___)
+
+**Diagrama de secuencia**
+
+![CdU20-secuencia](___)
+
+### 4. Implementación
+
+- **Servidor:**
+  * `cita/`: `ServicioRealizacionPruebaImpl`, `ServicioRealizacionPrueba`, `RealizacionPrueba`, `DatosRealizacionPrueba`; amplían `CitaRepositorio`, `CitaRepositorioMySql` y `CitaRepositorioEnMemoria`.
+  * `controlador/`: `ControladorRealizacionPrueba`, `RutasRealizacionPrueba`.
+  * `schema.sql`: nueva tabla `realizacion_prueba`. Las instalaciones de MySQL que ya existan deben aplicar el cambio.
+- **Cliente:**
+  * `cita/`: `ClienteRealizacionPruebaHttp`, `ClienteRealizacionPrueba`, `DatosRealizacionPrueba`, `CitaPaciente`.
+  * `controlador/`: `ControladorRealizarPruebaImpl`, `ControladorRealizarPrueba`.
+  * `vista/`: `VentanaRealizarPrueba` (JavaFX), arrancada desde `AplicacionCliente` (opción «CdU20 · Registrar realización de prueba»).
+- **Rama y PR:** `feature/CdU20-registrar-realizacion-prueba` · PR #109 · issues #101 (#102 servidor, #103 cliente)
+- **Versión del módulo:** servidor `0.14.0-SNAPSHOT` · cliente `0.14.0-SNAPSHOT`
+
+### 5. Pruebas
+
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante ligera) y conjetura de errores, combinadas con each use y pairwise (con modelos PICT y semillas). Se separan las pruebas unitarias de las de integración HTTP con servidor local.
+- **Diseño de pruebas:** `docs/testing/CdU20-diseno-pruebas.md`, más los modelos PICT y semillas de la carpeta `docs/testing/`.
+- **Clases de prueba:**
+  * Servidor: `ServicioRealizacionPruebaImplCdU20Test`, `CitaRepositorioMySqlCdU20Test`, `CitaRepositorioEnMemoriaCdU20Test`, `RutasRealizacionPruebaCdU20Test`.
+  * Cliente: `ControladorRealizarPruebaImplCdU20Test`, `ClienteRealizacionPruebaHttpCdU20Test`, `VentanaRealizarPruebaCdU20Test`.
+  * El controlador del servidor no tiene prueba unitaria propia (solo delega en el servicio); lo cubren las pruebas de rutas.
+- **Fallos encontrados:** ninguno funcional (no hay PF/PX de CdU20).
+  * **Pendiente del equipo:** el repositorio en memoria no comprueba que la cita recibida llegue como `REALIZADA` y el de MySQL sí. El servicio siempre la envía así, por lo que el flujo normal no lo muestra, pero hay que decidir si ambos deben aplicar la misma regla.
+- **Cobertura:** los controles de JaCoCo del servidor se cumplen. En el cliente hay una advertencia porque la cobertura global de líneas (42 %) queda por debajo del 75 % configurado; es la del módulo completo, no la de las clases del CdU20.
+- **Resultado:** `mvn clean verify` → BUILD SUCCESS · 134 tests del CdU20 en local (servidor 65, cliente 69), todos correctos · servidor 1822 tests (13 omitidos de otras suites) · cliente 798 tests. En GitHub Actions `VentanaRealizarPruebaCdU20Test` (12 tests) no se ejecuta porque el entorno no puede arrancar JavaFX; en local pasan todos.
+- **Informe completo:** página «Informes de pruebas».
+
+# CdU 20: Registrar realización de prueba
+
+Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Prioridad: 4 Requisito: RF-11 Rama: `feature/CdU20-registrar-realizacion-prueba` Issue: #101 (#102 servidor, #103 cliente)
+
+## Índice
+
+1. Descripción.
+2. Actores, precondiciones y postcondiciones.
+3. Flujo principal.
+4. Flujos alternativos.
+5. Implementación.
+6. Esfuerzo.
+
+## 1. Descripción
+
+El médico busca una cita y registra que la prueba diagnóstica asociada se ha realizado, indicando si lo desea las incidencias que han ocurrido. El sistema guarda la realización y pasa la cita al estado `REALIZADA`.
+
+## 2. Actores, precondiciones y postcondiciones
+
+| Elemento        | Descripción                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Actor principal | Médico                                                                                                                 |
+| Precondiciones  | La cita existe y está en estado `ASIGNADA` o `CONFIRMADA`. El servidor está disponible.                                |
+| Postcondiciones | La realización queda guardada, con sus incidencias, y la cita pasa a `REALIZADA`. Si falla algo, la cita no se modifica. |
+
+## 3. Flujo principal
+
+| Paso | Actor              | Acción                                                                               |
+| ---- | ------------------ | ------------------------------------------------------------------------------------ |
+| 1    | Médico             | Abre la pantalla «Registrar realización de prueba» en el cliente.                    |
+| 2    | Médico             | Escribe el identificador de la cita y pulsa «Buscar cita».                           |
+| 3    | Sistema (cliente)  | Comprueba que no está vacío y envía `GET /citas/{idCita}` al servidor.               |
+| 4    | Sistema (servidor) | Comprueba que la cita existe y responde con sus datos.                               |
+| 5    | Sistema (cliente)  | Muestra el paciente, la prueba, la fecha, la sala y el estado.                       |
+| 6    | Médico             | Escribe las incidencias, si las hay, y pulsa «Registrar realización».                |
+| 7    | Sistema (cliente)  | Envía `POST /citas/{idCita}/realizacion` con las incidencias.                        |
+| 8    | Sistema (servidor) | Comprueba el estado de la cita, guarda la realización y pasa la cita a `REALIZADA`.  |
+| 9    | Sistema (cliente)  | Muestra la cita con su nuevo estado y un mensaje de confirmación.                    |
+
+## 4. Flujos alternativos
+
+| Paso | Situación                                                  | Respuesta del sistema                                                                   |
+| ---- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 3a   | El identificador está vacío.                               | El cliente muestra un aviso y no envía nada. Vuelve al paso 2.                          |
+| 4a   | La cita no existe.                                         | El servidor responde 404 y el cliente informa de que no se ha encontrado.               |
+| 8a   | La cita no está `ASIGNADA` ni `CONFIRMADA`, o ya está `REALIZADA`. | El servidor rechaza el registro y la cita no se modifica. No se crea un segundo registro. |
+| 8b   | La petición está mal formada o los datos no son válidos.   | El servidor responde 400.                                                               |
+| 8c   | Falla la persistencia.                                     | El servidor responde 500, deshace los cambios y el cliente informa del error.           |
+| 9a   | El servidor no responde o la respuesta no es válida.       | El cliente informa de que no se ha podido conectar y no confirma el registro.           |
+
+## 5. Implementación
+
+| Módulo   | Elemento     | Descripción                                                                                  |
+| -------- | ------------ | -------------------------------------------------------------------------------------------- |
+| Servidor | Modelo       | `RealizacionPrueba` y `ServicioRealizacionPruebaImpl` (valida el estado y registra).         |
+| Servidor | Controlador  | `ControladorRealizacionPrueba` delega en el servicio y traduce los errores.                  |
+| Servidor | Ruta         | `GET /citas/{idCita}` y `POST /citas/{idCita}/realizacion`                                   |
+| Servidor | Pruebas      | Pruebas unitarias, de repositorios y de rutas.                                               |
+| Cliente  | Pantalla     | Búsqueda de cita y formulario de incidencias (JavaFX).                                       |
+| Cliente  | Controlador  | Gestiona la búsqueda y el registro y evita envíos duplicados.                                |
+| Cliente  | Cliente HTTP | `ClienteRealizacionPruebaHttp` envía las dos peticiones.                                     |
+| Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.                                   |
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| ---------- | -------- | ------ | -------------- | ------- | ----- |
+| 2          | 3        | 3      | 6              | 3       | 17    |
+
+Esfuerzo: 17 horas (12 con IA, incluyendo la revisión humana). Coste: 340 €.
+
+El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
