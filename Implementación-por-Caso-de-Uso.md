@@ -1165,6 +1165,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | CdU27 – Cancelar cita solicitada | Lucas |
 | CdU26 – Reprogramar cita | Roberto |
 | CdU20 – Registrar realización de prueba | David |
+| CdU04 – Cancelar cita | Alejandro |
 
 ---
 
