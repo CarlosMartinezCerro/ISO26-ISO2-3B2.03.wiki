@@ -39,7 +39,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU5](#cdu5) | 6 | 4 | 3 | 1 | ServicioNotificacionesImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
 | [CdU26](#cdu26) | 8 | 8 (+1 al integrar) | 8 | 1 | ServicioReprogramacionCitasImpl 100 % | ✔ BUILD SUCCESS |
-| [CdU04](#cdu04) | 5 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
+| [CdU04](#cdu04) | 5 (+1 de integración) | 0 | 0 | 0 | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
 
 ---
 
