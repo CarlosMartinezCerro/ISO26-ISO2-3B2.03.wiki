@@ -1388,3 +1388,64 @@ El personal administrativo cancela una cita que ya estaba asignada, indicando el
 | 2 | 2 | 2 | 3 | 2 | 11 |
 
 Esfuerzo: 11 horas. Coste: 220 €.
+
+
+## CdU5 – Notificar (Req2)
+
+### 1. Requisitos
+- **Req2:** el sistema debe poder enviar notificaciones a los pacientes y guardar su historial.
+- **Actor:** personal sanitario o administrativo.
+- **Precondiciones:** el paciente está dado de alta (CdU22). Para enviar un SMS, el paciente tiene teléfono.
+- **Flujo principal:**
+  1. El usuario escribe el DNI del paciente, elige el canal (SMS o aplicación), y escribe el asunto y el mensaje.
+  2. El cliente envía la notificación (`POST /notificaciones`).
+  3. El servidor valida los datos, busca al paciente, decide el destino (su teléfono o su DNI en la aplicación), la entrega a través de la pasarela y la guarda con un número `NOT-nnn` y la fecha de envío.
+  4. El cliente muestra la confirmación, vacía el asunto y el mensaje y recarga el historial del paciente (`GET /pacientes/{dni}/notificaciones`), de la más reciente a la más antigua.
+- **Flujos alternativos:** sin canal → aviso sin llamar al servidor; falta el DNI, el asunto o el mensaje, o son demasiado largos → rechazo con el motivo; el paciente no existe → rechazo; SMS a un paciente sin teléfono → rechazo; pasarela no disponible → rechazo y no se guarda; fallo de la base de datos → mensaje genérico; sin conexión o respuesta no válida → error de conexión.
+- **Postcondiciones:** la notificación queda entregada y guardada en el historial del paciente.
+- **Reglas:** DNI, canal, asunto (máx. 100) y mensaje (máx. 500) obligatorios; se recortan los espacios y el DNI se pasa a mayúsculas.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaNotificar | Interfaz (boundary) | Recoger los datos, mostrar el resultado y el historial |
+| ControladorNotificar | Control | Enviar la notificación, recargar el historial y decidir qué muestra la vista |
+| ControladorNotificaciones | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioNotificaciones | Control | Validar, buscar al paciente, decidir el destino, entregar y guardar |
+| PasarelaNotificaciones | Interfaz con un sistema externo | Entregar el SMS o el aviso en la aplicación |
+| Paciente | Entidad | DNI y teléfono del destinatario |
+| Notificacion / NotificacionRepositorio | Entidad | Notificación enviada y su historial |
+
+**Modelo de análisis**
+
+<img width="1735" height="310" alt="CdU5-analisis" src="https://github.com/user-attachments/assets/c653e2ee-8d4e-45c4-b6a1-2ede3fd1b28f" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `notificacion` (modelo), `controlador`, `vista`.
+- **API REST:** `POST /notificaciones` → 201 si se envía / 400 si se rechaza; `GET /pacientes/{dni}/notificaciones` → 200 con el historial / 400.
+- **Comunicación por interfaces:** `ServicioNotificaciones`, `NotificacionRepositorio`, `PasarelaNotificaciones`, `ClienteNotificaciones`, `ControladorNotificar`, `VistaNotificar`.
+- **Reutilización:** `TipoNotificacion` (GENERAL, CITA, INFORME) permite que el CdU6 y el CdU7 usen el mismo servicio.
+- **Reloj inyectado** (`Clock`) para conocer la fecha de envío en las pruebas.
+- **Fuentes de los diagramas:** `docs/diseno/CdU5/` (PlantUML).
+
+**Modelo de diseño**
+<img width="3249" height="1112" alt="CdU5-diseno" src="https://github.com/user-attachments/assets/5f2ffda5-b0d9-4d66-b828-d6e35f7b5bee" />
+
+
+**Diagrama de secuencia**
+<img width="2066" height="1431" alt="CdU5-secuencia" src="https://github.com/user-attachments/assets/308a3567-769b-429b-a861-0c7000946ebc" />
+
+
+### 4. Implementación
+- **Servidor:** `notificacion/` (`ServicioNotificacionesImpl`, `Notificacion`, `DatosNotificacion`, `CanalNotificacion`, `TipoNotificacion`, `NotificacionRepositorioEnMemoria`, `NotificacionRepositorioMySql`, `PasarelaNotificacionesSimulada`, excepciones) y `controlador/` (`ControladorNotificaciones`, `RutasNotificaciones`). Tabla `notificacion` en `schema.sql`.
+- **Cliente:** `notificacion/ClienteNotificacionesHttp`, `controlador/ControladorNotificarImpl`, `vista/VentanaNotificar` (botón «CdU5 · Notificar»).
+- **Rama y PR:** `feature/CdU5-notificar` · PR #___ (issues #55, #56, #57 y #118)
+- **Versión del módulo:** servidor `0.17.0-SNAPSHOT` · cliente `0.17.0-SNAPSHOT` (padre `0.1.0`)
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (pesada), conjetura de errores, each use, pairwise (PICT), cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU5-diseno-pruebas.md` y modelo PICT `CdU5-SN`.
+- **Fallos:** corregidos PF-2, PF-5 y PF-6; pendiente del equipo PF-1 (`@Disabled`).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 245 tests nuevos (150 servidor, 95 cliente) · 0 fallos. Informe completo en «Informes de pruebas».
+
