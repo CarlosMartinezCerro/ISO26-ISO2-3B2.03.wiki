@@ -193,3 +193,21 @@
 - **Consecuencias:**
   - La rama del CdU11 parte de la del CdU13 y se integra en `develop` después de ella.
   - Si el CdU13 cambia `SolicitudSeguimiento` o `ServicioSolicitudSeguimiento`, hay que revisar `ServicioConsultaSeguimientoImpl`.
+
+## D-016 · Cancelar una cita: estados y motivo
+- **Fecha:** 02/12 · **It.:** 3 · **Acta:** [COMPLETAR] · **Issue:** #110 (#111, #112)
+- **Contexto:** el CdU27 cancela citas asignadas por el CdU25. El enunciado no dice qué pasa con la solicitud de la prueba, pero pide informes operativos de cancelaciones (RF-23).
+- **Decisión:**
+  - La cita no se borra: pasa a **CANCELADA**, y su solicitud también.
+  - Solo se cancelan citas **ASIGNADA** o **CONFIRMADA** que no hayan pasado.
+  - El **motivo es obligatorio** (máximo 200 caracteres) y se guarda en un registro de cancelaciones con la fecha.
+  - Una cita cancelada **deja libre la sala** a esa hora (`existeCitaEn` no la cuenta).
+  - Todo o nada: si falla guardar la solicitud o el registro, la cita vuelve a su estado.
+- **Alternativas:**
+  - Borrar la cita: descartada porque se pierden los datos para los informes.
+  - Volver la solicitud a PENDIENTE para citarla otra vez: descartada de momento porque obliga a cambiar el CdU25 y `schema.sql` (el id de la cita y `id_solicitud` son únicos). Para cambiar la fecha ya está el CdU26.
+- **Motivo:** conservar el historial y no romper el CdU25.
+- **Consecuencias:**
+  - `EstadoCita` y `EstadoSolicitud` tienen el valor `CANCELADA`.
+  - El registro de cancelaciones está en memoria; cuando se haga el informe de cancelaciones habrá que pasarlo a MySQL.
+  - Queda pendiente decidir si el límite de 200 caracteres cuenta los emojis como uno (PX-1).
