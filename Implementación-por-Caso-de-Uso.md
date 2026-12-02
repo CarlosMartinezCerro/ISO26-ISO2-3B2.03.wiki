@@ -1592,7 +1592,8 @@ Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Priori
 
 **Modelo de análisis**
 
-![CdU20-analisis](___)
+<img width="890" height="362" alt="image" src="https://github.com/user-attachments/assets/d398af00-717f-45c4-8e6f-ddc4c28fdbd8" />
+
 
 ### 3. Diseño
 
