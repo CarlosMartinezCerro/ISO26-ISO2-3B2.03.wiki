@@ -27,6 +27,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
 | [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
 | [CdU27](#cdu27) | 5 (+1 de integración) | 3 (+2 al integrar) | 5 | 1 | servidor 88 % · cliente 84 % | ✔ BUILD SUCCESS |
+| [CdU5](#cdu5) | 6 | 4 | 3 | 1 | ServicioNotificacionesImpl 100 % | ✔ BUILD SUCCESS |
 ---
 
 ## CdU22
