@@ -1163,6 +1163,8 @@ Esfuerzo: 11 horas. Coste: 220 €.
 |---|---|
 | CU3 - Solicitar cambio de cita | Carlos |
 | CdU27 – Cancelar cita solicitada | Lucas |
+| CdU26 – Reprogramar cita | Roberto |
+
 ---
 
 ## CU3 – Solicitar cambio de cita (RF-2)
@@ -1449,3 +1451,102 @@ Esfuerzo: 11 horas. Coste: 220 €.
 - **Fallos:** corregidos PF-2, PF-5 y PF-6; pendiente del equipo PF-1 (`@Disabled`).
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 245 tests nuevos (150 servidor, 95 cliente) · 0 fallos. Informe completo en «Informes de pruebas».
 
+## CdU26 – Reprogramar cita (RF-18)
+
+**Responsable:** Roberto · **Iteración:** 3 (construcción) · **Versión del módulo:** servidor 0.16.0-SNAPSHOT · cliente 0.16.0-SNAPSHOT · **Prioridad:** 2 · **Rama:** `feature/CdU26-Reprogramar-cita` · **Issue:** #___
+
+El personal administrativo busca una cita por su código o por el DNI del paciente y la cambia a otra fecha y hora, indicando el motivo. La cita se queda en la misma sala, vuelve a ASIGNADA para que el paciente confirme la nueva fecha (CdU2) y guarda el historial de cambios.
+
+### 1. Requisitos
+- **RF-18:** «El sistema debe permitir al personal administrativo la asignación, reprogramación y cancelación de citas de las pruebas solicitadas por los médicos.» El CdU26 es la parte de reprogramación.
+- **Actor:** personal administrativo
+- **Precondiciones:** la cita existe (CdU25) y está `ASIGNADA` o `CONFIRMADA`.
+- **Flujo principal:**
+  1. El administrativo abre «CdU26 · Reprogramar cita», escribe el código de la cita o el DNI del paciente y pulsa «Buscar».
+  2. El cliente envía `GET /citas/busqueda?texto=` y muestra las citas encontradas en una tabla.
+  3. El administrativo elige una cita, escribe la nueva fecha, la hora y el motivo, y pulsa «Reprogramar».
+  4. El cliente envía `POST /citas/{idCita}/reprogramacion` con la nueva fecha y el motivo.
+  5. El servidor comprueba los datos, que la cita existe y se puede reprogramar, que la nueva fecha es futura y distinta de la actual, que cabe en el horario del servicio y que la sala está libre.
+  6. La cita pasa a la nueva fecha, vuelve a `ASIGNADA`, guarda el motivo y suma una reprogramación.
+  7. El cliente muestra la confirmación y vuelve a cargar la tabla.
+- **Flujos alternativos:**
+  - Búsqueda vacía o sin resultados → el cliente avisa.
+  - No hay cita seleccionada, o la fecha, la hora o el motivo están vacíos o mal escritos (31/02, 24:00) → el cliente avisa sin llamar al servidor.
+  - Falta el motivo, el código o la fecha, o la fecha no es futura o es la misma que ya tenía → se rechaza con un mensaje.
+  - La cita no existe o está en un estado que no se puede reprogramar (`REALIZADA`, `CANCELADA`) → se rechaza.
+  - La cita no cabe en el horario (08:00–20:00) o se solapa con otra cita no cancelada de la sala → se rechaza.
+  - Falla la base de datos → mensaje genérico, sin detalles internos, y no cambia nada.
+  - No hay conexión o la respuesta no es válida → error de comunicación.
+- **Postcondiciones:** la cita queda con la nueva fecha, en estado `ASIGNADA`, con el motivo del cambio y el contador de reprogramaciones actualizado. La sala y la solicitud no cambian.
+- **Reglas de validación:** motivo, código y fecha obligatorios (el motivo se recorta); solo se reprograman citas `ASIGNADA` o `CONFIRMADA`; la fecha nueva debe ser futura y distinta de la actual; la cita dura 30 minutos y debe empezar y terminar entre las 08:00 y las 20:00 (D-011); no puede solaparse con otra cita no cancelada de la misma sala.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaReprogramarCita | Interfaz (boundary) | Buscar citas, recoger la nueva fecha, hora y motivo y mostrar el resultado |
+| ControladorReprogramarCita (cliente) | Control | Enviar la búsqueda y la reprogramación y decidir qué muestra la vista |
+| ControladorReprogramacionCitas (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioReprogramacionCitas | Control | Validar los datos, el estado, la fecha, el horario y el solape, y reprogramar |
+| Cita (CdU25) | Entidad | La cita que se reprograma, con su historial de cambios |
+| EstadoCita | Entidad | Estados de la cita: solo `ASIGNADA` y `CONFIRMADA` se pueden reprogramar |
+| CitaRepositorio | Entidad | Buscar citas, comprobar solapes y guardar la cita reprogramada |
+
+**Modelo de análisis**
+
+<img width="2365" height="1056" alt="image" src="https://github.com/user-attachments/assets/7a5c2031-b900-400d-9e0d-19e10c527bc6" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` (modelo, compartido con el CdU25, el CdU2, el CdU20 y el CdU27), `controlador`, `vista`.
+- **API REST:**
+  - `GET /citas/busqueda?texto=` → **200** con la lista de citas (por código o por DNI), **500** si falla la consulta.
+  - `POST /citas/{idCita}/reprogramacion` con `{"nuevaFechaHora", "motivo"}` → **200** si se reprograma, **400** si se rechaza (con el mensaje en `ResultadoReprogramacion`).
+- **Comunicación por interfaces:** `ServicioReprogramacionCitas`, `CitaRepositorio`, `ClienteReprogramacionCitas`, `ControladorReprogramarCita`, `VistaReprogramarCita`.
+- **Decisiones:**
+  - D-011: duración de 30 minutos y horario de 08:00 a 20:00, como constantes de `Cita`.
+  - D-012: lista blanca de estados reprogramables; la cita vuelve a `ASIGNADA` y guarda su historial (`motivoCambio`, `numReprogramaciones`), que `actualizar` no puede perder.
+- **Reloj inyectado** (`Clock`) en el servicio, para probar «fecha futura» con instantes exactos.
+- **Integración:** `existeSolapamiento` no cuenta las citas canceladas (CdU27). `RutasReprogramacionCitas` se registra antes que `RutasRealizacionPrueba` (CdU20), porque `GET /citas/{idCita}` también encaja con `/citas/busqueda`.
+
+**Modelo de diseño**
+
+<img width="6037" height="2904" alt="image" src="https://github.com/user-attachments/assets/53b74ddd-55e2-4f03-bf8a-b45b587a638c" />
+
+**Diagrama de secuencia**
+
+<img width="1568" height="1344" alt="image" src="https://github.com/user-attachments/assets/09946317-01df-4fce-ad7b-07f1bff77c12" />
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioReprogramacionCitas`, `ServicioReprogramacionCitasImpl`, `DatosReprogramacionCita`, `ResultadoReprogramacion`, `DatosReprogramacionInvalidosException`, `CitaNoReprogramableException`, `FueraDeHorarioException`. Cambios: `Cita` (historial, `reprogramar` y constantes), `CitaRepositorio` (`existeSolapamiento`, y `actualizar` conserva el historial) en memoria y en MySQL, y `schema.sql` (columnas `motivo_cambio` y `num_reprogramaciones`).
+  - `controlador/`: `ControladorReprogramacionCitas`, `RutasReprogramacionCitas`.
+- **Cliente:**
+  - `cita/`: `ClienteReprogramacionCitas`, `ClienteReprogramacionCitasHttp`, `DatosReprogramacionCita`, `ResultadoReprogramacion`.
+  - `controlador/`: `ControladorReprogramarCita`, `ControladorReprogramarCitaImpl`.
+  - `vista/`: `VistaReprogramarCita`, `VentanaReprogramarCita` (JavaFX), arrancada desde `AplicacionCliente` (botón «CdU26 · Reprogramar cita»).
+- **Rama y PR:** `feature/CdU26-Reprogramar-cita` · PR #___
+- **Versión del módulo:** servidor 0.16.0-SNAPSHOT · cliente 0.16.0-SNAPSHOT
+- **Datos de prueba:** cita `CITA-SOL-001`, paciente `FICTICIO-001`, sala `SALA-RX-1` (ficticios).
+- **Antes de probarlo con MySQL:** si la tabla `cita` ya existía, hay que ejecutar el `ALTER TABLE` comentado en `schema.sql`.
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada en las fechas y el horario, ligera en el solape) y conjetura de errores, combinadas con each use y pairwise (algoritmo IPO, modelos PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU26-diseno-pruebas.md` (600 casos), más los modelos PICT `CdU26-SR`, `CdU26-VA`, `CdU26-CA` y `CdU26-MS`.
+- **Clases de prueba:**
+  - Servidor: `ServicioReprogramacionCitasImplCdU26Test`, `CitaCdU26Test`, `CitaRepositorioEnMemoriaDisenoCdU26Test`, `CitaRepositorioMySqlDisenoCdU26Test`, `ControladorReprogramacionCitasCdU26Test`.
+  - Cliente: `ControladorReprogramarCitaImplCdU26Test`, `ClienteReprogramacionCitasHttpCdU26Test`, `VentanaReprogramarCitaCdU26Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PX-1 (fechas inexistentes en la ventana), PX-2 (motivo con solo caracteres de control), PX-3 (respuesta vacía del servidor), PX-4 (URL sin `http://`), PX-5 (desbordamiento con la fecha máxima), PX-6 (solape sin cita excluida distinto en MySQL y en memoria), PX-8 (la hora 24:00 se aceptaba como las 00:00, encontrado al ejecutar). Además, al integrar el CdU27, las citas canceladas ya no bloquean la reprogramación.
+  - **Pendientes del equipo (`@Disabled`):** PX-7 (longitud máxima del motivo).
+- **Cobertura:** `ServicioReprogramacionCitasImpl` 100 % de líneas y ramas; controladores, cliente HTTP y `ConversorFecha` 100 %; `VentanaReprogramarCita` 89 % de líneas y 92 % de ramas (sin los diálogos).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2.250 tests (16 omitidos) · cliente 1.664 tests.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 4 | 5 | 6 | 5 | 23 |
+
+Esfuerzo: 23 horas. Coste: 460 €.
+
+---
