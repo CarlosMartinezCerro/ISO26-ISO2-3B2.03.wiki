@@ -1552,6 +1552,8 @@ Esfuerzo: 23 horas. Coste: 460 €.
 
 ## CdU20 – Registrar realización de prueba (RF-11)
 
+Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Prioridad: 4 Requisito: RF-11 Rama: `feature/CdU20-registrar-realizacion-prueba` Issue: #101 (#102 servidor, #103 cliente)
+
 ### 1. Requisitos
 
 - **RF-11:** el sistema debe permitir al médico consultar una cita existente y registrar que la prueba diagnóstica asociada se ha realizado, guardando las incidencias que se hayan producido y pasando la cita al estado `REALIZADA`.
@@ -1607,6 +1609,8 @@ Esfuerzo: 23 horas. Coste: 460 €.
 
 **Cliente**
 
+<img width="910" height="863" alt="image" src="https://github.com/user-attachments/assets/be338ded-da80-4cf5-af9b-0a817f967726" />
+
 **Servidor**
 
 <img width="1152" height="841" alt="image" src="https://github.com/user-attachments/assets/89bda410-0c05-43b8-8f48-7f2a1b819068" />
@@ -1642,24 +1646,17 @@ Esfuerzo: 23 horas. Coste: 460 €.
 - **Resultado:** `mvn clean verify` → BUILD SUCCESS · 134 tests del CdU20 en local (servidor 65, cliente 69), todos correctos · servidor 1822 tests (13 omitidos de otras suites) · cliente 798 tests. En GitHub Actions `VentanaRealizarPruebaCdU20Test` (12 tests) no se ejecuta porque el entorno no puede arrancar JavaFX; en local pasan todos.
 - **Informe completo:** página «Informes de pruebas».
 
-# CdU 20: Registrar realización de prueba
+## 6. Esfuerzo
 
-Responsable: David Iteración: 3 (fase de construcción) Versión: 0.14.0 Prioridad: 4 Requisito: RF-11 Rama: `feature/CdU20-registrar-realizacion-prueba` Issue: #101 (#102 servidor, #103 cliente)
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| ---------- | -------- | ------ | -------------- | ------- | ----- |
+| 2          | 3        | 3      | 6              | 3       | 17    |
 
-## Índice
+Esfuerzo: 17 horas. Coste: 340 €.
 
-1. Descripción.
-2. Actores, precondiciones y postcondiciones.
-3. Flujo principal.
-4. Flujos alternativos.
-5. Implementación.
-6. Esfuerzo.
+El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
 
-## 1. Descripción
-
-El médico busca una cita y registra que la prueba diagnóstica asociada se ha realizado, indicando si lo desea las incidencias que han ocurrido. El sistema guarda la realización y pasa la cita al estado `REALIZADA`.
-
-## 2. Actores, precondiciones y postcondiciones
+## 7. Actores, precondiciones y postcondiciones
 
 | Elemento        | Descripción                                                                                                            |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -1667,7 +1664,7 @@ El médico busca una cita y registra que la prueba diagnóstica asociada se ha r
 | Precondiciones  | La cita existe y está en estado `ASIGNADA` o `CONFIRMADA`. El servidor está disponible.                                |
 | Postcondiciones | La realización queda guardada, con sus incidencias, y la cita pasa a `REALIZADA`. Si falla algo, la cita no se modifica. |
 
-## 3. Flujo principal
+## 8. Flujo principal
 
 | Paso | Actor              | Acción                                                                               |
 | ---- | ------------------ | ------------------------------------------------------------------------------------ |
@@ -1681,7 +1678,7 @@ El médico busca una cita y registra que la prueba diagnóstica asociada se ha r
 | 8    | Sistema (servidor) | Comprueba el estado de la cita, guarda la realización y pasa la cita a `REALIZADA`.  |
 | 9    | Sistema (cliente)  | Muestra la cita con su nuevo estado y un mensaje de confirmación.                    |
 
-## 4. Flujos alternativos
+## 9. Flujos alternativos
 
 | Paso | Situación                                                  | Respuesta del sistema                                                                   |
 | ---- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -1692,7 +1689,7 @@ El médico busca una cita y registra que la prueba diagnóstica asociada se ha r
 | 8c   | Falla la persistencia.                                     | El servidor responde 500, deshace los cambios y el cliente informa del error.           |
 | 9a   | El servidor no responde o la respuesta no es válida.       | El cliente informa de que no se ha podido conectar y no confirma el registro.           |
 
-## 5. Implementación
+## 10. Implementación
 
 | Módulo   | Elemento     | Descripción                                                                                  |
 | -------- | ------------ | -------------------------------------------------------------------------------------------- |
@@ -1705,12 +1702,4 @@ El médico busca una cita y registra que la prueba diagnóstica asociada se ha r
 | Cliente  | Cliente HTTP | `ClienteRealizacionPruebaHttp` envía las dos peticiones.                                     |
 | Cliente  | Pruebas      | Pruebas del cliente HTTP, del controlador y de la ventana.                                   |
 
-## 6. Esfuerzo
 
-| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
-| ---------- | -------- | ------ | -------------- | ------- | ----- |
-| 2          | 3        | 3      | 6              | 3       | 17    |
-
-Esfuerzo: 17 horas. Coste: 340 €.
-
-El desarrollo se hace en la rama `feature/CdU20-registrar-realizacion-prueba`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
