@@ -21,7 +21,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | servidor 86 % · cliente 81 % | ✔ BUILD SUCCESS |
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
-| [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | clases del CdU17: 100 % de líneas (MySQL 82 %, ventana 78 %) | ✔ BUILD SUCCESS |
 
 **Iteración 2**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -29,7 +29,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | servidor 86 % · cliente 79 % | ✔ BUILD SUCCESS |
 | [CdU12](#cdu12) | 7 | 1 | 1 | 0 | servidor 85,4 % · cliente 80,1 % | ✔ BUILD SUCCESS |
-| [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | clases del CdU2: 100 % de líneas (MySQL 83 %, ventana 73 %) | ✔ BUILD SUCCESS |
 | [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
 
 **Iteración 3**
@@ -198,7 +198,7 @@ La salida de Maven conserva el aviso preexistente por declaraciones duplicadas d
 | PF-8 | Respuesta `null` del servidor no tratada | ✔ Corregido |
 | PF-9 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
 
-**Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17 · en la fase 2 fallaban exactamente los 12 casos marcados con ⚠ · cobertura ___
+**Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17 · en la fase 2 fallaban exactamente los 12 casos marcados con ⚠ · cobertura (JaCoCo): `ServicioImagenesImpl` 100 % de líneas y 93 % de ramas; `ControladorImagenes`, `RutasImagenes`, `ImagenRepositorioEnMemoria`, `SistemaPacsSimulado`, `ControladorCrearImagenImpl` y `ClienteImagenesHttp` 100 %; `ImagenRepositorioMySql` 82 % (la clase es compartida con el CdU19 y el constructor que lee la configuración del entorno necesita una base de datos real); `VentanaCrearImagen` 78 % (los diálogos de selección de fichero y de mensajes no se prueban en las pruebas unitarias).
 
 ---
 
@@ -327,7 +327,7 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 | PF-12 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
 | PF-13 | `actualizar(null)` en memoria solo fallaba si había citas | ✔ Corregido |
 
-**Resultado:** `mvn verify` → BUILD SUCCESS · 153 casos del CdU2 · en la fase 2 fallaban exactamente los 16 casos marcados con ⚠ · cobertura ___
+**Resultado:** `mvn verify` → BUILD SUCCESS · 153 casos del CdU2 · en la fase 2 fallaban exactamente los 16 casos marcados con ⚠ · cobertura (JaCoCo): `ServicioConfirmacionCitasImpl`, `ControladorConfirmacionCitas`, `RutasConfirmacionCitas`, `ControladorConfirmarCitaImpl` y `ClienteConfirmacionCitasHttp` 100 %; `CitaRepositorioEnMemoria` 100 % de líneas y 94 % de ramas; `CitaRepositorioMySql` 83 % (la clase es compartida con el CdU01, el CdU25 y otros, y el constructor que lee la configuración del entorno necesita una base de datos real); `VentanaConfirmarCita` 73 % (sus diálogos de mensajes no se prueban en las pruebas unitarias).
 
 ---
 
