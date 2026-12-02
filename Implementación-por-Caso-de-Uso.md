@@ -1162,7 +1162,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | Caso de uso | Responsable |
 |---|---|
 | CU3 - Solicitar cambio de cita | Carlos |
-
+| CdU27 – Cancelar cita solicitada | Lucas |
 ---
 
 ## CU3 – Solicitar cambio de cita (RF-2)
@@ -1294,4 +1294,93 @@ Las rutas se encuentran en `RutasCitas.java` y `RutasCambioCitas.java`; la lógi
 
 **Dudas de especificación pendientes, no defectos PX:** plazo mínimo/máximo de la propuesta; si el límite de 500 caracteres del motivo es requisito funcional; autenticación/autorización para personal administrativo; y estados de cita permitidos en futuras ampliaciones.
 
+---
 
+## CdU27 – Cancelar cita solicitada (RF-18)
+
+**Responsable:** Lucas · **Iteración:** 3 (construcción) · **Versión del módulo:** servidor 0.15.0-SNAPSHOT · cliente 0.15.0-SNAPSHOT · **Prioridad:** 1 · **Rama:** `feature/CdU27-cancelar-cita` · **Issue:** #110 (#111 servidor, #112 cliente)
+
+El personal administrativo cancela una cita que ya estaba asignada, indicando el motivo. La cita no se borra: queda como cancelada para los informes de cancelaciones (RF-23) y la sala queda libre a esa hora.
+
+### 1. Requisitos
+- **RF-18:** «El sistema debe permitir al personal administrativo la asignación, reprogramación y cancelación de citas de las pruebas solicitadas por los médicos.» El CdU27 es la parte de cancelación.
+- **Actor:** personal administrativo
+- **Precondiciones:** la cita existe (CdU25), está `ASIGNADA` o `CONFIRMADA` y todavía no ha pasado.
+- **Flujo principal:**
+  1. El administrativo abre «CdU27 · Cancelar cita solicitada», escribe el código de la cita y el motivo, y pulsa «Cancelar cita».
+  2. El cliente pide confirmación («¿Seguro que quiere cancelar la cita…? No se puede deshacer»).
+  3. El cliente envía `POST /citas/{idCita}/cancelacion` con el motivo.
+  4. El servidor comprueba los datos, que la cita existe, que está `ASIGNADA` o `CONFIRMADA` y que no ha pasado.
+  5. La cita y su solicitud pasan a `CANCELADA` y se guarda el motivo con la fecha de la cancelación.
+  6. El cliente muestra la confirmación y limpia el formulario.
+- **Flujos alternativos:**
+  - Falta el código o el motivo → el cliente avisa sin llamar al servidor; si llega así al servidor, responde 400.
+  - Motivo de más de 200 caracteres, cita inexistente, ya cancelada, ya realizada (CdU20) o ya pasada → se rechaza con un mensaje.
+  - El administrativo no confirma → no se envía nada.
+  - Falla la base de datos → mensaje genérico, sin detalles internos, y no cambia nada.
+  - No hay conexión o la respuesta no es válida → error de comunicación.
+- **Postcondiciones:** la cita y su solicitud quedan `CANCELADA`, el motivo queda registrado y la sala queda libre. Si algo falla, no cambia nada (todo o nada).
+- **Reglas de validación:** código y motivo obligatorios (se recortan los espacios); motivo de 200 caracteres como máximo; solo se cancelan citas `ASIGNADA` o `CONFIRMADA` futuras.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaCancelarCita | Interfaz (boundary) | Recoger el código y el motivo, pedir confirmación y mostrar el resultado |
+| ControladorCancelarCita (cliente) | Control | Enviar la cancelación y decidir qué muestra la vista |
+| ControladorCancelacionCitas (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioCancelacionCitas | Control | Validar, comprobar el estado y la fecha, y cancelar cita y solicitud (todo o nada) |
+| Cita (CdU25) | Entidad | La cita que se cancela |
+| SolicitudPrueba (CdU25) | Entidad | La solicitud de la prueba de esa cita |
+| Cancelacion | Entidad | Registro de la cancelación: cita, motivo y fecha |
+
+**Modelo de análisis**
+
+<img width="1815" height="344" alt="CdU27-analisis" src="https://github.com/user-attachments/assets/4fff3394-7d70-4968-a396-a19a8ff6caee" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Citas y solicitudes en MySQL o en memoria (D-010); el registro de cancelaciones, en memoria.
+- **Paquetes:** `cita` y `solicitud` (modelo, compartidos con el CdU25), `controlador`, `vista`.
+- **API REST:** `POST /citas/{idCita}/cancelacion` con `{"motivo"}` → **200** si se cancela, **400** si se rechaza (con el mensaje en `ResultadoCancelacion`).
+- **Comunicación por interfaces:** `ServicioCancelacionCitas`, `CitaRepositorio`, `SolicitudRepositorio`, `CancelacionRepositorio`, `ClienteCancelacionCitas`, `ControladorCancelarCita`, `VistaCancelarCita`.
+- **Reutilización y decisiones (D-016):** usa las mismas citas y solicitudes que el CdU25. Añade `CANCELADA` a `EstadoCita` y `EstadoSolicitud`; `existeCitaEn` ya no cuenta las citas canceladas. Reloj inyectado (`Clock`) para probar el límite «la cita es ahora». Integrado con el CdU20: una cita `REALIZADA` no se puede cancelar.
+
+**Modelo de diseño**
+
+<img width="2984" height="800" alt="CdU27-diseno" src="https://github.com/user-attachments/assets/2b7c9d24-775d-4a7f-965b-5317b05a63ea" />
+
+**Diagrama de secuencia**
+
+<img width="2280" height="1176" alt="CdU27-secuencia" src="https://github.com/user-attachments/assets/215b7556-713d-4524-9330-6684dd2b76f6" />
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioCancelacionCitas`, `ServicioCancelacionCitasImpl`, `Cancelacion`, `CancelacionRepositorio`, `CancelacionRepositorioEnMemoria`, `DatosCancelacionCita`, `ResultadoCancelacion`, `CitaNoCancelableException`, `DatosCancelacionInvalidosException`. Cambios: `EstadoCita` (+`CANCELADA`) y `CitaRepositorio.existeCitaEn` (en memoria y MySQL).
+  - `solicitud/`: `EstadoSolicitud` (+`CANCELADA`).
+  - `controlador/`: `ControladorCancelacionCitas`, `RutasCancelacionCitas`.
+- **Cliente:**
+  - `cita/`: `ClienteCancelacionCitas`, `ClienteCancelacionCitasHttp`, `DatosCancelacionCita`, `ResultadoCancelacion`.
+  - `controlador/`: `ControladorCancelarCita`, `ControladorCancelarCitaImpl`.
+  - `vista/`: `VistaCancelarCita`, `VentanaCancelarCita` (JavaFX), arrancada desde `AplicacionCliente` (botón «CdU27 · Cancelar cita solicitada»).
+- **Rama y PR:** `feature/CdU27-cancelar-cita` · PR #113 · decisión D-016 en `docs/D-016-cu27`
+- **Versión del módulo:** servidor 0.15.0-SNAPSHOT · cliente 0.15.0-SNAPSHOT
+- **Datos de prueba:** cita `CITA-SOL-001`, DNI `12345678Z` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU27-diseno-pruebas.md`, más los modelos PICT `CdU27-SN` y `CdU27-HN`.
+- **Clases de prueba:**
+  - Servidor: `ServicioCancelacionCitasImplCdU27Test`, `ControladorCancelacionCitasCdU27Test` y la prueba de integración `RutasCancelacionCitasTest`.
+  - Cliente: `ClienteCancelacionCitasHttpCdU27Test`, `ControladorCancelarCitaImplCdU27Test`, `VentanaCancelarCitaCdU27Test`.
+- **Fallos encontrados:**
+  - **Corregidos:** PF-1 (si fallaba guardar el registro, la cita quedaba cancelada sin motivo), PF-2 (el cliente HTTP con datos o código `null` lanzaba `NullPointerException`), PF-3 (un error inesperado devolvía un 500 sin mensaje). Además, al integrar el CdU20 se podía cancelar una cita `REALIZADA` (corregido), y se arregló un test del CdU2 que usaba `CANCELADA` como estado desconocido.
+  - **Pendientes del equipo (`@Disabled`):** PX-1 (si el límite de 200 caracteres cuenta los emojis como uno).
+- **Cobertura:** servidor 88 % de instrucciones y 78 % de ramas; cliente 84 % de instrucciones y 87 % de ramas (proyecto completo).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 168 casos del CdU27 (1 omitido, PX-1).
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo: 11 horas. Coste: 220 €.
