@@ -1215,6 +1215,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 **Modelo de análisis**
 
+<img width="1233" height="242" alt="Diagrama Analisis It3" src="https://github.com/user-attachments/assets/094df5ef-63f2-4e26-9ee9-a1f03b27312a" />
 
 
 ### 3. Diseño
@@ -1270,7 +1271,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 Las rutas se encuentran en `RutasCitas.java` y `RutasCambioCitas.java`; la lógica de negocio, en `ServicioCambioCitasImpl.java`.
 
-### 6. Pruebas
+### 5. Pruebas
 
 **Alcance:** pruebas unitarias de `solicitarCambio` y `cargarCitas`. Para `cargarCitas` se verificó solo la lógica nueva de validación, filtrado y presentación; no se repitieron las pruebas de la consulta reutilizada.
 
