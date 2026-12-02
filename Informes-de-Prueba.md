@@ -13,24 +13,38 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 - **Nota:** JaCoCo no funciona si la ruta del proyecto tiene "º". La cobertura se mide en una copia con otra ruta o en GitHub Actions.
 
 ## Resumen
+
+**Iteración 1**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
 | [CdU22](#cdu22) | 7 | 7 | 4 | 3 | ___ | ✔ BUILD SUCCESS |
-| [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | servidor 86 % · cliente 81 % | ✔ BUILD SUCCESS |
-| [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | servidor 86 % · cliente 79 % | ✔ BUILD SUCCESS |
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
-| [CdU12](#cdu12) | 7 | 1 | 1 | 0 | servidor 85,4 % · cliente 80,1 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 | [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
+
+**Iteración 2**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
+| [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | servidor 86 % · cliente 79 % | ✔ BUILD SUCCESS |
+| [CdU12](#cdu12) | 7 | 1 | 1 | 0 | servidor 85,4 % · cliente 80,1 % | ✔ BUILD SUCCESS |
 | [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
-| [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
+
+**Iteración 3**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
 | [CdU27](#cdu27) | 5 (+1 de integración) | 3 (+2 al integrar) | 5 | 1 | servidor 88 % · cliente 84 % | ✔ BUILD SUCCESS |
 | [CdU5](#cdu5) | 6 | 4 | 3 | 1 | ServicioNotificacionesImpl 100 % | ✔ BUILD SUCCESS |
+| [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
+| [CdU26](#cdu26) | 8 | 8 (+1 al integrar) | 8 | 1 | ServicioReprogramacionCitasImpl 100 % | ✔ BUILD SUCCESS |
+
 ---
 
-## CdU22
+# Iteración 1
+
+### CdU22
 **Dar de alta paciente (RF-15)** · [Ver implementación](Implementación-por-caso-de-uso#cdu22--dar-de-alta-paciente-rf-15) · Diseño: `docs/testing/CdU22-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -59,43 +73,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 
 ---
 
-## CdU13
-**Solicitar prueba de seguimiento periódica (RF-08)** · [Ver implementación](Implementación-por-caso-de-uso#cdu13--solicitar-prueba-de-seguimiento-periódica-rf-08) · Diseño: `docs/testing/CdU13-diseno-pruebas.md`
-
-**Clases de prueba**
-| Módulo | Clase | Técnica |
-|---|---|---|
-| Servidor | `ServicioSolicitudSeguimientoImplCdU13Test` | Each use, pairwise |
-| Servidor | `SolicitudSeguimientoCdU13Test` | Each use |
-| Servidor | `PeriodicidadSeguimientoCdU13Test` | Each use, pairwise, valores límite |
-| Servidor | `SolicitudSeguimientoRepositorioEnMemoriaCdU13Test` | Each use |
-| Servidor | `CatalogoTiposPruebaSimuladoCdU13Test` | Each use |
-| Servidor | `RegistroMedicosSimuladoCdU13Test` | Each use, pairwise |
-| Servidor | `ResultadoSolicitudSeguimientoCdU13Test` | Each use |
-| Servidor | `ControladorSolicitudSeguimientoCdU13Test` | Each use |
-| Cliente | `ControladorSolicitarSeguimientoImplCdU13Test` | Each use, pairwise |
-| Cliente | `ClienteSeguimientosHttpCdU13Test` | Each use, conjetura de errores |
-| Cliente | `VentanaSolicitarSeguimientoCdU13Test` | Pairwise |
-| Cliente | `ResultadoSolicitudSeguimientoCdU13Test` | Each use |
-| Cliente | `UnidadPeriodicidadCdU13Test` | Each use |
-
-**Fallos encontrados** (PX en lugar de PF, porque PF ya es la unidad PeriodicidadSeguimiento)
-| Id | Descripción | Estado |
-|---|---|---|
-| PX-1 | La ventana aceptaba fechas inexistentes | ✔ Corregido |
-| PX-2 | Campos con solo espacios se daban por válidos | ✔ Corregido |
-| PX-3 | Respuesta vacía del servidor no tratada | ✔ Corregido |
-| PX-4 | Respuesta mal formada no capturada | ✔ Corregido |
-| PX-5 | Repeticiones con fechas que no se pueden representar | ✔ Corregido |
-| PX-6 | No se valida el formato del DNI del paciente | ⏸ Pendiente del equipo |
-| PX-7 | El registro simulado no reconoce DNI de médico en minúscula | ⏸ Pendiente del equipo |
-| PX-8 | Generación de las citas (depende de CdU12 y CdU25) | — Sin caso de prueba |
-
-**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 565 tests (3 omitidos) · cliente 531 tests (módulos completos) · cobertura ___.
-
----
-
-## CdU10
+### CdU10
 **Consultar pruebas históricas (RF-04)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu10--consultar-pruebas-históricas-rf-04) · Diseño: `docs/testing/CdU10-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -122,33 +100,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 
 ---
 
-## CdU11
-**Consultar prueba de seguimiento periódica (RF-06)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu11--consultar-prueba-de-seguimiento-periódica-rf-06) · Diseño: `docs/testing/CdU11-diseno-pruebas.md`
-
-**Clases de prueba**
-| Módulo | Clase | Técnica | Ejecuciones |
-|---|---|---|---|
-| Servidor | `ServicioConsultaSeguimientoImplCdU11Test` | Each use, pairwise (PICT: 42 casos, 274 pares), valores límite de fechas, decisiones, MC/DC | 68 |
-| Servidor | `ControladorConsultaSeguimientosCdU11Test` | Pairwise (3 × 6), posibles fallos | 19 |
-| Servidor | `RutasConsultaSeguimientosTest` | Integración con el `POST` del CdU13 | — |
-| Cliente | `ControladorConsultarSeguimientosImplCdU11Test` | Pairwise (5 × 5), MC/DC, posibles fallos | 26 |
-| Cliente | `ClienteSeguimientosHttpConsultaCdU11Test` | Pairwise (3 × 12), valores límite de los códigos HTTP, posibles fallos | 37 |
-| Cliente | `VentanaConsultarSeguimientosCdU11Test` | Each use, valores límite | 20 |
-
-**Fallos encontrados**
-| Id | Descripción | Estado |
-|---|---|---|
-| PF-1 | Un cuerpo `null` con código 200 se devolvía como resultado vacío | ✔ Corregido |
-| PF-2 | Una URL sin `http://` escapaba como `IllegalArgumentException` en lugar de error de comunicación | ✔ Corregido |
-| PF-3 | Con DNI null y sin seguimientos, el controlador del servidor lanzaba `NullPointerException` | ✔ Corregido |
-| PF-4 | Una respuesta vacía del servidor no se trataba en el controlador del cliente | ✔ Corregido |
-| Regresión | El CU11 hacía que `solicitar` (CdU13) aceptara respuestas con campos desconocidos; lo detectaron 3 tests del CdU13 | ✔ Corregido |
-
-**Resultado:** primera ejecución 143 correctas y 7 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 170 de 170. `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · reglas de JaCoCo cumplidas · cobertura: servidor 86 % (paquete prueba 98 %) · cliente 79 % (paquete prueba 98 %).
-
----
-
-## CdU25
+### CdU25
 **Asignar cita solicitada (RF-18)** · [Ver implementación](Implementación-por-caso-de-uso#cdu25--asignar-cita-solicitada-rf-18) · Diseño: `docs/testing/CdU25-diseno-pruebas.md` · Issue #94
 
 **Clases de prueba**
@@ -176,11 +128,9 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 308 tests nuevos (161 servidor, 147 cliente) · servidor 1004 tests (10 omitidos, pendientes de decisión) · cliente 853 tests · 0 fallos · cobertura de `ServicioCitasImpl`: 100 % de líneas y ramas.
 
-
 ---
 
-## CdU01
-
+### CdU01
 
 **Consultar cita (RF-01)** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-caso-de-uso#cdu01--consultar-cita-rf-01) · Diseño: `docs/testing/CdU1-diseno-pruebas.md`
 
@@ -219,10 +169,103 @@ Total: 68 tests (servidor 34, cliente 34). Los diálogos modales quedan fuera de
 
 La salida de Maven conserva el aviso preexistente por declaraciones duplicadas de Surefire en el POM raíz.
 
+---
+
+### CdU17
+**Crear imagen (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu17--crear-imagen-rf-11) · Diseño: `docs/testing/CdU17-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioImagenesImplCdU17Test` | Each use, pairwise, decisiones, MC/DC | 107 |
+| Servidor | `ImagenRepositorioEnMemoriaCdU17Test` | Each use (producto cartesiano) | 6 |
+| Servidor | `ImagenRepositorioMySqlCdU17Test` | Each use, conjetura de errores | 8 |
+| Servidor | `SistemaPacsSimuladoCdU17Test` | Each use | 2 |
+| Servidor | `ControladorImagenesCdU17Test` | Each use (producto cartesiano) | 9 |
+| Cliente | `ControladorCrearImagenImplCdU17Test` | Each use (producto cartesiano) | 9 |
+| Cliente | `ClienteImagenesHttpCdU17Test` | Each use, conjetura de errores | 33 |
+| Cliente | `VentanaCrearImagenCdU17Test` | Each use, pairwise | 17 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-3 | Se aceptaba un fichero llamado solo `.png`, sin nombre | ✔ Corregido |
+| PF-4 | No se validaba el DNI del paciente | ✔ Corregido |
+| PF-5 | Los ids salen de `contar() + 1` y pueden repetirse con altas simultáneas | ⏸ Pendiente del equipo (sin caso) |
+| PF-6 | Si el PACS no devolvía referencia, la imagen se guardaba sin ella | ✔ Corregido |
+| PF-7 | `guardar(null)` en memoria se aceptaba | ✔ Corregido |
+| PF-8 | Respuesta `null` del servidor no tratada | ✔ Corregido |
+| PF-9 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17 · en la fase 2 fallaban exactamente los 12 casos marcados con ⚠ · cobertura ___
 
 ---
 
-## CdU12
+# Iteración 2
+
+### CdU13
+**Solicitar prueba de seguimiento periódica (RF-08)** · [Ver implementación](Implementación-por-caso-de-uso#cdu13--solicitar-prueba-de-seguimiento-periódica-rf-08) · Diseño: `docs/testing/CdU13-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica |
+|---|---|---|
+| Servidor | `ServicioSolicitudSeguimientoImplCdU13Test` | Each use, pairwise |
+| Servidor | `SolicitudSeguimientoCdU13Test` | Each use |
+| Servidor | `PeriodicidadSeguimientoCdU13Test` | Each use, pairwise, valores límite |
+| Servidor | `SolicitudSeguimientoRepositorioEnMemoriaCdU13Test` | Each use |
+| Servidor | `CatalogoTiposPruebaSimuladoCdU13Test` | Each use |
+| Servidor | `RegistroMedicosSimuladoCdU13Test` | Each use, pairwise |
+| Servidor | `ResultadoSolicitudSeguimientoCdU13Test` | Each use |
+| Servidor | `ControladorSolicitudSeguimientoCdU13Test` | Each use |
+| Cliente | `ControladorSolicitarSeguimientoImplCdU13Test` | Each use, pairwise |
+| Cliente | `ClienteSeguimientosHttpCdU13Test` | Each use, conjetura de errores |
+| Cliente | `VentanaSolicitarSeguimientoCdU13Test` | Pairwise |
+| Cliente | `ResultadoSolicitudSeguimientoCdU13Test` | Each use |
+| Cliente | `UnidadPeriodicidadCdU13Test` | Each use |
+
+**Fallos encontrados** (PX en lugar de PF, porque PF ya es la unidad PeriodicidadSeguimiento)
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | La ventana aceptaba fechas inexistentes | ✔ Corregido |
+| PX-2 | Campos con solo espacios se daban por válidos | ✔ Corregido |
+| PX-3 | Respuesta vacía del servidor no tratada | ✔ Corregido |
+| PX-4 | Respuesta mal formada no capturada | ✔ Corregido |
+| PX-5 | Repeticiones con fechas que no se pueden representar | ✔ Corregido |
+| PX-6 | No se valida el formato del DNI del paciente | ⏸ Pendiente del equipo |
+| PX-7 | El registro simulado no reconoce DNI de médico en minúscula | ⏸ Pendiente del equipo |
+| PX-8 | Generación de las citas (depende de CdU12 y CdU25) | — Sin caso de prueba |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 565 tests (3 omitidos) · cliente 531 tests (módulos completos) · cobertura ___.
+
+---
+
+### CdU11
+**Consultar prueba de seguimiento periódica (RF-06)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu11--consultar-prueba-de-seguimiento-periódica-rf-06) · Diseño: `docs/testing/CdU11-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioConsultaSeguimientoImplCdU11Test` | Each use, pairwise (PICT: 42 casos, 274 pares), valores límite de fechas, decisiones, MC/DC | 68 |
+| Servidor | `ControladorConsultaSeguimientosCdU11Test` | Pairwise (3 × 6), posibles fallos | 19 |
+| Servidor | `RutasConsultaSeguimientosTest` | Integración con el `POST` del CdU13 | — |
+| Cliente | `ControladorConsultarSeguimientosImplCdU11Test` | Pairwise (5 × 5), MC/DC, posibles fallos | 26 |
+| Cliente | `ClienteSeguimientosHttpConsultaCdU11Test` | Pairwise (3 × 12), valores límite de los códigos HTTP, posibles fallos | 37 |
+| Cliente | `VentanaConsultarSeguimientosCdU11Test` | Each use, valores límite | 20 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Un cuerpo `null` con código 200 se devolvía como resultado vacío | ✔ Corregido |
+| PF-2 | Una URL sin `http://` escapaba como `IllegalArgumentException` en lugar de error de comunicación | ✔ Corregido |
+| PF-3 | Con DNI null y sin seguimientos, el controlador del servidor lanzaba `NullPointerException` | ✔ Corregido |
+| PF-4 | Una respuesta vacía del servidor no se trataba en el controlador del cliente | ✔ Corregido |
+| Regresión | El CU11 hacía que `solicitar` (CdU13) aceptara respuestas con campos desconocidos; lo detectaron 3 tests del CdU13 | ✔ Corregido |
+
+**Resultado:** primera ejecución 143 correctas y 7 fallidas (los 4 PF; sin contar la ventana); segunda ejecución, tras las correcciones, 170 de 170. `mvn verify` → BUILD SUCCESS · servidor 963 tests · cliente 817 tests · reglas de JaCoCo cumplidas · cobertura: servidor 86 % (paquete prueba 98 %) · cliente 79 % (paquete prueba 98 %).
+
+---
+
+### CdU12
 
 **Solicitar prueba diagnóstica** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-caso-de-uso#cdu12--solicitar-prueba-diagn%C3%B3stica) · Diseño: `docs/testing/CdU12-diseno-pruebas.md`
 
@@ -256,37 +299,7 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 
 ---
 
-## CdU17
-**Crear imagen (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu17--crear-imagen-rf-11) · Diseño: `docs/testing/CdU17-diseno-pruebas.md`
-
-**Clases de prueba**
-| Módulo | Clase | Técnica | Casos |
-|---|---|---|---|
-| Servidor | `ServicioImagenesImplCdU17Test` | Each use, pairwise, decisiones, MC/DC | 107 |
-| Servidor | `ImagenRepositorioEnMemoriaCdU17Test` | Each use (producto cartesiano) | 6 |
-| Servidor | `ImagenRepositorioMySqlCdU17Test` | Each use, conjetura de errores | 8 |
-| Servidor | `SistemaPacsSimuladoCdU17Test` | Each use | 2 |
-| Servidor | `ControladorImagenesCdU17Test` | Each use (producto cartesiano) | 9 |
-| Cliente | `ControladorCrearImagenImplCdU17Test` | Each use (producto cartesiano) | 9 |
-| Cliente | `ClienteImagenesHttpCdU17Test` | Each use, conjetura de errores | 33 |
-| Cliente | `VentanaCrearImagenCdU17Test` | Each use, pairwise | 17 |
-
-**Fallos encontrados**
-| Id | Descripción | Estado |
-|---|---|---|
-| PF-3 | Se aceptaba un fichero llamado solo `.png`, sin nombre | ✔ Corregido |
-| PF-4 | No se validaba el DNI del paciente | ✔ Corregido |
-| PF-5 | Los ids salen de `contar() + 1` y pueden repetirse con altas simultáneas | ⏸ Pendiente del equipo (sin caso) |
-| PF-6 | Si el PACS no devolvía referencia, la imagen se guardaba sin ella | ✔ Corregido |
-| PF-7 | `guardar(null)` en memoria se aceptaba | ✔ Corregido |
-| PF-8 | Respuesta `null` del servidor no tratada | ✔ Corregido |
-| PF-9 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
-
-**Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17 · en la fase 2 fallaban exactamente los 12 casos marcados con ⚠ · cobertura ___
-
----
-
-## CdU02
+### CdU02
 **Confirmar cita (RF-02)** · [Ver implementación](Implementación-por-caso-de-uso#cdu02--confirmar-cita-rf-02) · Diseño: `docs/testing/CdU2-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -314,9 +327,10 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 | PF-13 | `actualizar(null)` en memoria solo fallaba si había citas | ✔ Corregido |
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 153 casos del CdU2 · en la fase 2 fallaban exactamente los 16 casos marcados con ⚠ · cobertura ___
+
 ---
 
-## CdU19
+### CdU19
 **Consultar imagen (Req10)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu19--consultar-imagen-req10) · Diseño: `docs/testing/CdU19-diseno-pruebas.md` · Issue #107
 
 **Clases de prueba**
@@ -346,7 +360,63 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 
 ---
 
-## CdU20
+# Iteración 3
+
+### CdU27
+**Cancelar cita solicitada (RF-18)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu27--cancelar-cita-solicitada-rf-18) · Diseño: `docs/testing/CdU27-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioCancelacionCitasImplCdU27Test` | Each use (18), pairwise (PICT: 63 casos, 308 pares), decisiones y MC/DC (12), constructores (5), posible fallo PX-1 (`@Disabled`) | 99 |
+| Servidor | `ControladorCancelacionCitasCdU27Test` | Each use (una por respuesta del servicio), valores límite del formato de fecha, constructor | 8 |
+| Servidor | `RutasCancelacionCitasTest` | Integración con el servidor arrancado | — |
+| Cliente | `ClienteCancelacionCitasHttpCdU27Test` | Each use (9), pairwise (PICT: 30 casos, 52 pares), constructores (3) | 42 |
+| Cliente | `ControladorCancelarCitaImplCdU27Test` | Pairwise (9 de 16), constructores | 11 |
+| Cliente | `VentanaCancelarCitaCdU27Test` | Each use, MC/DC | 8 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Si fallaba guardar el registro de la cancelación, la cita y la solicitud quedaban CANCELADAS sin motivo | ✔ Corregido |
+| PF-2 | El cliente HTTP con datos `null` o código `null` lanzaba `NullPointerException` | ✔ Corregido |
+| PF-3 | Un error inesperado del servicio salía del controlador y el servidor respondía 500 sin mensaje | ✔ Corregido |
+| Integración CdU20 | Una cita `REALIZADA` se podía cancelar (caso SN-DC-07) | ✔ Corregido |
+| Regresión CdU2 | `CitaRepositorioMySqlCdU2Test` usaba `CANCELADA` como estado desconocido; ahora usa `ANULADA` | ✔ Corregido |
+| PX-1 | ¿El límite de 200 caracteres del motivo cuenta los emojis como uno? | ⏸ `@Disabled`, pendiente del equipo |
+
+**Resultado:** primera ejecución 158 correctas y 17 fallidas (PF-1 a PF-3; sin contar la ventana); segunda ejecución, tras las correcciones, todas correctas (1 omitido, PX-1). `mvn verify` → BUILD SUCCESS · servidor 1879 tests · cliente 1404 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 88 % instrucciones / 78 % ramas · cliente 84 % instrucciones / 87 % ramas.
+
+---
+
+### CdU5
+**Notificar (Req2)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu5--notificar-req2) · Diseño: `docs/testing/CdU5-diseno-pruebas.md` · Issue #118
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioNotificacionesImplCdU5Test` | Each use, pairwise (PICT), valores límite, decisiones, MC/DC | 116 (1 deshabilitado) |
+| Servidor | `ControladorNotificacionesCdU5Test` | Each use, decisiones | 13 |
+| Servidor | `NotificacionRepositorioEnMemoriaCdU5Test` | Pairwise, each use, valores límite | 21 |
+| Cliente | `ControladorNotificarImplCdU5Test` | Pairwise, decisiones, MC/DC | 37 |
+| Cliente | `ClienteNotificacionesHttpCdU5Test` | Pairwise, conjetura de errores | 42 |
+| Cliente | `VentanaNotificarCdU5Test` | Pairwise, each use, decisiones | 16 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Si falla guardar, la notificación ya se ha entregado y el usuario puede reenviarla | ⏸ Pendiente del equipo |
+| PF-2 | A igual fecha, NOT-999 aparecía antes que NOT-1000 en el historial | ✔ Corregido |
+| PF-5 | Respuesta `null` o incompleta del servidor → `NullPointerException` | ✔ Corregido |
+| PF-6 | URL del servidor sin `http://` o con espacios → `IllegalArgumentException` | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** servidor 150 tests nuevos, 2 fallan (PF-2); cliente 95, 13 fallan (PF-5 y PF-6).
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1595 tests, 0 fallos · 245 tests nuevos del CdU5 (150 servidor, 95 cliente) · 1 deshabilitado (PF-1) · cobertura: `ServicioNotificacionesImpl`, `ControladorNotificaciones` y `ControladorNotificarImpl` 100 % de líneas y ramas; `ClienteNotificacionesHttp` 95 %; `VentanaNotificar` 89 % de líneas.
+
+---
+
+### CdU20
 
 **Registrar realización de prueba (Req11)** · [PR #109](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/109) · Diseño: `docs/testing/CdU20-diseno-pruebas.md`
 
@@ -385,118 +455,34 @@ JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se g
 
 ---
 
-## CdU27
-**Cancelar cita solicitada (RF-18)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu27--cancelar-cita-solicitada-rf-18) · Diseño: `docs/testing/CdU27-diseno-pruebas.md`
+### CdU26
+**Reprogramar cita (RF-18)** · [Ver implementación](Implementación-por-caso-de-uso#cdu26--reprogramar-cita-rf-18) · Diseño: `docs/testing/CdU26-diseno-pruebas.md`
 
 **Clases de prueba**
-| Módulo | Clase | Técnica | Ejecuciones |
-|---|---|---|---|
-| Servidor | `ServicioCancelacionCitasImplCdU27Test` | Each use (18), pairwise (PICT: 63 casos, 308 pares), decisiones y MC/DC (12), constructores (5), posible fallo PX-1 (`@Disabled`) | 99 |
-| Servidor | `ControladorCancelacionCitasCdU27Test` | Each use (una por respuesta del servicio), valores límite del formato de fecha, constructor | 8 |
-| Servidor | `RutasCancelacionCitasTest` | Integración con el servidor arrancado | — |
-| Cliente | `ClienteCancelacionCitasHttpCdU27Test` | Each use (9), pairwise (PICT: 30 casos, 52 pares), constructores (3) | 42 |
-| Cliente | `ControladorCancelarCitaImplCdU27Test` | Pairwise (9 de 16), constructores | 11 |
-| Cliente | `VentanaCancelarCitaCdU27Test` | Each use, MC/DC | 8 |
+| Módulo | Clase | Técnica |
+|---|---|---|
+| Servidor | `ServicioReprogramacionCitasImplCdU26Test` | Each use, pairwise (PICT), valores límite, decisiones, MC/DC |
+| Servidor | `CitaCdU26Test` | Each use, valores límite |
+| Servidor | `CitaRepositorioEnMemoriaDisenoCdU26Test` | Each use, valores límite (solape) |
+| Servidor | `CitaRepositorioMySqlDisenoCdU26Test` | Each use, conjetura de errores |
+| Servidor | `ControladorReprogramacionCitasCdU26Test` | Each use |
+| Cliente | `ControladorReprogramarCitaImplCdU26Test` | Each use, pairwise |
+| Cliente | `ClienteReprogramacionCitasHttpCdU26Test` | Each use, conjetura de errores |
+| Cliente | `VentanaReprogramarCitaCdU26Test` | Each use, valores límite, conjetura de errores |
 
 **Fallos encontrados**
 | Id | Descripción | Estado |
 |---|---|---|
-| PF-1 | Si fallaba guardar el registro de la cancelación, la cita y la solicitud quedaban CANCELADAS sin motivo | ✔ Corregido |
-| PF-2 | El cliente HTTP con datos `null` o código `null` lanzaba `NullPointerException` | ✔ Corregido |
-| PF-3 | Un error inesperado del servicio salía del controlador y el servidor respondía 500 sin mensaje | ✔ Corregido |
-| Integración CdU20 | Una cita `REALIZADA` se podía cancelar (caso SN-DC-07) | ✔ Corregido |
-| Regresión CdU2 | `CitaRepositorioMySqlCdU2Test` usaba `CANCELADA` como estado desconocido; ahora usa `ANULADA` | ✔ Corregido |
-| PX-1 | ¿El límite de 200 caracteres del motivo cuenta los emojis como uno? | ⏸ `@Disabled`, pendiente del equipo |
+| PX-1 | La ventana aceptaba fechas inexistentes (31/02) | ✔ Corregido |
+| PX-2 | Se aceptaba un motivo con solo caracteres de control | ✔ Corregido |
+| PX-3 | Respuesta vacía del servidor no tratada | ✔ Corregido |
+| PX-4 | URL del servidor sin `http://` no tratada | ✔ Corregido |
+| PX-5 | Desbordamiento con la fecha máxima | ✔ Corregido |
+| PX-6 | El solape excluyendo la propia cita daba resultados distintos en MySQL y en memoria | ✔ Corregido |
+| PX-7 | No hay longitud máxima del motivo | ⏸ `@Disabled`, pendiente del equipo |
+| PX-8 | La hora 24:00 se leía como las 00:00 | ✔ Corregido |
+| Integración CdU27 | Las citas `CANCELADA` bloqueaban el hueco al reprogramar | ✔ Corregido |
 
-**Resultado:** primera ejecución 158 correctas y 17 fallidas (PF-1 a PF-3; sin contar la ventana); segunda ejecución, tras las correcciones, todas correctas (1 omitido, PX-1). `mvn verify` → BUILD SUCCESS · servidor 1879 tests · cliente 1404 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 88 % instrucciones / 78 % ramas · cliente 84 % instrucciones / 87 % ramas.`
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2250 tests (16 omitidos) · cliente 1664 tests · 0 fallos · cobertura: `ServicioReprogramacionCitasImpl`, `ControladorReprogramacionCitas`, `ControladorReprogramarCitaImpl` y `ClienteReprogramacionCitasHttp` 100 % de líneas y ramas; `VentanaReprogramarCita` 89 % de líneas y 92 % de ramas (sin los diálogos).
 
----
-
-## CdU5
-**Notificar (Req2)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu5--notificar-req2) · Diseño: `docs/testing/CdU5-diseno-pruebas.md` · Issue #118
-
-**Clases de prueba**
-| Módulo | Clase | Técnica | Tests |
-|---|---|---|---|
-| Servidor | `ServicioNotificacionesImplCdU5Test` | Each use, pairwise (PICT), valores límite, decisiones, MC/DC | 116 (1 deshabilitado) |
-| Servidor | `ControladorNotificacionesCdU5Test` | Each use, decisiones | 13 |
-| Servidor | `NotificacionRepositorioEnMemoriaCdU5Test` | Pairwise, each use, valores límite | 21 |
-| Cliente | `ControladorNotificarImplCdU5Test` | Pairwise, decisiones, MC/DC | 37 |
-| Cliente | `ClienteNotificacionesHttpCdU5Test` | Pairwise, conjetura de errores | 42 |
-| Cliente | `VentanaNotificarCdU5Test` | Pairwise, each use, decisiones | 16 |
-
-**Fallos encontrados**
-| Id | Descripción | Estado |
-|---|---|---|
-| PF-1 | Si falla guardar, la notificación ya se ha entregado y el usuario puede reenviarla | ⏸ Pendiente del equipo |
-| PF-2 | A igual fecha, NOT-999 aparecía antes que NOT-1000 en el historial | ✔ Corregido |
-| PF-5 | Respuesta `null` o incompleta del servidor → `NullPointerException` | ✔ Corregido |
-| PF-6 | URL del servidor sin `http://` o con espacios → `IllegalArgumentException` | ✔ Corregido |
-
-**Primera ejecución (código sin corregir):** servidor 150 tests nuevos, 2 fallan (PF-2); cliente 95, 13 fallan (PF-5 y PF-6).
-
-**Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1595 tests, 0 fallos · 245 tests nuevos del CdU5 (150 servidor, 95 cliente) · 1 deshabilitado (PF-1) · cobertura: `ServicioNotificacionesImpl`, `ControladorNotificaciones` y `ControladorNotificarImpl` 100 % de líneas y ramas; `ClienteNotificacionesHttp` 95 %; `VentanaNotificar` 89 % de líneas.
-## CdU26 – Reprogramar cita
-
-**Responsable:** Roberto · **Iteración:** 3 · **Rama:** `feature/CdU26-Reprogramar-cita` · **Versión:** servidor 0.16.0-SNAPSHOT · cliente 0.16.0-SNAPSHOT · **Fecha:** 02/12/2026
-
-### 1. Objetivo
-Comprobar que el administrativo puede buscar una cita por código o por DNI y reprogramarla a una nueva fecha y hora con un motivo. También se comprueba que se rechazan los datos inválidos, las citas no reprogramables, las fechas fuera de horario y los huecos ocupados.
-
-### 2. Técnicas aplicadas (T.4)
-| Técnica | Dónde se aplica |
-|---|---|
-| Clases de equivalencia | Motivo, código de cita, fecha y hora, estado de la cita, texto de búsqueda |
-| Valores límite (pesada) | Fecha ahora / ahora ± 1, horario 08:00, 19:30, 19:31 y 20:00, fecha máxima |
-| Valores límite (ligera) | Solape entre citas (justo antes, justo después y encima) |
-| Conjetura de errores | Motivo con solo espacios o caracteres de control, 31/02, 24:00, respuesta vacía, URL sin `http://` |
-| Each use | Cubrir cada valor de cada parámetro al menos una vez |
-| Pairwise (IPO, PICT) | Modelos `CdU26-SR`, `CdU26-VA`, `CdU26-CA` y `CdU26-MS` |
-| Cobertura de decisiones y MC/DC | Validaciones de `ServicioReprogramacionCitasImpl` |
-
-**Diseño de pruebas:** `docs/testing/CdU26-diseno-pruebas.md` (600 casos identificados).
-
-### 3. Clases de prueba
-| Módulo | Clase | Qué prueba |
-|---|---|---|
-| servidor | `ServicioReprogramacionCitasImplCdU26Test` | Validaciones, estados, horario, solape y reprogramación |
-| servidor | `CitaCdU26Test` | `reprogramar`, historial y constantes de horario |
-| servidor | `CitaRepositorioEnMemoriaDisenoCdU26Test` | `existeSolapamiento` y `actualizar` en memoria |
-| servidor | `CitaRepositorioMySqlDisenoCdU26Test` | Lo mismo en MySQL (con Mockito) |
-| servidor | `ControladorReprogramacionCitasCdU26Test` | Rutas, códigos 200 / 400 / 500 y mensajes |
-| cliente | `ControladorReprogramarCitaImplCdU26Test` | Flujo de buscar y reprogramar, y errores |
-| cliente | `ClienteReprogramacionCitasHttpCdU26Test` | Peticiones HTTP, JSON y errores de comunicación |
-| cliente | `VentanaReprogramarCitaCdU26Test` | Lectura y validación de fecha, hora y motivo en la ventana |
-
-### 4. Defectos encontrados
-| ID | Descripción | Estado |
-|---|---|---|
-| PX-1 | La ventana aceptaba fechas inexistentes (31/02) | Corregido |
-| PX-2 | Se aceptaba un motivo con solo caracteres de control | Corregido |
-| PX-3 | Una respuesta vacía del servidor no daba error de comunicación | Corregido |
-| PX-4 | Una URL del servidor sin `http://` fallaba | Corregido |
-| PX-5 | Desbordamiento con la fecha máxima | Corregido |
-| PX-6 | El solape excluyendo la propia cita daba resultados distintos en MySQL y en memoria | Corregido |
-| PX-7 | No hay longitud máxima para el motivo | Pendiente del equipo (`@Disabled`) |
-| PX-8 | La hora 24:00 se aceptaba como 00:00 | Corregido |
-| — | Al integrar el CdU27, las citas canceladas bloqueaban la reprogramación | Corregido |
-
-### 5. Cobertura (JaCoCo)
-| Clase | Líneas | Ramas |
-|---|---|---|
-| `ServicioReprogramacionCitasImpl` | 100 % | 100 % |
-| `ControladorReprogramacionCitas` / `ControladorReprogramarCitaImpl` | 100 % | 100 % |
-| `ClienteReprogramacionCitasHttp` | 100 % | 100 % |
-| `VentanaReprogramarCita` | 89 % | 92 % |
-
-Lo que falta en la ventana son los diálogos de JavaFX, que no se ejecutan en los tests.
-
-### 6. Resultado
-`mvn verify` → **BUILD SUCCESS**
-- Servidor: 2.250 tests (16 omitidos)
-- Cliente: 1.664 tests
-
-Son los totales del proyecto después del merge con develop (CdU20 y CdU27), no solo los del CdU26.
-
-### 7. Conclusión
-El CdU26 cumple el RF-18 en la parte de reprogramación. Queda pendiente el PX-7, que se decidirá con el equipo. Además, hay que tener en cuenta que las rutas del CdU26 tienen que registrarse antes que las del CdU20, porque `GET /citas/{idCita}` también encaja con `/citas/busqueda`.
+**Nota:** `RutasReprogramacionCitas` se registra antes que `RutasRealizacionPrueba` (CdU20), porque `GET /citas/{idCita}` también encaja con `/citas/busqueda`.
