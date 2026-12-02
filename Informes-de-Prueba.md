@@ -408,4 +408,31 @@ JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se g
 | Regresión CdU2 | `CitaRepositorioMySqlCdU2Test` usaba `CANCELADA` como estado desconocido; ahora usa `ANULADA` | ✔ Corregido |
 | PX-1 | ¿El límite de 200 caracteres del motivo cuenta los emojis como uno? | ⏸ `@Disabled`, pendiente del equipo |
 
-**Resultado:** primera ejecución 158 correctas y 17 fallidas (PF-1 a PF-3; sin contar la ventana); segunda ejecución, tras las correcciones, todas correctas (1 omitido, PX-1). `mvn verify` → BUILD SUCCESS · servidor 1879 tests · cliente 1404 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 88 % instrucciones / 78 % ramas · cliente 84 % instrucciones / 87 % ramas.
+**Resultado:** primera ejecución 158 correctas y 17 fallidas (PF-1 a PF-3; sin contar la ventana); segunda ejecución, tras las correcciones, todas correctas (1 omitido, PX-1). `mvn verify` → BUILD SUCCESS · servidor 1879 tests · cliente 1404 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 88 % instrucciones / 78 % ramas · cliente 84 % instrucciones / 87 % ramas.`
+
+---
+
+## CdU5
+**Notificar (Req2)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu5--notificar-req2) · Diseño: `docs/testing/CdU5-diseno-pruebas.md` · Issue #118
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioNotificacionesImplCdU5Test` | Each use, pairwise (PICT), valores límite, decisiones, MC/DC | 116 (1 deshabilitado) |
+| Servidor | `ControladorNotificacionesCdU5Test` | Each use, decisiones | 13 |
+| Servidor | `NotificacionRepositorioEnMemoriaCdU5Test` | Pairwise, each use, valores límite | 21 |
+| Cliente | `ControladorNotificarImplCdU5Test` | Pairwise, decisiones, MC/DC | 37 |
+| Cliente | `ClienteNotificacionesHttpCdU5Test` | Pairwise, conjetura de errores | 42 |
+| Cliente | `VentanaNotificarCdU5Test` | Pairwise, each use, decisiones | 16 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Si falla guardar, la notificación ya se ha entregado y el usuario puede reenviarla | ⏸ Pendiente del equipo |
+| PF-2 | A igual fecha, NOT-999 aparecía antes que NOT-1000 en el historial | ✔ Corregido |
+| PF-5 | Respuesta `null` o incompleta del servidor → `NullPointerException` | ✔ Corregido |
+| PF-6 | URL del servidor sin `http://` o con espacios → `IllegalArgumentException` | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** servidor 150 tests nuevos, 2 fallan (PF-2); cliente 95, 13 fallan (PF-5 y PF-6).
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1595 tests, 0 fallos · 245 tests nuevos del CdU5 (150 servidor, 95 cliente) · 1 deshabilitado (PF-1) · cobertura: `ServicioNotificacionesImpl`, `ControladorNotificaciones` y `ControladorNotificarImpl` 100 % de líneas y ramas; `ClienteNotificacionesHttp` 95 %; `VentanaNotificar` 89 % de líneas.
