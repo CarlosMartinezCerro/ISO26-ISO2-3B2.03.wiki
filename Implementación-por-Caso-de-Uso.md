@@ -1747,7 +1747,7 @@ El paciente cancela una de sus citas indicando el motivo. Se aplican las mismas 
   - Servidor: `ServicioCancelacionCitasPacienteImplCdU4Test`, `ControladorCancelacionCitasPacienteCdU4Test`, `RutasCancelacionCitasPacienteTest` (integración).
   - Cliente: `ClienteCancelacionCitasPacienteHttpCdU4Test`, `ControladorCancelarCitaPacienteImplCdU4Test`, `VentanaCancelarCitaPacienteCdU4Test`.
 - **Fallos encontrados:** ninguno.
-- **Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4 · cobertura: servidor 90 % · cliente 87 %
 - **Informe completo:** página «Informes de prueba».
 
 ### 6. Esfuerzo
