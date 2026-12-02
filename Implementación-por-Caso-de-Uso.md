@@ -1267,3 +1267,31 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 Las rutas se encuentran en `RutasCitas.java` y `RutasCambioCitas.java`; la lógica de negocio, en `ServicioCambioCitasImpl.java`.
 
+### CdU3 — Solicitar cambio de cita
+
+**Alcance:** pruebas unitarias de `solicitarCambio` y `cargarCitas`. Para `cargarCitas` se verificó solo la lógica nueva de validación, filtrado y presentación; no se repitieron las pruebas de la consulta reutilizada.
+
+**Técnicas:** clases de equivalencia (*each use*), *pairwise* con semillas PICT, valores límite, conjetura de errores, constructores y decisiones/MC/DC. Se usaron dobles para aislar dependencias y un reloj fijo para los casos temporales.
+
+**Casos CdU3 por clase:**
+
+| Módulo | Clase de test | Casos |
+|---|---|---:|
+| Servidor | `ServicioCambioCitasImplCdU3Test.java` | 35 |
+| Servidor | `SolicitudCambioCitaRepositorioEnMemoriaCdU3Test.java` | 4 |
+| Servidor | `SolicitudCambioCitaRepositorioMySqlCdU3Test.java` | 7 |
+| Servidor | `ControladorCambioCitasCdU3Test.java` | 17 |
+| Cliente | `ClienteCambioCitasHttpCdU3Test.java` | 21 |
+| Cliente | `ControladorSolicitarCambioCitaImplCdU3Test.java` | 34 |
+| Cliente | `VentanaSolicitarCambioCitaCdU3Test.java` | 21 |
+| **Total CdU3** | **7 clases** | **139** |
+
+**Fallos:** PX-1, que conservaba la cita anterior al actualizar la lista de la ventana, se corrigió poniendo a `null` el valor del `ComboBox`; su prueba de regresión pasa. También se corrigió el matcher del mock en `CitaRepositorioMySqlCdU01Test.java` para que coincidiera con la consulta SQL actual. No quedan PX pendientes.
+
+**Resultado de `mvn verify`:** PASS. Servidor: 1.318 tests, 0 fallos, 0 errores y 10 omitidos. Cliente: 1.175 tests, 0 fallos, 0 errores y 0 omitidos. Los 139 tests CdU3 pasan.
+
+**Cobertura:** se ejecutaron los casos diseñados para las unidades incluidas y sus técnicas. No hay porcentaje JaCoCo disponible: no se generaron `jacoco.exec` ni `jacoco.xml`, así que no se informa cobertura de líneas o ramas.
+
+**Dudas de especificación pendientes, no defectos PX:** plazo mínimo/máximo de la propuesta; si el límite de 500 caracteres del motivo es requisito funcional; autenticación/autorización para personal administrativo; y estados de cita permitidos en futuras ampliaciones.
+
+
