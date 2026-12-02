@@ -1228,9 +1228,26 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 **Modelo de diseño**
 
+  **Cliente**
+
+<img width="2444" height="1124" alt="Diagrama Clases It3 Cliente" src="https://github.com/user-attachments/assets/4025c4f4-7291-47d8-a41c-6689d924a5f2" />
+
+  **Servidor**
+
+<img width="1913" height="1514" alt="Diagrama Clases It3 Servidor" src="https://github.com/user-attachments/assets/0df4cf2d-c597-4559-b34c-21f8db4db0d2" />
+
+
 **Diagrama de secuencia**
 
+  **Cargar citas**
+  (Solo está representado la secuencia de lo añadido, lo reutilizado no se representa)
 
+<img width="1629" height="800" alt="Diagrama Secuencia It3 Cargar citas" src="https://github.com/user-attachments/assets/d19dee7e-45d1-44d1-a167-166c56e60b8e" />
+
+  **Solicitar cambio**
+  (Una vez están las citas cargadas)
+
+<img width="2303" height="1147" alt="Diagrama Secuencia It3 Solicitar cambio" src="https://github.com/user-attachments/assets/0de75fbb-bbe8-4b07-bb8d-d11d3991ab8a" />
 
 ### 4. Implementación
 
