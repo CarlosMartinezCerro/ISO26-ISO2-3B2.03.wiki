@@ -25,6 +25,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | ___ | ✔ BUILD SUCCESS |
 | [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
+| [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
 ---
 
 ## CdU22
@@ -340,3 +341,42 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 **Primera ejecución (código sin corregir):** servidor 187 tests nuevos, 10 fallan (PF-1); cliente 104, 20 fallan (PF-4, PF-5 y PF-6).
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1203 tests, 0 fallos · 291 tests nuevos del CdU19 (187 servidor, 104 cliente) · 13 casos deshabilitados (PF-2 y PF-3) · cobertura: métodos del CdU19 en `ServicioImagenesImpl`, `ControladorImagenes`, `ControladorConsultarImagenImpl` y `ClienteConsultaImagenesHttp` 100 % de líneas y ramas; `VentanaConsultarImagen` 94 % de líneas.
+
+---
+
+## CdU20
+
+**Registrar realización de prueba (Req11)** · [PR #109](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/109) · Diseño: `docs/testing/CdU20-diseno-pruebas.md`
+
+Se aplicaron clases de equivalencia, valores límite ligeros, conjetura de errores, each use y pairwise. Para las combinaciones pairwise se utilizaron modelos PICT y sus correspondientes semillas. Las pruebas se implementaron con JUnit 5 (`@Nested`, `@ParameterizedTest` y `@CsvFileSource`), Mockito y dobles manuales. Se separaron las pruebas unitarias de las pruebas de integración HTTP con servidor local.
+
+**Clases de prueba**
+
+| Módulo   | Clase                                    | Técnica                                                                      |
+| -------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
+| Servidor | `ServicioRealizacionPruebaImplCdU20Test` | Each use, pairwise, clases de equivalencia, conjetura de errores             |
+| Servidor | `CitaRepositorioEnMemoriaCdU20Test`      | Each use, conjetura de errores                                               |
+| Servidor | `CitaRepositorioMySqlCdU20Test`          | Each use, conjetura de errores (dobles JDBC)                                 |
+| Servidor | `RutasRealizacionPruebaCdU20Test`        | Integración HTTP, each use, conjetura de errores                             |
+| Cliente  | `ControladorRealizarPruebaImplCdU20Test` | Each use, conjetura de errores                                               |
+| Cliente  | `ClienteRealizacionPruebaHttpCdU20Test`  | Each use, pairwise, valores límite, conjetura de errores e integración HTTP  |
+| Cliente  | `VentanaRealizarPruebaCdU20Test`         | Each use                                                                     |
+
+El controlador del servidor se excluyó de las pruebas unitarias porque sus operaciones se limitan a delegar en el servicio. Su comportamiento queda cubierto indirectamente mediante las pruebas de integración de las rutas HTTP.
+
+**Fallos encontrados**
+
+No se documentan identificadores PF/PX específicos de CdU20 en el diseño de pruebas. En la ejecución final de CI no se registraron fallos ni errores.
+
+**Resultado:** `mvn clean verify` → BUILD SUCCESS · servidor: 1.822 tests (0 fallos, 0 errores, 13 omitidos) · cliente: 798 tests (0 fallos, 0 errores, 0 omitidos).
+
+JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se generó una advertencia, con un 42 % de cobertura global de líneas. Este porcentaje corresponde al módulo completo, no exclusivamente a las clases de CdU20.
+
+**Nota sobre las pruebas de interfaz:** en GitHub Actions, `VentanaRealizarPruebaCdU20Test` no llegó a ejecutar casos (`Tests run: 0`) al no disponer el entorno de CI de una interfaz gráfica. Por tanto, el resultado satisfactorio del pipeline no acredita la ejecución de esas pruebas JavaFX.
+
+**Observaciones de alcance y diseño:**
+
+* Solo se permite registrar la realización de citas en estado `ASIGNADA` o `CONFIRMADA`. El estado `REPROGRAMADA` queda pendiente de integrar CdU26.
+* Las incidencias son opcionales. La especificación no establece límites de longitud ni reglas adicionales de validación, por lo que no se inventan.
+* Las instalaciones MySQL existentes deben incorporar la nueva tabla `realizacion_prueba`.
+* El diseño deja anotada una diferencia entre repositorios: el repositorio en memoria no comprueba que la cita recibida tenga estado `REALIZADA`, mientras que el repositorio MySQL sí lo exige. Queda pendiente decidir si debe unificarse ese contrato.
