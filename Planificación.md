@@ -14,16 +14,18 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 ## 1. Resumen general
 Según la planificación PUD. Coste calculado a 20 €/hora.
 
-| Fase | Iteración | Esfuerzo (h) | Coste (€) | Duración (días) |
-|---|---|---|---|---|
-| Elaboración | Iteración 1 | 136 | 2.720 | 4 |
-| Elaboración | Iteración 2 | 108 | 2.160 | 3 |
-| Construcción | Iteración 3 | 96 | 1.920 | 3 |
-| Construcción | Iteración 4 | 135 | 2.700 | 5 |
-| Construcción | Iteración 5 | 104 | 2.080 | 4 |
-| Construcción | Iteración 6 | 139 | 2.780 | 4 |
-| Construcción | Iteración 7 | 50 | 1.000 | 2 |
-| Total | | 768 | 15.360 | 25 |
+| Fase | Iteración | Esfuerzo (h) | Coste (€) | Duración (días) | Agenda |
+|---|---|---|---|---|---|
+| Inicio | Iteración 0 | 480 | 1.000 | 10 | 23/10/2026 |
+| Elaboración | Iteración 1 | 136 | 2.720 | 4 | 09/11/2026 |
+| Elaboración | Iteración 2 | 108 | 2.160 | 3 | 13/11/2026 |
+| Construcción | Iteración 3 | 96 | 1.920 | 3 | 18/11/2026 |
+| Construcción | Iteración 4 | 135 | 2.700 | 5 | 23/11/2026 |
+| Construcción | Iteración 5 | 104 | 2.080 | 4 | 30/11/2026 |
+| Construcción | Iteración 6 | 139 | 2.780 | 4 | 4/12/2026 |
+| Construcción | Iteración 7 | 50 | 1.000 | 2 | 10/12/2026 |
+| Transición | Iteración 8 | 256 | 2.000 | 2 | 14/12/2026 |
+| Total | 1504 | 18.360 | 37 | 15/12/2026 |
 
 Fase de elaboración: 244 horas. Coste: 4.880 €. Duración: 7 días.
 Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
