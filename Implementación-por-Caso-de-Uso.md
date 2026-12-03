@@ -1839,6 +1839,8 @@ Esfuerzo: 11 horas. Coste: 220 €.
   - Se reutiliza `ErrorComunicacionException` del paquete `solicitud`; no se añade otra excepción de comunicación.
   - `AplicacionCliente` incorpora la opción de menú y conecta las implementaciones mediante sus interfaces.
 
+---
+
 ## CdU14 – Consultar estado de solicitudes y agenda (RF-10)
 
 **Responsable:** Roberto · **Iteración:** 4 (construcción) · **Versión del módulo:** servidor 0.20.0-SNAPSHOT · cliente 0.20.0-SNAPSHOT · **Prioridad:** 3 · **Rama:** `feature/CdU14-Consultar-estado-solicitudes-agenda` · **Issue:** #___
@@ -1881,7 +1883,8 @@ El médico consulta el estado de sus solicitudes de pruebas y la agenda de reali
 
 **Modelo de análisis**
 
-<img width="1568" height="687" alt="image" src="https://github.com/user-attachments/assets/f2aabbb1-ca28-43e8-a9e9-6e339fe176f4" />
+<img width="1568" height="687" alt="CdU14-analisis" src="https://github.com/user-attachments/assets/f2aabbb1-ca28-43e8-a9e9-6e339fe176f4" />
+
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
 - **Paquetes:** `cita` (modelo, compartido con los casos de uso de citas), `controlador`, `vista`. Reutiliza el bloque `prueba` del CdU13.
@@ -1896,10 +1899,12 @@ El médico consulta el estado de sus solicitudes de pruebas y la agenda de reali
 
 **Modelo de diseño**
 
-<img width="1164" height="1036" alt="image" src="https://github.com/user-attachments/assets/08fc02ee-0c7c-42ec-aebf-64fc28648140" />
+<img width="1164" height="1036" alt="CdU14-diseno" src="https://github.com/user-attachments/assets/08fc02ee-0c7c-42ec-aebf-64fc28648140" />
+
 **Diagrama de secuencia**
 
-<img width="1208" height="980" alt="image" src="https://github.com/user-attachments/assets/ba28b050-b5d6-4c19-a9f4-3a4cce1486a7" />
+<img width="1208" height="980" alt="CdU14-secuencia" src="https://github.com/user-attachments/assets/ba28b050-b5d6-4c19-a9f4-3a4cce1486a7" />
+
 ### 4. Implementación
 - **Servidor:**
   - `cita/`: `ServicioConsultaEstado`, `ServicioConsultaEstadoImpl`, `SolicitudMedico`, `ResultadoConsultaSolicitudes`, `ResultadoConsultaAgenda`, `DatosConsultaInvalidosException`. Cambios: `CitaRepositorio.buscarEntreFechas` (en memoria y MySQL).
@@ -1932,63 +1937,3 @@ El médico consulta el estado de sus solicitudes de pruebas y la agenda de reali
 Esfuerzo: 18 horas. Coste: 360 €.
 
 ---
-
-Sustituye cada <!-- FOTO: ... --> arrastrando su PNG al editor de la wiki, y rellena los números de Issue y PR.
-
-2. Informes de pruebas
-
-Resumen. Añade esta tabla debajo de la de la Iteración 3:
-
-markdown
-**Iteración 4**
-| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
-|---|---|---|---|---|---|---|
-| [CdU14](#cdu14) | 8 (+1 de integración) | 1 | 1 | 0 | servicio y controladores 100 % | ✔ BUILD SUCCESS |
-
-Sección. Pégala al final de la página:
-
-markdown
----
-
-# Iteración 4
-
-### CdU14
-**Consultar estado de solicitudes y agenda (RF-10)** · [Ver implementación](Implementación-por-caso-de-uso#cdu14--consultar-estado-de-solicitudes-y-agenda-rf-10) · Diseño: `docs/testing/CdU14-diseno-pruebas.md`
-
-**Clases de prueba**
-| Módulo | Clase | Técnica |
-|---|---|---|
-| Servidor | `ServicioConsultaEstadoImplCdU14Test` | Each use, pairwise, decisiones, MC/DC, valores límite (variante pesada) |
-| Servidor | `CitaRepositorioEnMemoriaCdU14Test` | Pairwise, valores límite (variante pesada), MC/DC |
-| Servidor | `CitaRepositorioMySqlCdU14Test` | Each use, conjetura de errores |
-| Servidor | `SolicitudSeguimientoRepositorioEnMemoriaCdU14Test` | Pairwise |
-| Servidor | `ControladorConsultaEstadoCdU14Test` | Each use, valores límite |
-| Servidor | `RutasConsultaEstadoTest` | Integración, conjetura de errores |
-| Cliente | `ControladorConsultarEstadoImplCdU14Test` | Each use, pairwise, decisiones, MC/DC |
-| Cliente | `ClienteConsultaEstadoHttpCdU14Test` | Each use, pairwise, conjetura de errores |
-| Cliente | `VentanaConsultarEstadoCdU14Test` | Each use, pairwise, valores límite, MC/DC |
-
-**Fallos encontrados**
-| Id | Descripción | Estado |
-|---|---|---|
-| PX-1 | La agenda en MySQL enviaba fechas erróneas con las fechas extremas (`LocalDate.MIN` y `MAX`) y salía vacía | ✔ Corregido |
-
-**Primera ejecución (código sin corregir):** 317 tests nuevos del CdU14, 2 fallan (PX-1).
-
-**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2.776 tests (17 omitidos, de otros casos de uso) · cliente 2.128 tests · 317 tests del CdU14 · cobertura: `ServicioConsultaEstadoImpl`, `ControladorConsultaEstado` y `ControladorConsultarEstadoImpl` 100 % de líneas y ramas; `ClienteConsultaEstadoHttp` 94 % de líneas; `VentanaConsultarEstado` 90 % de líneas.
-3. Imputaciones
-markdown
-## Iteración 4
-
-**Esfuerzo previsto**
-
-| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
-|---|---|---|---|---|---|---|---|---|---|
-| Req8 | CdU14 | Consultar estado solicitudes y agenda | 3 | 2 | 3 | 4 | 5 | 4 | 18 |
-
-
-**Esfuerzo real**
-
-| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
-|---|---|---|---|---|---|---|---|---|---|
-| Req8 | CdU14 | Consultar estado solicitudes y ag
