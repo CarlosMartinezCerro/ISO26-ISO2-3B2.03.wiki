@@ -1807,6 +1807,11 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | `ServicioSolicitudes` / `ServicioSolicitudSeguimiento` | Control | Consultar y actualizar las solicitudes de cada tipo. |
 | `ResumenSolicitud` | Entidad | Representar ambos tipos de solicitud con un formato uniforme. |
 
+**Modelo de Análisis**
+
+<img width="1354" height="342" alt="Diagrama Analisis It4" src="https://github.com/user-attachments/assets/5e073279-c10d-4626-a16d-6b26540b5915" />
+
+
 ### 3. Diseño
 
 - **Arquitectura:** cliente-servidor, MVC en el cliente, JavaFX, API REST con Javalin y JSON/Jackson.
@@ -1819,6 +1824,20 @@ Esfuerzo: 11 horas. Coste: 220 €.
 - **Prioridad de seguimiento:** se modifica la solicitud padre, por lo que el cambio afecta al plan completo.
 - **Persistencia:** se reutilizan los repositorios existentes; no se modifica el esquema.
 - **Clases reutilizadas:** Se `ServicioListaEspera` delega la búsqueda y el actualizado de solicitudes a las clases ya existentes `ServicioSoliitudes` y `ServicioSolicitudSeguimiento.
+
+**Diagrama de clases**
+  
+  **Cliente**
+
+<img width="1535" height="1462" alt="Diagrama Clases It4 Cliente" src="https://github.com/user-attachments/assets/1274da33-4759-4547-a9c5-a7a9040a5df8" />
+
+  **Servidor**
+
+<img width="1765" height="1882" alt="Diagrama Clases It4 Servidor" src="https://github.com/user-attachments/assets/a0969646-9d20-4c7f-a255-ab5b4ed30e94" />
+
+**Diagrama de Secuencia**
+
+<img width="2146" height="2289" alt="Diagrama Secuencia It4" src="https://github.com/user-attachments/assets/077c9976-b332-4139-90ec-a0bba9a6f260" />
 
 
 ### 4. Implementación
