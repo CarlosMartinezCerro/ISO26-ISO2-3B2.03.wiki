@@ -89,3 +89,18 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req11 | CdU20 | Registrar realización de prueba | 2 | 0,5 | 1 | 1,5 | 3 | 2 | 8 |
 | Req2 | CdU3 | Solicitar cambio de cita | 2 | 2 | 1,5 | 2 | 1 | 2 | 10,5 |
 | Req2 | CdU4 | Cancelar cita | 2 | 0,5 | 1 | 1 | 2,5 | 2,5 | 7,5 |
+
+## Iteración 4
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req8 | CdU14 | Consultar estado solicitudes y agenda | 3 | 2 | 3 | 4 | 5 | 4 | 18 |
+
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req8 | CdU14 | Consultar estado solicitudes y agenda | 3 | 0,5 | 1,5 | 1,5 | 3 | 4,5 | 11 |
