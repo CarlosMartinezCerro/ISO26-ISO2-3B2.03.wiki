@@ -30,6 +30,19 @@ Según la planificación PUD. Coste calculado a 20 €/hora.
 Fase de elaboración: 244 horas. Coste: 4.880 €. Duración: 7 días.
 Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 
+**Calendario:**
+
+| Mes | L | M | X | J | V | S | D |
+|---|---|---|---|---|---|---|---|
+| Octubre | 19 | 20 | 21 | 22 | 23 It0 | 24 | 25 |
+| | 26 It0 | 27 It0 | 28 It0 | 29 It0 | 30 It0 | 31 | 1 |
+| Noviembre | 2 FIESTA | 3 It0 | 4 It0 | 5 It0 | 6 It0 | 7 | 8 |
+| | 9 It1 | 10 It1 | 11 It1 | 12 It1 | 13 It2 | 14 | 15 |
+| | 16 It2 | 17 It2 | 18 It3 | 19 It3 | 20 It3 | 21 | 22 |
+| | 23 It4 | 24 It4 | 25 It4 | 26 It4 | 27 It4 | 28 | 29 |
+| Diciembre | 30 It5 | 1 It5 | 2 It5 | 3 It5 | 4 It6 | 5 | 6 |
+| | 7 It6 | 8 It6 | 9 It6 | 10 It7 | 11 It7 | 12 | 13 |
+| | 14 It8 | 15 It8 | 16 | 17 | 18 | 19 | 20 |
 
 ## 2. Asignación de casos de uso por persona
 
