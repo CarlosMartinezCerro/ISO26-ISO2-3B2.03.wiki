@@ -1757,3 +1757,84 @@ El paciente cancela una de sus citas indicando el motivo. Se aplican las mismas 
 
 Esfuerzo: 11 horas. Coste: 220 €.
 
+---
+
+# Iteración 4
+
+| Caso de Uso | Responsable |
+|---|---|
+| CU29 - Gestionar lista de espera | Carlos |
+
+---
+
+## CU29 – Gestionar lista de espera (RF-20)
+
+**Responsable:** Carlos · **Iteración:** 4 · **Fase:** Construcción · **Versión:**  · **Prioridad:** 3 · **Rama:** `feature/CU29-gestionar-lista-espera` · **Issue:** #127
+
+### 1. Requisitos
+
+- **Requisito:** RF-20: El sistema debe permitir al personal administrativo gestionar listas de espera, prioridades y huecos de agenda.
+- **Precondiciones:**
+  - El servidor está disponible.
+  - El usuario se ha autentifiado como personal administrativo.
+- **Flujo principal:**
+  1. El cliente pide al servidor las solicitudes pendientes con `GET /solicitudes/pendientes`.
+  2. Se muetra un listado con resumenes de solicitudes tanto de pruebas de diagnóstico como de seguimiento.
+  3. El personal administrativo selecciona una solicitud.
+  4. El personal administrativo selecciona una nueva prioridad.
+  5. Se envía al servidor la nueva prioridad con `POST /solicitudes/prioridad`.
+  6. El servidor hace el cambio persistente
+
+- **Flujos alternativos:**
+  - A1. La prioridad elegida coincide con la actual o no se ha elegido una solicitud o una nueva prioridad: no se envía petición y se informa al usuario.
+  - A2. La solicitud no existe o los datos son inválidos: se informa del error.
+  - A3. El servidor no está disponible: el cliente informa del error de conexión.
+
+- **Postcondiciones:** si la operación se acepta, la prioridad de la solicitud queda actualizada; la lista se recarga.
+- **Reglas de validación:**
+  - Son obligatorios el tipo de solicitud, el identificador y la nueva prioridad.
+  - Si la prioridad no cambia, no se escribe en el repositorio.
+
+### 2. Análisis
+
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| `VentantaGestionarListaEspera` | Interfaz | Mostrar solicitudes, leer la selección y comunicar resultados. |
+| `ControladorGestionarListaEspera` | Control | Coordinar la carga, selección, cambio de prioridad desde el cliente y comunicación con servidor |
+| `ControladorListaEspera` | Control | Invocar el servicio y traducir errores a resultados para la API. |
+| `ServicioListaEspera` | Control | Definir la consulta unificada y el cambio de prioridad. |
+| `ServicioSolicitudes` / `ServicioSolicitudSeguimiento` | Control | Consultar y actualizar las solicitudes de cada tipo. |
+| `ResumenSolicitud` | Entidad | Representar ambos tipos de solicitud con un formato uniforme. |
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor, MVC en el cliente, JavaFX, API REST con Javalin y JSON/Jackson.
+- **Modelo uniforme:** `ResumenSolicitud` incluye tipo, identificador, DNI, tipo de prueba y prioridad. `TipoSolicitud` distingue `DIAGNOSTICA` y `SEGUIMIENTO`.
+- **API REST:**
+  - `GET /solicitudes/resumenes` → `200` con la lista unificada.
+  - `POST /solicitudes/prioridad` → `200` si se actualiza; `400` ante datos inválidos o solicitud inexistente; `500` si no se puede guardar.
+- **Comunicación por interfaces:** `ClienteListaEspera`, `VistaGestionarListaEspera` y `ServicioListaEspera`. Las implementaciones se conectan por constructor.
+- **Reglas de la lista:** las solicitudes diagnósticas deben estar `PENDIENTE`; un seguimiento aparece si alguna repetición está `PENDIENTE_CITA`. El orden es prioridad → tipo → identificador.
+- **Prioridad de seguimiento:** se modifica la solicitud padre, por lo que el cambio afecta al plan completo.
+- **Persistencia:** se reutilizan los repositorios existentes; no se modifica el esquema.
+- **Clases reutilizadas:** Se `ServicioListaEspera` delega la búsqueda y el actualizado de solicitudes a las clases ya existentes `ServicioSoliitudes` y `ServicioSolicitudSeguimiento.
+
+
+### 4. Implementación
+
+- **Servidor:**
+  - `ServicioListaEsperaImpl` implementa `ServicioListaEspera` y coordina los servicios de solicitudes y seguimientos.
+  - `RutasListaEspera` implementa `Rutas`; `ControladorListaEspera` adapta el servicio al contrato HTTP.
+  - **Interfaces y funcionalidades extendidas en componentes reutilizados:**
+    - `ServicioSolicitudes` amplía su contrato con `listarSolicitudesPendientes()` y `setPrioridad(...)`; `ServicioSolicitudesImpl` implementa ambas operaciones.
+    - `ServicioSolicitudSeguimiento` incorpora esas operaciones para seguimientos; `ServicioSolicitudSeguimientoImpl` filtra los planes con repeticiones pendientes y actualiza la prioridad.
+    - `SolicitudSeguimientoRepositorio` añade `buscarTodas()` para permitir el filtrado de seguimientos pendientes; lo implementa `SolicitudSeguimientoRepositorioEnMemoria`.
+    - Las entidades reutilizadas `SolicitudPrueba` y `SolicitudSeguimiento` añaden `conPrioridad(...)`, que genera la entidad actualizada sin mutar la original.
+  - `Servidor` comparte las instancias de los servicios con los casos de uso existentes y registra las nuevas rutas.
+
+- **Cliente:**
+  - `ClienteListaEsperaHttp` implementa `ClienteListaEspera`.
+  - `VentanaGestionarListaEspera` implementa `VistaGestionarListaEspera`; `ControladorGestionarListaEsperaImpl` implementa `ControladorGestionarListaEspera`.
+  - Se reutiliza `ErrorComunicacionException` del paquete `solicitud`; no se añade otra excepción de comunicación.
+  - `AplicacionCliente` incorpora la opción de menú y conecta las implementaciones mediante sus interfaces.
+
