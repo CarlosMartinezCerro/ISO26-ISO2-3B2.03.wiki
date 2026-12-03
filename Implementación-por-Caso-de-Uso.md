@@ -1839,6 +1839,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 
 <img width="2146" height="2289" alt="Diagrama Secuencia It4" src="https://github.com/user-attachments/assets/077c9976-b332-4139-90ec-a0bba9a6f260" />
 
+No se incluye el flujo a partir de `ServicioSolicitud` y `ServicioSolicitudSeguimiento` porque son clases reutilizadas.
 
 ### 4. Implementación
 
