@@ -1881,8 +1881,7 @@ El médico consulta el estado de sus solicitudes de pruebas y la agenda de reali
 
 **Modelo de análisis**
 
-<!-- FOTO: CdU14-modelo-analisis.png -->
-
+<img width="1568" height="687" alt="image" src="https://github.com/user-attachments/assets/f2aabbb1-ca28-43e8-a9e9-6e339fe176f4" />
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
 - **Paquetes:** `cita` (modelo, compartido con los casos de uso de citas), `controlador`, `vista`. Reutiliza el bloque `prueba` del CdU13.
@@ -1897,12 +1896,10 @@ El médico consulta el estado de sus solicitudes de pruebas y la agenda de reali
 
 **Modelo de diseño**
 
-<!-- FOTO: CdU14-modelo-diseno.png -->
-
+<img width="1164" height="1036" alt="image" src="https://github.com/user-attachments/assets/08fc02ee-0c7c-42ec-aebf-64fc28648140" />
 **Diagrama de secuencia**
 
-<!-- FOTO: CdU14-diagrama-secuencia.png -->
-
+<img width="1208" height="980" alt="image" src="https://github.com/user-attachments/assets/ba28b050-b5d6-4c19-a9f4-3a4cce1486a7" />
 ### 4. Implementación
 - **Servidor:**
   - `cita/`: `ServicioConsultaEstado`, `ServicioConsultaEstadoImpl`, `SolicitudMedico`, `ResultadoConsultaSolicitudes`, `ResultadoConsultaAgenda`, `DatosConsultaInvalidosException`. Cambios: `CitaRepositorio.buscarEntreFechas` (en memoria y MySQL).
