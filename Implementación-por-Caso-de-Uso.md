@@ -1764,6 +1764,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | Caso de Uso | Responsable |
 |---|---|
 | CU29 - Gestionar lista de espera | Carlos |
+| CdU14 – Consultar estado de solicitudes y agenda | Roberto |
 
 ---
 
@@ -1838,3 +1839,159 @@ Esfuerzo: 11 horas. Coste: 220 €.
   - Se reutiliza `ErrorComunicacionException` del paquete `solicitud`; no se añade otra excepción de comunicación.
   - `AplicacionCliente` incorpora la opción de menú y conecta las implementaciones mediante sus interfaces.
 
+## CdU14 – Consultar estado de solicitudes y agenda (RF-10)
+
+**Responsable:** Roberto · **Iteración:** 4 (construcción) · **Versión del módulo:** servidor 0.20.0-SNAPSHOT · cliente 0.20.0-SNAPSHOT · **Prioridad:** 3 · **Rama:** `feature/CdU14-Consultar-estado-solicitudes-agenda` · **Issue:** #___
+
+El médico consulta el estado de sus solicitudes de pruebas y la agenda de realización de un periodo. Es solo de consulta: no cambia ningún dato.
+
+### 1. Requisitos
+- **RF-10:** «El sistema debe permitir a los médicos consultar el estado de sus solicitudes y de las agendas de realización disponibles.»
+- **Actor:** médico
+- **Precondiciones:** el médico está registrado (`RegistroMedicos`).
+- **Flujo principal (solicitudes):**
+  1. El médico abre «CdU14 · Consultar estado y agenda», escribe su DNI, elige un estado (o «Todos») y pulsa «Consultar solicitudes».
+  2. El cliente envía `GET /medicos/{dniMedico}/solicitudes?estado=`.
+  3. El servidor comprueba que el DNI es de un médico y devuelve sus solicitudes con su estado, ordenadas por fecha prevista.
+  4. El cliente las muestra en una tabla.
+- **Flujo principal (agenda):**
+  1. El médico escribe las fechas desde y hasta (dd/mm/aaaa) y pulsa «Consultar agenda».
+  2. El cliente envía `GET /agenda?desde=&hasta=`.
+  3. El servidor devuelve las citas `ASIGNADA` y `CONFIRMADA` de ese periodo, ordenadas por fecha y hora.
+  4. El cliente las muestra en una tabla.
+- **Flujos alternativos:**
+  - DNI vacío, fecha vacía o mal escrita (31/02), o «hasta» anterior a «desde» → el cliente avisa sin llamar al servidor.
+  - El DNI no es de un médico → se rechaza con un mensaje.
+  - Sin resultados → tabla vacía y un aviso informativo.
+  - Falla la base de datos → mensaje genérico, sin detalles internos.
+  - No hay conexión o la respuesta no es válida → error de comunicación.
+- **Postcondiciones:** no cambia ningún dato.
+- **Reglas de validación:** DNI obligatorio y de un médico; las dos fechas son obligatorias y «hasta» debe ser igual o posterior a «desde». La agenda puede empezar en el pasado y no se filtra por médico (D-019).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaConsultarEstado | Interfaz (boundary) | Recoger el DNI, el estado y las fechas, y mostrar las dos tablas |
+| ControladorConsultarEstado (cliente) | Control | Validar lo que puede, enviar las consultas y decidir qué muestra la vista |
+| ControladorConsultaEstado (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioConsultaEstado | Control | Comprobar el médico, resumir las solicitudes y filtrar la agenda |
+| SolicitudSeguimientoRepositorio (CdU13) | Entidad | Buscar las solicitudes de seguimiento del médico |
+| RegistroMedicos (CdU13) | Entidad | Saber si un DNI es de un médico |
+| CitaRepositorio / Cita | Entidad | Buscar las citas entre dos fechas |
+
+**Modelo de análisis**
+
+<!-- FOTO: CdU14-modelo-analisis.png -->
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `cita` (modelo, compartido con los casos de uso de citas), `controlador`, `vista`. Reutiliza el bloque `prueba` del CdU13.
+- **API REST:**
+  - `GET /medicos/{dniMedico}/solicitudes?estado=` → **200** con `{"correcto", "mensaje", "solicitudes"}`, **400** si se rechaza, **500** si falla la base de datos.
+  - `GET /agenda?desde=aaaa-mm-dd&hasta=aaaa-mm-dd` → **200** con `{"correcto", "mensaje", "citas"}`, **400** si se rechaza, **500** si falla la base de datos.
+- **Comunicación por interfaces:** `ServicioConsultaEstado`, `SolicitudSeguimientoRepositorio`, `CitaRepositorio`, `RegistroMedicos`, `ClienteConsultaEstado`, `ControladorConsultarEstado`, `VistaConsultarEstado`.
+- **Decisiones:**
+  - D-019: solo se muestran las solicitudes de seguimiento (CdU13), una por repetición (PENDIENTE_CITA → PENDIENTE, CITADA → CITADA). Las diagnósticas del CdU12 no guardan el médico; queda un `TODO(CdU12)`. No se cambia el esquema.
+  - Lista blanca de estados en la agenda (`ASIGNADA`, `CONFIRMADA`), como en el CdU26.
+- **Integración:** en `Servidor.main` el repositorio de seguimientos se crea una sola vez y lo comparten el CdU13, el CdU11 y el CdU14. Las rutas no empiezan por `/citas/`, así que no dependen del orden de registro respecto al CdU20.
+
+**Modelo de diseño**
+
+<!-- FOTO: CdU14-modelo-diseno.png -->
+
+**Diagrama de secuencia**
+
+<!-- FOTO: CdU14-diagrama-secuencia.png -->
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `ServicioConsultaEstado`, `ServicioConsultaEstadoImpl`, `SolicitudMedico`, `ResultadoConsultaSolicitudes`, `ResultadoConsultaAgenda`, `DatosConsultaInvalidosException`. Cambios: `CitaRepositorio.buscarEntreFechas` (en memoria y MySQL).
+  - `prueba/`: `SolicitudSeguimientoRepositorio.buscarPorMedico` (en memoria).
+  - `controlador/`: `ControladorConsultaEstado`, `RutasConsultaEstado`.
+- **Cliente:**
+  - `cita/`: `ClienteConsultaEstado`, `ClienteConsultaEstadoHttp`, `SolicitudMedico`, `ResultadoConsultaSolicitudes`, `ResultadoConsultaAgenda`.
+  - `controlador/`: `ControladorConsultarEstado`, `ControladorConsultarEstadoImpl`.
+  - `vista/`: `VistaConsultarEstado`, `VentanaConsultarEstado` (JavaFX), arrancada desde `AplicacionCliente` (botón «CdU14 · Consultar estado y agenda»).
+- **Rama y PR:** `feature/CdU14-Consultar-estado-solicitudes-agenda` · PR #___
+- **Versión del módulo:** servidor 0.20.0-SNAPSHOT · cliente 0.20.0-SNAPSHOT
+- **Datos de prueba:** médicos ficticios `00000001R` y `00000002W`, pacientes `FICTICIO-001`…
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada en las fechas de la agenda, ligera en el DNI y en las fechas de la ventana) y conjetura de errores, combinadas con each use y pairwise (algoritmo IPO, modelos PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU14-diseno-pruebas.md` (411 casos, 306 implementados), más los modelos PICT `CdU14-SS`, `CdU14-SA`, `CdU14-CS`, `CdU14-CA` y `CdU14-HS`.
+- **Clases de prueba:**
+  - Servidor: `ServicioConsultaEstadoImplCdU14Test`, `CitaRepositorioEnMemoriaCdU14Test`, `CitaRepositorioMySqlCdU14Test`, `SolicitudSeguimientoRepositorioEnMemoriaCdU14Test`, `ControladorConsultaEstadoCdU14Test` y `RutasConsultaEstadoTest` (integración).
+  - Cliente: `ControladorConsultarEstadoImplCdU14Test`, `ClienteConsultaEstadoHttpCdU14Test`, `VentanaConsultarEstadoCdU14Test`.
+- **Fallos encontrados:** PX-1 (la agenda en MySQL enviaba fechas erróneas con `LocalDate.MIN` y `MAX`), corregido.
+- **Cobertura:** servicio y controladores 100 % de líneas y ramas; cliente HTTP 94 % / 100 %; ventana 90 % / 86 % (sin los diálogos).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2.776 tests (17 omitidos, de otros casos de uso) · cliente 2.128 tests · 317 tests del CdU14.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 5 | 4 | 18 |
+
+Esfuerzo: 18 horas. Coste: 360 €.
+
+---
+
+Sustituye cada <!-- FOTO: ... --> arrastrando su PNG al editor de la wiki, y rellena los números de Issue y PR.
+
+2. Informes de pruebas
+
+Resumen. Añade esta tabla debajo de la de la Iteración 3:
+
+markdown
+**Iteración 4**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
+| [CdU14](#cdu14) | 8 (+1 de integración) | 1 | 1 | 0 | servicio y controladores 100 % | ✔ BUILD SUCCESS |
+
+Sección. Pégala al final de la página:
+
+markdown
+---
+
+# Iteración 4
+
+### CdU14
+**Consultar estado de solicitudes y agenda (RF-10)** · [Ver implementación](Implementación-por-caso-de-uso#cdu14--consultar-estado-de-solicitudes-y-agenda-rf-10) · Diseño: `docs/testing/CdU14-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica |
+|---|---|---|
+| Servidor | `ServicioConsultaEstadoImplCdU14Test` | Each use, pairwise, decisiones, MC/DC, valores límite (variante pesada) |
+| Servidor | `CitaRepositorioEnMemoriaCdU14Test` | Pairwise, valores límite (variante pesada), MC/DC |
+| Servidor | `CitaRepositorioMySqlCdU14Test` | Each use, conjetura de errores |
+| Servidor | `SolicitudSeguimientoRepositorioEnMemoriaCdU14Test` | Pairwise |
+| Servidor | `ControladorConsultaEstadoCdU14Test` | Each use, valores límite |
+| Servidor | `RutasConsultaEstadoTest` | Integración, conjetura de errores |
+| Cliente | `ControladorConsultarEstadoImplCdU14Test` | Each use, pairwise, decisiones, MC/DC |
+| Cliente | `ClienteConsultaEstadoHttpCdU14Test` | Each use, pairwise, conjetura de errores |
+| Cliente | `VentanaConsultarEstadoCdU14Test` | Each use, pairwise, valores límite, MC/DC |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | La agenda en MySQL enviaba fechas erróneas con las fechas extremas (`LocalDate.MIN` y `MAX`) y salía vacía | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** 317 tests nuevos del CdU14, 2 fallan (PX-1).
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2.776 tests (17 omitidos, de otros casos de uso) · cliente 2.128 tests · 317 tests del CdU14 · cobertura: `ServicioConsultaEstadoImpl`, `ControladorConsultaEstado` y `ControladorConsultarEstadoImpl` 100 % de líneas y ramas; `ClienteConsultaEstadoHttp` 94 % de líneas; `VentanaConsultarEstado` 90 % de líneas.
+3. Imputaciones
+markdown
+## Iteración 4
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req8 | CdU14 | Consultar estado solicitudes y agenda | 3 | 2 | 3 | 4 | 5 | 4 | 18 |
+
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req8 | CdU14 | Consultar estado solicitudes y ag
