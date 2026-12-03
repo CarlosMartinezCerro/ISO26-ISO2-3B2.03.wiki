@@ -1839,6 +1839,32 @@ Esfuerzo: 11 horas. Coste: 220 €.
   - Se reutiliza `ErrorComunicacionException` del paquete `solicitud`; no se añade otra excepción de comunicación.
   - `AplicacionCliente` incorpora la opción de menú y conecta las implementaciones mediante sus interfaces.
 
+### 5. Pruebas
+
+Se diseñaron y ejecutaron **46 casos unitarios JUnit 5** para el CdU29: 26 en servidor y 20 en cliente. Se aplicaron pruebas de **each use**, **pairwise**, clases de equivalencia y conjeturas de errores, incluyendo entradas nulas o en blanco, solicitudes inexistentes y respuestas HTTP vacías, mal formadas o fallidas. La vista JavaFX también se probó en su hilo de aplicación.
+
+| Módulo | Clase de prueba | Casos | Fallos |
+|---|---|---:|---:|
+| Servidor | `ControladorListaEsperaCdU29Test` | 6 | 0 |
+| Servidor | `ServicioSolicitudSeguimientoCdU29Test` | 5 | 0 |
+| Servidor | `ServicioListaEsperaImplCdU29Test` | 11 | 0 |
+| Servidor | `ServicioSolicitudesCdU29Test` | 4 | 0 |
+| Cliente | `ControladorGestionarListaEsperaImplCdU29Test` | 9 | 0 |
+| Cliente | `ClienteListaEsperaHttpCdU29Test` | 10 | 0 |
+| Cliente | `VentanaGestionarListaEsperaCdU29Test` | 1 | 0 |
+
+**Fallos encontrados:** no se identificaron defectos de producción; no hay fallos PX corregidos ni pendientes. Durante la preparación se corrigieron errores en los propios tests antes de la ejecución final.
+
+**Resultado de `mvn verify`:** `BUILD SUCCESS`. Servidor: 2655 tests, 0 fallos, 0 errores y 17 omitidos. Cliente: 1978 tests, 0 fallos y 0 errores.
+
+### 6. Esfuerzo 
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 5 | 7 | 8 | 7 | 30 |
+
+Esfuerzo: 30 horas. Coste: 600 €.
+
 ---
 
 ## CdU14 – Consultar estado de solicitudes y agenda (RF-10)
