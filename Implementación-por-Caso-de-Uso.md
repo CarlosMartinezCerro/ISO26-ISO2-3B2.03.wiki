@@ -2102,7 +2102,7 @@ Esfuerzo: 18 horas. Coste: 360 €.
 
 *Servidor*
 
-<img width="20642" height="7822" alt="Class Diagram3" src="https://github.com/user-attachments/assets/030bd808-11fd-4bf1-beda-900103a992d7" />
+El diagrama es demasiado grande para introducirlo en una imagen
 
 
 **Diagrama de secuencia**
