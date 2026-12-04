@@ -2219,7 +2219,7 @@ El desarrollo se realizó en la rama `feature/CU15-gestionar-estado-de-solicitud
 
 **Modelo de análisis**
 
-<!-- arrastra aquí CdU28-analisis.png y borra height="…" de la etiqueta <img> -->
+<img width="2735" alt="CdU28-analisis" src="https://github.com/user-attachments/assets/461fbccd-a42c-4738-91d3-fb9ced0e391b" />
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
@@ -2233,15 +2233,15 @@ El desarrollo se realizó en la rama `feature/CU15-gestionar-estado-de-solicitud
 
 **Cliente**
 
-<!-- arrastra aquí CdU28-diseno-cliente.png y borra height="…" -->
+<img width="2195" alt="CdU28-diseno-cliente" src="https://github.com/user-attachments/assets/67f45bf1-c366-4771-8168-ee7b4aac1fff" />
 
 **Servidor**
 
-<!-- arrastra aquí CdU28-diseno-servidor.png y borra height="…" -->
+<img width="2463" alt="CdU28-diseno-servidor" src="https://github.com/user-attachments/assets/4807d471-3d31-40b0-a883-bb7f38a98c8a" />
 
 **Diagrama de secuencia (guardar la agenda)**
 
-<!-- arrastra aquí CdU28-secuencia.png y borra height="…" -->
+<img width="3001" alt="CdU28-secuencia" src="https://github.com/user-attachments/assets/82145e1f-e0fe-44d0-9acc-9d06ed2b4696" />
 
 ### 4. Implementación
 - **Servidor:**
