@@ -2156,3 +2156,133 @@ El diagrama es demasiado grande para introducirlo en una imagen
 
 
 El desarrollo se realizó en la rama `feature/CU15-gestionar-estado-de-solicitudes-y-agenda`, creada desde `develop`, y se integró mediante la pull request #135.
+
+
+---
+
+
+<!-- 1) En la tabla de «# Iteración 4» añade esta fila (si no existe la tabla, créala como la de la Iteración 3): -->
+| CdU28 – Gestionar agenda médico | Lucas |
+
+<!-- 2) Pega todo lo de abajo al final de la página, empezando por la línea --- -->
+
+---
+
+## CdU28 – Gestionar agenda médico (RF-19)
+
+**Responsable:** Lucas · **Iteración:** 4 · **Fase:** Construcción · **Versión del módulo:** servidor 0.22.0-SNAPSHOT · cliente 0.22.0-SNAPSHOT · **Prioridad:** 3 · **Rama:** `feature/CdU28-gestionar-agenda-medico` · **PR:** #[141] · **Issues:** #138 (#139 servidor, #140 cliente)
+
+### Índice
+1. Requisitos (descripción, actores, flujos).
+2. Análisis.
+3. Diseño (modelo de diseño y diagrama de secuencia).
+4. Implementación.
+5. Pruebas.
+6. Esfuerzo.
+
+### 1. Requisitos
+- **RF-19:** «El sistema debe permitir al personal administrativo gestionar las agendas de los médicos para cada día.»
+- **Descripción:** el personal administrativo define para un médico y un día su franja de trabajo (hora de inicio y de fin) y la sala; puede consultarla con las citas que caen dentro, modificarla o cerrarla (D-021).
+- **Actor:** personal administrativo.
+- **Precondiciones:** el médico está registrado (`RegistroMedicos`, CdU13). Para modificar o cerrar, el día no ha pasado.
+- **Flujo principal (definir):**
+  1. El administrativo abre «CdU28 · Gestionar agenda médico», escribe el DNI del médico, el día (dd/mm/aaaa), la hora de inicio, la de fin y la sala, y pulsa «Guardar agenda».
+  2. El cliente envía `PUT /medicos/{dni}/agenda/{aaaa-mm-dd}` con `{"horaInicio","horaFin","sala"}`.
+  3. El servidor comprueba que es médico, que el día no ha pasado, que la franja está entre las 08:00 y las 20:00 en tramos de 30 min, la sala, que ningún otro médico tiene esa sala solapada ese día y, si ya había agenda, que no deja fuera citas asignadas o confirmadas.
+  4. Guarda la agenda y devuelve la agenda con las citas que ya caen en ella.
+  5. El cliente muestra la agenda, la tabla de citas y el mensaje de confirmación.
+- **Flujos alternativos:**
+  - A1. Consultar: «Consultar agenda» (`GET`) muestra la franja, la sala y las citas no canceladas, ordenadas por hora. Se pueden consultar días pasados.
+  - A2. Cerrar: «Cerrar agenda del día» pide confirmación y envía `DELETE`. No se puede cerrar si tiene citas asignadas o confirmadas.
+  - A3. Falta algún dato o la fecha no es válida → el cliente avisa sin llamar al servidor; si llega así al servidor, responde 400.
+  - A4. No es médico → 403. No tiene agenda ese día → 404. Otro médico tiene la sala solapada, o la nueva franja deja fuera citas → 409.
+  - A5. Falla el servidor o no responde → mensaje de error sin detalles internos.
+- **Postcondiciones:** el médico tiene (o deja de tener) agenda ese día; las citas no cambian.
+- **Reglas de validación:** DNI obligatorio (sin espacios, en mayúsculas); fecha `aaaa-mm-dd` y no pasada para definir y cerrar; horas `HH:mm`, inicio < fin, entre 08:00 y 20:00 y en tramos de 30 min; sala obligatoria de 50 caracteres como máximo.
+
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Personal administrativo |
+| Precondiciones | El médico está registrado; el día no ha pasado (para definir o cerrar). |
+| Postcondiciones | Agenda guardada, modificada o cerrada; las citas no cambian. |
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaGestionarAgenda | Interfaz (boundary) | Recoger médico, día, franja y sala; mostrar la agenda y sus citas |
+| ControladorGestionarAgenda (cliente) | Control | Enviar la consulta, el guardado o el cierre y decidir qué muestra la vista |
+| ControladorAgendaMedico (servidor) | Control | Leer fecha y horas y traducir el resultado o los errores en un código HTTP y un mensaje |
+| ServicioAgendaMedico | Control | Validar, comprobar solapamientos y citas, y guardar, consultar o cerrar la agenda |
+| AgendaMedico | Entidad | Médico, día, franja y sala |
+| Cita (CdU25) | Entidad | Las citas que caen dentro de la agenda |
+| RegistroMedicos (CdU13) | Entidad | Saber si un DNI es de un médico |
+
+**Modelo de análisis**
+
+<!-- arrastra aquí CdU28-analisis.png y borra height="…" de la etiqueta <img> -->
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `cita` (modelo, junto a las citas del CdU25), `prueba` (`RegistroMedicos`), `controlador`, `vista`.
+- **API REST:** `GET`, `PUT` y `DELETE /medicos/{dniMedico}/agenda/{fecha}` → **200**, **400**, **403**, **404**, **409** o **500**, siempre con `{"correcto","mensaje","agenda","citas"}` (como el CdU15, D-020).
+- **Comunicación por interfaces:** `ServicioAgendaMedico`, `AgendaMedicoRepositorio`, `CitaRepositorio`, `RegistroMedicos`, `ClienteAgendaMedico`, `ControladorGestionarAgenda`, `VistaGestionarAgenda`.
+- **Reutilización y decisiones (D-021):** horario y duración de la cita del CdU26 (`Cita.HORA_APERTURA`, `HORA_CIERRE`, `DURACION`, `FueraDeHorarioException`), `CitaRepositorio.buscarEntreFechas` del CdU14, `RegistroMedicos` y `UsuarioNoMedicoException` del CdU13, `CitaPaciente` del CdU1 en el cliente. El reloj se inyecta (`Clock`) para probar el límite «hoy».
+- **Persistencia:** las agendas, en memoria (`AgendaMedicoRepositorioEnMemoria`); las citas, en MySQL o en memoria (D-010), las mismas que el resto de casos de uso.
+
+**Modelo de diseño**
+
+**Cliente**
+
+<!-- arrastra aquí CdU28-diseno-cliente.png y borra height="…" -->
+
+**Servidor**
+
+<!-- arrastra aquí CdU28-diseno-servidor.png y borra height="…" -->
+
+**Diagrama de secuencia (guardar la agenda)**
+
+<!-- arrastra aquí CdU28-secuencia.png y borra height="…" -->
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/`: `AgendaMedico`, `AgendaDia`, `AgendaMedicoRepositorio`, `AgendaMedicoRepositorioEnMemoria`, `ServicioAgendaMedico`, `ServicioAgendaMedicoImpl`, `DatosAgendaMedico`, `ResultadoAgendaMedico`, `DatosAgendaInvalidosException`, `AgendaNoEncontradaException`, `AgendaEnConflictoException`.
+  - `controlador/`: `ControladorAgendaMedico`, `RutasAgendaMedico`.
+  - `Servidor`: registra las rutas con el mismo repositorio de citas que el resto de casos de uso.
+- **Cliente:**
+  - `cita/`: `ClienteAgendaMedico`, `ClienteAgendaMedicoHttp`, `AgendaMedico`, `DatosAgendaMedico`, `ResultadoAgendaMedico`.
+  - `controlador/`: `ControladorGestionarAgenda`, `ControladorGestionarAgendaImpl`.
+  - `vista/`: `VistaGestionarAgenda`, `VentanaGestionarAgenda` (JavaFX), con el botón «CdU28 · Gestionar agenda médico» en `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU28-gestionar-agenda-medico` · PR #[141] · decisión D-021.
+- **Versión del módulo:** servidor 0.22.0-SNAPSHOT · cliente 0.22.0-SNAPSHOT
+- **Datos de prueba:** médicos `00000001R` y `00000002W`, sala `SALA-1` (ficticios).
+
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | Modelo | `ServicioAgendaMedicoImpl` y `AgendaMedico` (`contiene`, `seSolapaCon`) |
+| Servidor | Controlador | Lee fecha y horas y traduce los errores en 400/403/404/409/500 |
+| Servidor | Ruta | `GET`, `PUT` y `DELETE /medicos/{dniMedico}/agenda/{fecha}` |
+| Servidor | Pruebas | Unitarias, T.4 y de rutas |
+| Cliente | Pantalla | Formulario y tabla de citas (JavaFX) |
+| Cliente | Controlador | Consulta, guarda y cierra (con confirmación) |
+| Cliente | Cliente HTTP | Envía las tres peticiones |
+| Cliente | Pruebas | Cliente HTTP, controlador y ventana |
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU28-diseno-pruebas.md`, más los modelos PICT `CdU28-SD` y `CdU28-HA`.
+- **Clases de prueba:**
+  - Servidor: `ServicioAgendaMedicoImplCdU28Test`, `AgendaMedicoCdU28Test`, `ControladorAgendaMedicoCdU28Test` y la prueba de integración `RutasAgendaMedicoTest`.
+  - Cliente: `ClienteAgendaMedicoHttpCdU28Test`, `ControladorGestionarAgendaImplCdU28Test`, `VentanaGestionarAgendaCdU28Test`.
+- **Fallos encontrados:** PF-1, en la prueba de integración de rutas (esperaba la hora `09:00` y el servidor envía `09:00:00`); se corrigió la prueba, el código estaba bien. **Pendientes del equipo:** PX-1 (dos guardados a la vez de agendas solapadas), PX-2 (guardar las agendas en MySQL), PX-3 (que el CdU25 y el CdU26 comprueben la agenda de la sala).
+- **Cobertura:** servidor 90 % de instrucciones y 81 % de ramas; cliente 87 % de instrucciones y 88 % de ramas (proyecto completo).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 2964 tests · cliente 2234 tests · 0 fallos · 236 casos del CdU28 + 4 de integración.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 6 | 8 | 9 | 8 | 34 |
+
+Esfuerzo previsto: 34 horas. Coste: 680 €.
+
+El desarrollo se hace en la rama `feature/CdU28-gestionar-agenda-medico`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
