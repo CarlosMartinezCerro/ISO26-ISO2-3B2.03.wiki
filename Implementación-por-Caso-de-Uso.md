@@ -2068,7 +2068,8 @@ Esfuerzo: 18 horas. Coste: 360 €.
 
 **Modelo de análisis**
 
-![CdU15-analisis](___)
+<img width="1436" height="312" alt="image" src="https://github.com/user-attachments/assets/df3a093e-5706-4a13-8c9b-dd6dfd94dd19" />
+
 
 ### 3. Diseño
 
