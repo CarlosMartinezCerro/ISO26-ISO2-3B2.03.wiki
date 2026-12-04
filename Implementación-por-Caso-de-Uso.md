@@ -1765,6 +1765,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 |---|---|
 | CU29 - Gestionar lista de espera | Carlos |
 | CdU14 – Consultar estado de solicitudes y agenda | Roberto |
+| CdU15 – Gestionar estado de solicitudes y agenda | David |
 
 ---
 
@@ -1983,3 +1984,171 @@ El médico consulta el estado de sus solicitudes de pruebas y la agenda de reali
 Esfuerzo: 18 horas. Coste: 360 €.
 
 ---
+
+## CdU15
+
+**Gestionar estado de solicitudes y agenda (RF-10)** · [PR #135](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/135) · Diseño: `docs/testing/CdU15-diseno-pruebas.md`
+
+## CdU15 – Gestionar estado de solicitudes y agenda (RF-10)
+
+**Responsable:** David  
+**Iteración:** 4 (fase de construcción)  
+**Versión:** 0.21.0-SNAPSHOT  
+**Prioridad:** 3  
+**Requisito:** RF-10  
+**Rama:** `feature/CU15-gestionar-estado-de-solicitudes-y-agenda`  
+**Issue:** #130 (#132 servidor, #133 cliente)  
+**PR:** [#135](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/135) (integrada en `develop`)
+
+### 1. Requisitos
+
+**RF-10:** el sistema debe permitir al médico gestionar sus propias solicitudes y consultar su estado y agenda, permitiendo cancelar aquellas solicitudes que todavía estén pendientes de cita.
+
+**Actor:** médico.
+
+**Precondiciones:** el médico está registrado en `RegistroMedicos` y dispone de su DNI. La solicitud existe y pertenece al médico. Para solicitudes diagnósticas, su estado debe ser `PENDIENTE`. Para solicitudes de seguimiento, la repetición seleccionada debe estar en estado `PENDIENTE_CITA`. La autenticación completa del médico queda fuera del alcance de este caso de uso.
+
+**Flujo principal:**
+
+1. El médico accede a «CdU14 · Consultar estado» desde el menú principal, reutilizando la ventana de consulta del CdU14.
+2. El cliente consulta y muestra las solicitudes del médico.
+3. El médico selecciona una solicitud pendiente de cita.
+4. El cliente habilita la acción «Cancelar solicitud seleccionada» y solicita confirmación antes de realizar la operación.
+5. El controlador identifica si la solicitud seleccionada es diagnóstica o corresponde a una repetición de seguimiento.
+6. Para una solicitud diagnóstica, el cliente envía `POST /medicos/{dniMedico}/solicitudes/{idSolicitud}/cancelacion`.
+7. Para una repetición de seguimiento, el cliente envía `POST /medicos/{dniMedico}/seguimientos/{idSeguimiento}/repeticiones/{idRepeticion}/cancelacion`.
+8. El servidor comprueba que el médico está registrado, que la solicitud le pertenece y que su estado permite la cancelación.
+9. Si se trata de una solicitud diagnóstica, el servidor cambia su estado de `PENDIENTE` a `CANCELADA`. Si se trata de una repetición de seguimiento, cambia únicamente la repetición seleccionada de `PENDIENTE_CITA` a `CANCELADA`.
+10. El servidor conserva el registro y devuelve la confirmación de la operación.
+11. El cliente muestra el resultado y actualiza el listado de solicitudes.
+
+**Flujos alternativos:**
+
+- No se proporciona el DNI del médico o algún identificador obligatorio está vacío → se rechaza la operación con un error de validación.
+- El DNI no corresponde a un médico registrado → el servidor responde 403.
+- La solicitud o el seguimiento no existen, o no se encuentra la repetición indicada → el servidor responde 404.
+- La solicitud pertenece a otro médico o no tiene un propietario conocido → el servidor responde 403.
+- La solicitud está en estado `CITADA` o `CANCELADA`, o la repetición no está en `PENDIENTE_CITA` → el servidor responde 409.
+- La petición contiene datos inválidos → el servidor responde 400.
+- Falla la persistencia o se produce un error interno → el servidor responde 500 sin comunicar una cancelación satisfactoria.
+- No hay conexión, la respuesta está vacía o mal formada, o el servidor devuelve un resultado incorrecto → el cliente muestra un error y conserva el listado sin presentar la operación como completada.
+- El médico no confirma la cancelación → no se envía ninguna petición.
+
+**Postcondiciones:** la solicitud diagnóstica o repetición seleccionada queda en estado `CANCELADA`, conservando su información histórica. Las demás repeticiones y la solicitud de seguimiento completa permanecen sin cambios. Tras una cancelación correcta, el cliente actualiza el listado.
+
+**Reglas de validación:**
+
+- Solo se cancelan solicitudes propias y pendientes de cita.
+- El médico debe estar registrado en `RegistroMedicos`.
+- Las solicitudes diagnósticas solo permiten la transición `PENDIENTE → CANCELADA`.
+- Las repeticiones de seguimiento solo permiten la transición `PENDIENTE_CITA → CANCELADA`.
+- Una repetición se cancela de forma independiente, sin modificar las demás.
+- Las solicitudes canceladas no se eliminan físicamente.
+- Los registros históricos cuyo médico responsable no se conoce permanecen sin propietario (`dni_medico = NULL`).
+- La cancelación no modifica citas existentes, prioridades ni agendas.
+
+**Fuera de alcance:** modificación de prioridades de la lista de espera (CdU29), asignación de citas (CdU25), reprogramación o cancelación de citas (CdU26, CdU27 y CdU4), modificación de horarios o disponibilidad de agendas e implementación de autenticación completa.
+
+### 2. Análisis
+
+| Clase de análisis                | Tipo                    | Responsabilidad                                                                  |
+| -------------------------------- | ----------------------- | -------------------------------------------------------------------------------- |
+| VentanaConsultarEstado           | Interfaz (boundary)     | Mostrar las solicitudes y permitir iniciar la cancelación de una solicitud seleccionada |
+| ControladorGestionarSolicitudes  | Control                 | Comprobar el estado, solicitar confirmación y coordinar la operación de cancelación |
+| ClienteGestionSolicitudes        | Control                 | Definir las operaciones de comunicación con el servidor                          |
+| ClienteGestionSolicitudesHttp    | Control                 | Enviar las peticiones HTTP de cancelación y tratar las respuestas                |
+| ControladorGestionSolicitudes    | Control                 | Recibir las peticiones y delegar la operación en el servicio                     |
+| ServicioGestionSolicitudes       | Control                 | Validar médico, propiedad, existencia y estado, y ejecutar la cancelación        |
+| SolicitudPrueba                  | Entidad                 | Representar una solicitud diagnóstica y su estado                                |
+| SolicitudSeguimiento             | Entidad                 | Representar una solicitud de seguimiento y sus repeticiones                      |
+| RepeticionSeguimiento            | Entidad                 | Representar una repetición individual y su estado                                |
+| SolicitudRepositorio             | Entidad                 | Consultar solicitudes diagnósticas y cancelar las pendientes                     |
+| SolicitudSeguimientoRepositorio  | Entidad                 | Consultar y guardar las solicitudes de seguimiento                               |
+| RegistroMedicos                  | Servicio de validación  | Comprobar que el DNI corresponde a un médico registrado                          |
+
+**Modelo de análisis**
+
+![CdU15-analisis](___)
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia MySQL para las solicitudes diagnósticas y repositorio en memoria para las solicitudes de seguimiento, según la implementación existente (D-010).
+- **Paquetes:** `solicitud`, `prueba`, `cita`, `controlador` y `vista`, reutilizando los bloques funcionales existentes.
+- **API REST:**
+  * `POST /medicos/{dniMedico}/solicitudes/{idSolicitud}/cancelacion` → **200** si se cancela la solicitud diagnóstica, **400** si los datos son inválidos, **403** si el médico no está autorizado o la solicitud es ajena, **404** si no existe la solicitud, **409** si su estado no permite cancelarla y **500** si se produce un error interno o de persistencia.
+  * `POST /medicos/{dniMedico}/seguimientos/{idSeguimiento}/repeticiones/{idRepeticion}/cancelacion` → **200** si se cancela la repetición, **400** si los datos son inválidos, **403** si el médico no está autorizado o el seguimiento es ajeno, **404** si no existe el seguimiento o la repetición, **409** si el estado no permite cancelarla y **500** si se produce un error interno o de persistencia.
+  * Las respuestas se devuelven en JSON mediante `ResultadoGestionSolicitudes`, con el indicador de éxito y el mensaje correspondiente.
+- **Comunicación por interfaces:** `ServicioGestionSolicitudes`, `SolicitudRepositorio`, `SolicitudSeguimientoRepositorio`, `ClienteGestionSolicitudes`, `ControladorGestionarSolicitudes` y `VistaGestionarSolicitudes`.
+- **Persistencia:**
+  * En solicitudes diagnósticas se incorpora `dni_medico` a la tabla `solicitud`, permitiendo valores `NULL` para conservar los registros históricos cuyo propietario no se conoce.
+  * El repositorio MySQL realiza una actualización condicional que verifica el identificador, el médico propietario y el estado pendiente antes de cambiar el estado a `CANCELADA`.
+  * El repositorio en memoria aplica la misma condición de propiedad y estado para las solicitudes diagnósticas.
+  * Para las solicitudes de seguimiento se reutiliza el repositorio en memoria existente. La operación actualiza únicamente la repetición seleccionada y conserva las restantes.
+  * Las repeticiones canceladas se mantienen en el historial, pero dejan de contar como pendientes y no determinan la siguiente fecha prevista.
+  * Las instalaciones MySQL existentes deben aplicar la migración:
+
+    ```sql
+    ALTER TABLE solicitud ADD COLUMN dni_medico VARCHAR(255) NULL;
+    ```
+- **Validación y seguridad:** se reutiliza `RegistroMedicos` para comprobar que el DNI corresponde a un médico registrado y para verificar la propiedad de la solicitud. Esta comprobación no sustituye a un sistema de autenticación completo.
+- **Reutilización:** se emplean `SolicitudSeguimiento`, `RepeticionSeguimiento` y `RegistroMedicos` del CdU13, y se amplían los modelos y servicios de solicitudes diagnósticas del CdU12. La consulta y la interfaz se integran en el CdU14 sin crear una segunda ventana.
+
+**Modelo de diseño**
+
+*Cliente*
+
+![CdU15-diseno-cliente](___)
+
+*Servidor*
+
+![CdU15-diseno-servidor](___)
+
+**Diagrama de secuencia**
+
+![CdU15-secuencia](___)
+
+### 4. Implementación
+
+- **Servidor:**
+  * `solicitud/`: `ServicioGestionSolicitudes`, `ServicioGestionSolicitudesImpl`, `ResultadoGestionSolicitudes` y las excepciones específicas para datos inválidos, médico no autorizado, solicitud ajena, recurso inexistente y estado no cancelable.
+  * `solicitud/`: adaptación de `SolicitudPrueba`, `DatosSolicitudPrueba`, `SolicitudRepositorio`, `SolicitudRepositorioEnMemoria`, `SolicitudRepositorioMySql` y `ServicioSolicitudesImpl` para asociar las nuevas solicitudes diagnósticas con el médico responsable.
+  * `prueba/`: incorporación del estado `CANCELADA` en `EstadoRepeticionSeguimiento` y adaptación de `RepeticionSeguimiento` y `ServicioConsultaSeguimientoImpl`.
+  * `controlador/`: `ControladorGestionSolicitudes` y `RutasGestionSolicitudes`, con las dos operaciones REST de cancelación.
+  * `schema.sql`: incorporación de la columna `dni_medico` a la tabla `solicitud`. Las bases de datos MySQL existentes deben aplicar manualmente la migración documentada.
+  * Las solicitudes de seguimiento continúan utilizando `SolicitudSeguimientoRepositorioEnMemoria`; no se incorpora un repositorio MySQL nuevo para este tipo de solicitudes.
+- **Cliente:**
+  * `solicitud/`: `ClienteGestionSolicitudes`, `ClienteGestionSolicitudesHttp` y `ResultadoGestionSolicitudes`.
+  * `controlador/`: `ControladorGestionarSolicitudes` y `ControladorGestionarSolicitudesImpl`, responsables de confirmar la operación, enviar la petición, mostrar el resultado y actualizar el listado.
+  * `vista/`: ampliación de `VistaGestionarSolicitudes` y `VentanaConsultarEstado` para incorporar la acción «Cancelar solicitud seleccionada».
+  * `cita/`: adaptación de `SolicitudMedico` para representar los datos que se muestran en la consulta.
+  * `AplicacionCliente`: integración con la entrada de menú del CdU14, reutilizando la ventana existente.
+  * `VistaSolicitarPrueba` y `VentanaSolicitarPrueba`: adaptación del flujo del CdU12 para enviar el DNI del médico responsable de la solicitud diagnóstica.
+- **Integración con CdU14:** se mantiene una única ventana de consulta. La cancelación se habilita para solicitudes pendientes, se solicita confirmación y el listado se refresca tras una respuesta satisfactoria. Los errores no provocan que se presente una cancelación como completada.
+- **Rama y PR:** `feature/CU15-gestionar-estado-de-solicitudes-y-agenda` · PR #135 · issues #130 (#132 servidor, #133 cliente). La PR se integró en `develop` el 03/12/2026.
+- **Versión de los módulos:** servidor `0.21.0-SNAPSHOT` · cliente `0.21.0-SNAPSHOT`.
+
+### 5. Pruebas
+
+- **Técnicas de prueba:** clases de equivalencia, conjetura de errores y each use, complementadas con pruebas de integración HTTP. No se aplican valores límite porque no se han definido límites numéricos para DNIs o identificadores. El diseño no aplica pairwise, al tratarse de combinaciones restringidas por las reglas de propiedad y estado.
+- **Diseño de pruebas:** `docs/testing/CdU15-diseno-pruebas.md`. También se adaptan los diseños y pruebas de regresión de `docs/testing/CdU12-diseno-pruebas.md` y `docs/testing/CdU14-diseno-pruebas.md`.
+- **Clases de prueba:**
+  * Servidor: `ServicioGestionSolicitudesImplCdU15Test`, `SolicitudRepositorioEnMemoriaCdU15Test`, `RutasGestionSolicitudesCdU15Test` y `ServicioConsultaSeguimientoCdU15Test`.
+  * Cliente: `ClienteGestionSolicitudesHttpCdU15Test`, `ControladorGestionarSolicitudesImplCdU15Test`, `VentanaConsultarEstadoCdU14Test` y `AplicacionClienteCdU15Test`.
+  * Regresión y adaptación del CdU12: `ServicioSolicitudesImplCdU12Test`, `SolicitudRepositorioMySqlCdU12Test`, `ControladorSolicitarPruebaImplCdU12Test`, `ClienteSolicitudesHttpCdU12Test`, `DatosSolicitudPruebaCdU12Test` y `VentanaSolicitarPruebaCdU12Test`.
+  * Regresión del CdU14: `ServicioConsultaEstadoImplCdU14Test`, `ClienteConsultaEstadoHttpCdU14Test`, `RutasConsultaEstadoTest` y `VentanaConsultarEstadoCdU14Test`.
+- **Fallos encontrados:** no se documentan fallos funcionales PF/PX específicos pendientes de CdU15. Las pruebas de validación contemplan médico desconocido, solicitud ajena, identificadores inválidos, recursos inexistentes, estados no cancelables, errores de persistencia y fallos de comunicación.
+- **Limitaciones conocidas:** el DNI del médico se valida mediante `RegistroMedicos`, pero no se implementa autenticación completa. El repositorio de solicitudes de seguimiento disponible es en memoria; no existe persistencia MySQL para ese bloque en la implementación actual.
+- **Resultado:** `mvn clean verify` → BUILD SUCCESS. En la ejecución de GitHub Actions posterior a la integración: servidor 2.799 tests (0 fallos, 0 errores, 17 omitidos) y cliente 1.323 tests (0 fallos, 0 errores). Las comprobaciones de cobertura del servidor se superaron.
+- **Cobertura:** en GitHub Actions, JaCoCo muestra un 45 % de cobertura global de líneas del cliente, por debajo del 75 % configurado. El control global está configurado con `haltOnFailure=false`, por lo que la advertencia no impide BUILD SUCCESS. En la ejecución local documentada el 03/12/2026, el cliente obtuvo un 87,16 % (2.675 de 3.069 líneas), con 2.159 tests ejecutados sin fallos, errores ni omisiones. Estos porcentajes corresponden al módulo completo, no exclusivamente al CdU15.
+- **Pruebas JavaFX en CI:** las pruebas que necesitan iniciar JavaFX no se ejecutan en el runner sin pantalla. En particular, `AplicacionClienteCdU15Test` aparece con cero tests ejecutados en GitHub Actions. En local las pruebas de interfaz sí se ejecutaron. Por tanto, el resultado satisfactorio del pipeline no acredita por sí solo la ejecución de todos los casos de prueba de interfaz.
+
+### 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| ---------- | -------- | ------ | -------------- | ------- | ----- |
+| 3          | 5        | 6      | 7              | 6       | 27    |
+
+**Estimación inicial:** 27 horas sin agente, según el issue #130.
+
+
+El desarrollo se realizó en la rama `feature/CU15-gestionar-estado-de-solicitudes-y-agenda`, creada desde `develop`, y se integró mediante la pull request #135.
