@@ -45,6 +45,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
 | [CdU15](#cdu15) | 8 | 0 | 0 | 0 | cliente 87,16 % (local, módulo completo) | ✔ BUILD SUCCESS |
+| [CdU28](#cdu28) | 6 (+1 de integración) | 1 (PF-1, en la prueba) | 7 | 0 (3 pendientes del equipo) | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
 
 ---
 
@@ -599,3 +600,30 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 * La cancelación de solicitudes de seguimiento utiliza el repositorio en memoria existente; no se ha añadido persistencia MySQL para este bloque.
 * El DNI se valida mediante `RegistroMedicos`, pero esta comprobación no sustituye a la autenticación del usuario.
 * La gestión de citas, agendas y prioridades continúa correspondiendo a los casos de uso administrativos correspondientes.
+
+
+---
+
+## CdU28
+**Gestionar agenda médico (RF-19)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu28--gestionar-agenda-médico-rf-19) · Diseño: `docs/testing/CdU28-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioAgendaMedicoImplCdU28Test` | Each use (7 + 15), pairwise (PICT: 30 casos), valores límite (22), decisiones y MC/DC (28), constructores (5) | 107 |
+| Servidor | `AgendaMedicoCdU28Test` | Valores límite y MC/DC de `contiene` y `seSolapaCon` | 23 |
+| Servidor | `ControladorAgendaMedicoCdU28Test` | Each use (una por respuesta del servicio), valores límite de fecha y horas, decisión, constructor | 31 |
+| Servidor | `RutasAgendaMedicoTest` | Integración con el servidor arrancado (200, 403, 404, 409, 400) | 4 |
+| Cliente | `ClienteAgendaMedicoHttpCdU28Test` | Each use (11), pairwise (PICT: 21 casos), constructores (4) | 36 |
+| Cliente | `ControladorGestionarAgendaImplCdU28Test` | Each use, decisiones y MC/DC de las tres acciones, constructor | 22 |
+| Cliente | `VentanaGestionarAgendaCdU28Test` | Valores límite de la fecha, MC/DC de los campos, mostrar/limpiar y botones | 17 |
+
+**Fallos y temas pendientes**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | La prueba de rutas esperaba `"horaInicio":"09:00"` y el servidor envía `"09:00:00"` (formato ISO de Jackson); el fallo estaba en la prueba | ✔ Corregido |
+| PX-1 | Dos administrativos guardan a la vez agendas solapadas de la misma sala (la comprobación y el guardado no son atómicos) | ⏸ Pendiente del equipo |
+| PX-2 | Las agendas se pierden al reiniciar el servidor (solo en memoria) | ⏸ Pendiente del equipo |
+| PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ⏸ Se verá en el CdU31 |
+
+**Resultado:** primera ejecución con `mvn verify` 1 fallo (PF-1, en la prueba de rutas); segunda ejecución, tras corregirla, todas correctas. `mvn verify` → BUILD SUCCESS · servidor 2964 tests · cliente 2234 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 90 % instrucciones / 81 % ramas · cliente 87 % instrucciones / 88 % ramas.
