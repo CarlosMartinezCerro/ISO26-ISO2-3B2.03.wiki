@@ -41,6 +41,11 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU26](#cdu26) | 8 | 8 (+1 al integrar) | 8 | 1 | ServicioReprogramacionCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU04](#cdu04) | 5 (+1 de integración) | 0 | 0 | 0 | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
 
+**Iteración 4**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
+| [CdU15](#cdu15) | 8 | 0 | 0 | 0 | cliente 87,16 % (local, módulo completo) | ✔ BUILD SUCCESS |
+
 ---
 
 # Iteración 1
@@ -507,3 +512,90 @@ Además, `RutasCancelacionCitasPacienteTest` (5 tests de integración de la ruta
 **Fallos encontrados:** ninguno. Con conjetura de errores se comprobó expresamente que no se puede cancelar una cita de otro paciente ni una guardada sin DNI, que si falla guardar la solicitud o el registro se deshace todo, y que la ventana no deja enviar campos con solo espacios.
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4 · cobertura de líneas: servidor 90 % · cliente 87 % · clases del CdU4: `ServicioCancelacionCitasPacienteImpl` y `ControladorCancelarCitaPacienteImpl` 100 % de líneas y ramas, `ControladorCancelacionCitasPaciente` 100 %, `ClienteCancelacionCitasPacienteHttp` 94 %, `RutasCancelacionCitasPaciente` 88 %, `VentanaCancelarCitaPaciente` 73 % (sus diálogos modales no se prueban en las pruebas unitarias).
+
+
+# Iteración 4
+
+---
+
+## CdU15
+
+**Gestionar estado de solicitudes y agenda (RF-10)** · [PR #135](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/135) · Diseño: `docs/testing/CdU15-diseno-pruebas.md`
+
+Se aplicaron clases de equivalencia, conjetura de errores, each use y pruebas de integración HTTP. No se aplicaron valores límite porque no existen máximos, mínimos ni intervalos numéricos definidos para los DNIs o identificadores. Tampoco se aplicó pairwise, ya que las combinaciones relevantes están restringidas por las reglas de propiedad y estado.
+
+Las pruebas se implementaron con JUnit 5, separando las pruebas unitarias de las pruebas de integración HTTP. Se utilizaron repositorios en memoria, dobles de prueba para las dependencias y servidores HTTP locales para comprobar las rutas y la comunicación del cliente.
+
+**Clases de prueba**
+
+| Módulo   | Clase                                          | Técnica                                                                      |
+| -------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| Servidor | `ServicioGestionSolicitudesImplCdU15Test`      | Each use, clases de equivalencia y conjetura de errores                      |
+| Servidor | `SolicitudRepositorioEnMemoriaCdU15Test`       | Each use                                                                     |
+| Servidor | `RutasGestionSolicitudesCdU15Test`             | Integración HTTP, clases de equivalencia y conjetura de errores              |
+| Servidor | `ServicioConsultaSeguimientoCdU15Test`         | Each use                                                                     |
+| Cliente  | `ClienteGestionSolicitudesHttpCdU15Test`       | Each use, clases de equivalencia, conjetura de errores e integración HTTP    |
+| Cliente  | `ControladorGestionarSolicitudesImplCdU15Test` | Each use y clases de equivalencia                                            |
+| Cliente  | `VentanaConsultarEstadoCdU14Test`              | Each use y clases de equivalencia; incluye los casos VB-CdU15-01 a VB-CdU15-04 |
+| Cliente  | `AplicacionClienteCdU15Test`                   | Integración JavaFX; caso AC-CdU15-01                                         |
+
+**Pruebas de regresión y adaptaciones**
+
+Para asegurar la compatibilidad con los casos de uso afectados también se adaptaron y ejecutaron pruebas del CdU12 y CdU14.
+
+| Módulo   | Clase                                      | Finalidad                                                              |
+| -------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| Servidor | `ServicioSolicitudesImplCdU12Test`         | Comprobar la creación de solicitudes diagnósticas con DNI del médico   |
+| Servidor | `SolicitudRepositorioMySqlCdU12Test`       | Verificar la persistencia de la autoría de las solicitudes             |
+| Servidor | `ControladorSolicitudesCdU12Test`          | Comprobar el contrato del controlador de solicitudes                   |
+| Servidor | `RutasSolicitudesTest`                     | Verificar la comunicación REST del CdU12                               |
+| Servidor | `ServicioConsultaEstadoImplCdU14Test`      | Comprobar la consulta de solicitudes y estados                         |
+| Servidor | `RutasConsultaEstadoTest`                  | Verificar las rutas de consulta del CdU14                              |
+| Cliente  | `ControladorSolicitarPruebaImplCdU12Test`  | Comprobar el envío de solicitudes con el DNI del médico                |
+| Cliente  | `ClienteSolicitudesHttpCdU12Test`          | Verificar el contrato HTTP del CdU12                                   |
+| Cliente  | `DatosSolicitudPruebaCdU12Test`            | Comprobar el DTO de creación de solicitudes                            |
+| Cliente  | `VentanaSolicitarPruebaCdU12Test`          | Verificar la adaptación de la interfaz del CdU12                       |
+| Cliente  | `ClienteConsultaEstadoHttpCdU14Test`       | Comprobar la consulta de solicitudes del médico                        |
+| Cliente  | `VentanaConsultarEstadoCdU14Test`          | Verificar la vista compartida por CdU14 y CdU15                        |
+
+**Fallos encontrados**
+
+No se documentan identificadores PF/PX específicos de CdU15 como fallos funcionales pendientes.
+
+El diseño contempla expresamente escenarios de médico no registrado, solicitud ajena, identificadores vacíos o inválidos, recursos inexistentes, estados no cancelables, errores de persistencia y fallos de comunicación.
+
+Se mantienen documentadas dos limitaciones de alcance:
+
+* La validación del médico mediante `RegistroMedicos` no sustituye a un sistema de autenticación completo.
+* Las solicitudes de seguimiento utilizan el repositorio en memoria existente; no se ha incorporado persistencia MySQL para este bloque.
+
+**Resultado:** `mvn clean verify` → BUILD SUCCESS.
+
+Ejecución local documentada el 03/12/2026:
+
+* Servidor: 2.799 tests (0 fallos, 0 errores y 17 omitidos).
+* Cliente: 2.159 tests (0 fallos, 0 errores y 0 omitidos).
+* Cobertura global de líneas del cliente: 87,16 % (2.675 de 3.069 líneas).
+
+Ejecución de GitHub Actions posterior a la integración de la PR #135:
+
+* Servidor: 2.799 tests (0 fallos, 0 errores y 17 omitidos).
+* Cliente: 1.323 tests (0 fallos y 0 errores).
+* Resultado: BUILD SUCCESS.
+
+JaCoCo: los controles de cobertura del servidor se superaron. En el cliente, GitHub Actions mostró un 45 % de cobertura global de líneas, por debajo del 75 % configurado. La comprobación global tiene `haltOnFailure=false`, por lo que esta advertencia no impide que la compilación termine correctamente.
+
+**Nota sobre las pruebas de interfaz:** en GitHub Actions, el entorno no dispone de una pantalla para iniciar JavaFX. Por ello, las pruebas que requieren la interfaz gráfica no llegan a ejecutarse. En particular, `AplicacionClienteCdU15Test` aparece con `Tests run: 0`.
+
+En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, el porcentaje del 45 % de CI no representa la cobertura específica del CdU15, sino la cobertura del módulo cliente completo en un entorno donde no se ejecutan las pruebas de interfaz.
+
+**Observaciones de alcance y diseño:**
+
+* Solo se permite cancelar solicitudes diagnósticas en estado `PENDIENTE` y repeticiones de seguimiento en estado `PENDIENTE_CITA`.
+* Cada repetición de seguimiento constituye una unidad independiente de cancelación. Las demás repeticiones y la solicitud completa se conservan.
+* La cancelación es lógica: no se eliminan físicamente las solicitudes ni las repeticiones.
+* Las solicitudes diagnósticas nuevas almacenan el DNI del médico creador. Los registros históricos cuyo propietario no se conoce permanecen con `dni_medico = NULL`.
+* Las bases de datos MySQL existentes deben aplicar la migración para añadir `dni_medico` a la tabla `solicitud`.
+* La cancelación de solicitudes de seguimiento utiliza el repositorio en memoria existente; no se ha añadido persistencia MySQL para este bloque.
+* El DNI se valida mediante `RegistroMedicos`, pero esta comprobación no sustituye a la autenticación del usuario.
+* La gestión de citas, agendas y prioridades continúa correspondiendo a los casos de uso administrativos correspondientes.
