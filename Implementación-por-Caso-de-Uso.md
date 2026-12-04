@@ -2286,3 +2286,61 @@ El desarrollo se realizó en la rama `feature/CU15-gestionar-estado-de-solicitud
 Esfuerzo previsto: 34 horas. Coste: 680 €.
 
 El desarrollo se hace en la rama `feature/CdU28-gestionar-agenda-medico`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+
+
+## CdU7 – Notificar informe (Req2)
+
+### 1. Requisitos
+- **Req2:** el sistema debe avisar al paciente cuando su informe está disponible.
+- **Actor:** personal sanitario.
+- **Precondiciones:** el informe existe en el historial clínico y su paciente está dado de alta (CdU22). Para SMS, el paciente tiene teléfono.
+- **Flujo principal:**
+  1. El usuario escribe el número del informe y elige el canal (SMS o aplicación).
+  2. El cliente pide el aviso (`POST /informes/{id}/notificaciones`).
+  3. El servidor obtiene el informe, prepara el aviso «Informe disponible» con la especialidad, la fecha y el número, y lo envía con el servicio de notificaciones del CdU5 (tipo INFORME).
+  4. El cliente muestra la confirmación y vacía el número de informe.
+- **Flujos alternativos:** número vacío, no numérico o ≤ 0, o sin canal → aviso sin llamar al servidor; el informe no existe o el historial no responde → rechazo; el paciente no existe o no tiene teléfono para SMS → rechazo; pasarela caída → rechazo y no se guarda; fallo de la base de datos → mensaje genérico; sin conexión o respuesta no válida → error de conexión.
+- **Postcondiciones:** el aviso queda entregado y guardado en el historial de notificaciones del paciente (visible en el CdU5).
+- **Reglas:** el aviso cumple las del CdU5 (mensaje de 500 caracteres como máximo); la especialidad se corta a 60 caracteres.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaNotificarInforme | Interfaz (boundary) | Recoger el número de informe y el canal, mostrar el resultado |
+| ControladorNotificarInforme | Control | Validar el número y el canal, pedir el aviso y decidir qué muestra la vista |
+| ControladorNotificacionInforme | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioNotificacionInforme | Control | Obtener el informe, preparar el aviso y enviarlo |
+| ServicioInforme / Historial clínico | Control / sistema externo | Dar el informe con su paciente, especialidad y fecha |
+| ServicioNotificaciones (CdU5) + Pasarela | Control / sistema externo | Entregar y guardar el aviso |
+| Informe, Paciente, Notificacion | Entidad | Datos del informe, destinatario y aviso enviado |
+
+**Modelo de análisis**
+<img width="2092" height="506" alt="CdU7-analisis" src="https://github.com/user-attachments/assets/4ac30814-e8ad-4f02-95ad-9665fd906e12" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `notificacion` (modelo), `controlador`, `vista`.
+- **API REST:** `POST /informes/{idInforme}/notificaciones` → 201 si se avisa / 400 si se rechaza.
+- **Reutilización:** no repite reglas: usa `ServicioNotificaciones` (CdU5) con `TipoNotificacion.INFORME` y `ServicioInforme.obtenerInforme`. `Servidor` comparte la misma instancia de cada servicio.
+- **Comunicación por interfaces:** `ServicioNotificacionInforme`, `ClienteNotificacionInforme`, `ControladorNotificarInforme`, `VistaNotificarInforme`.
+- **Fuentes de los diagramas:** `docs/diseno/CdU7/` (PlantUML).
+
+**Modelo de diseño**
+
+<img width="2743" height="878" alt="CdU7-diseno" src="https://github.com/user-attachments/assets/680664f9-48d0-49c0-8457-441c511f7222" />
+
+**Diagrama de secuencia**
+
+<img width="2216" height="912" alt="CdU7-secuencia" src="https://github.com/user-attachments/assets/e111fbbd-8107-4ede-aaf6-e3552177c881" />
+
+### 4. Implementación
+- **Servidor:** `notificacion/` (`ServicioNotificacionInforme`, `ServicioNotificacionInformeImpl`, `PeticionNotificacionInforme`) y `controlador/` (`ControladorNotificacionInforme`, `RutasNotificacionInforme`).
+- **Cliente:** `notificacion/ClienteNotificacionInformeHttp`, `controlador/ControladorNotificarInformeImpl`, `vista/VentanaNotificarInforme` (botón «CdU7 · Notificar informe»).
+- **Rama y PR:** `feature/CdU7-notificar-informe` · PR #___ (issues #142, #143, #144)
+- **Versión del módulo:** servidor `0.23.0-SNAPSHOT` · cliente `0.23.0-SNAPSHOT` (padre `0.1.0`)
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (pesada), conjetura de errores, each use, pairwise (PICT), cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU7-diseno-pruebas.md` y modelo PICT `CdU7-SI`.
+- **Fallos:** corregidos PF-1 a PF-4; ninguno pendiente.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60 cliente) · 0 fallos. Informe completo en «Informes de prueba».
