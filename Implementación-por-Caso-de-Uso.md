@@ -2107,7 +2107,8 @@ El diagrama es demasiado grande para introducirlo en una imagen
 
 **Diagrama de secuencia**
 
-![CdU15-secuencia](___)
+<img width="1577" height="522" alt="image" src="https://github.com/user-attachments/assets/83faf682-ebec-482b-8807-80a9dc78acab" />
+
 
 ### 4. Implementación
 
