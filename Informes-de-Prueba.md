@@ -22,7 +22,6 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 | [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | clases del CdU17: 100 % de líneas (MySQL 82 %, ventana 78 %) | ✔ BUILD SUCCESS |
-| [CdU7](#cdu7) | 6 | 4 | 4 | 0 | ServicioNotificacionInformeImpl 100 % | ✔ BUILD SUCCESS |
 
 **Iteración 2**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -47,6 +46,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 |---|---|---|---|---|---|---|
 | [CdU15](#cdu15) | 8 | 0 | 0 | 0 | cliente 87,16 % (local, módulo completo) | ✔ BUILD SUCCESS |
 | [CdU28](#cdu28) | 6 (+1 de integración) | 1 (PF-1, en la prueba) | 7 | 0 (3 pendientes del equipo) | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
+| [CdU7](#cdu7) | 6 | 4 | 4 | 0 | ServicioNotificacionInformeImpl 100 % | ✔ BUILD SUCCESS |
 
 ---
 
@@ -628,6 +628,34 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 | PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ⏸ Se verá en el CdU31 |
 
 **Resultado:** primera ejecución con `mvn verify` 1 fallo (PF-1, en la prueba de rutas); segunda ejecución, tras corregirla, todas correctas. `mvn verify` → BUILD SUCCESS · servidor 2964 tests · cliente 2234 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 90 % instrucciones / 81 % ramas · cliente 87 % instrucciones / 88 % ramas.
+---
+
+## CdU7
+**Notificar informe (Req2)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu7--notificar-informe-req2) · Diseño: `docs/testing/CdU7-diseno-pruebas.md` · Issues #142, #143, #144
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioNotificacionInformeImplCdU7Test` | Each use, pairwise (PICT), valores límite, decisiones, MC/DC | 67 |
+| Servidor | `ControladorNotificacionInformeCdU7Test` | Each use, decisiones | 10 |
+| Servidor | `RutasNotificacionInformeCdU7Test` | Each use, valores límite, conjetura de errores | 17 |
+| Cliente | `ControladorNotificarInformeImplCdU7Test` | Each use, valores límite, decisiones, MC/DC, conjetura de errores | 22 |
+| Cliente | `ClienteNotificacionInformeHttpCdU7Test` | Each use, valores límite, conjetura de errores | 20 |
+| Cliente | `VentanaNotificarInformeCdU7Test` | Each use, decisiones | 18 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Con una especialidad muy larga el aviso pasaba de 500 caracteres y no se enviaba | ✔ Corregido |
+| PF-2 | El cliente HTTP daba por válido un resultado sin mensaje | ✔ Corregido |
+| PF-3 | El controlador del cliente mostraba `null` o vacío y limpiaba el formulario | ✔ Corregido |
+| PF-4 | Canal `null` → `NullPointerException` al preparar la petición | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** servidor 94 tests nuevos, 8 fallan (PF-1); cliente 57, 7 fallan (PF-2, PF-3 y PF-4).
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60 cliente) · 0 fallos · 0 deshabilitados · cobertura: todas las clases del CdU7 al 100 % de líneas; ramas al 100 % salvo `VentanaNotificarInforme` (83 %) y `RutasNotificacionInforme` (75 %).
+
+
 ---
 
 ## CdU7
