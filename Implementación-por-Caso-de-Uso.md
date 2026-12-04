@@ -2097,11 +2097,13 @@ Esfuerzo: 18 horas. Coste: 360 €.
 
 *Cliente*
 
-![CdU15-diseno-cliente](___)
+<img width="1565" height="861" alt="image" src="https://github.com/user-attachments/assets/f47cbf63-d636-47a3-a3e1-34ccd1f4c5ca" />
+
 
 *Servidor*
 
-![CdU15-diseno-servidor](___)
+<img width="20642" height="7822" alt="Class Diagram3" src="https://github.com/user-attachments/assets/030bd808-11fd-4bf1-beda-900103a992d7" />
+
 
 **Diagrama de secuencia**
 
