@@ -98,6 +98,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req8 | CdU14 | Consultar estado solicitudes y agenda | 3 | 2 | 3 | 4 | 5 | 4 | 18 |
 | Req20 | CdU29 | Gestionar lista de espera | 3 | 3 | 5 | 7 | 8 | 7 | 30 |
+| Req17 | CdU28 | Gestionar agenda médico | 3 | 3 | 6 | 8 | 9 | 8 | 34 |
 
 
 **Esfuerzo real**
@@ -106,3 +107,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req8 | CdU14 | Consultar estado solicitudes y agenda | 3 | 0,5 | 1,5 | 1,5 | 3 | 4,5 | 11 |
 | Req20 | CdU29 | Gestionar lista de espera | 3 | 1 | 1 | 2 | 1 | 2 | 7 |
+| Req17 | CdU28 | Gestionar agenda médico | 3 | 1 | 1,5 | 1,5 | 3 | 4 | 11 |
