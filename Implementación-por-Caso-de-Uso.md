@@ -2344,3 +2344,94 @@ El desarrollo se hace en la rama `feature/CdU28-gestionar-agenda-medico`, creada
 - **Diseño de pruebas:** `docs/testing/CdU7-diseno-pruebas.md` y modelo PICT `CdU7-SI`.
 - **Fallos:** corregidos PF-1 a PF-4; ninguno pendiente.
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60 cliente) · 0 fallos. Informe completo en «Informes de prueba».
+
+---
+
+## CdU23 – Modificar paciente (RF-16)
+
+**Responsable:** Alejandro · **Iteración:** 4 (construcción) · **Versión del módulo:** servidor 0.24.0-SNAPSHOT · cliente 0.24.0-SNAPSHOT · **Prioridad:** 3 · **Rama:** `feature/CdU23-modificar-paciente` · **Issue:** #149 (#150 servidor, #151 cliente)
+
+El personal administrativo corrige o actualiza los datos de un paciente ya dado de alta: nombre, apellidos, fecha de nacimiento y teléfono. El DNI identifica al paciente y no se puede modificar.
+
+### 1. Requisitos
+- **RF-16:** el sistema debe permitir al personal administrativo modificar pacientes (dentro de RF-15: alta, modificación y baja).
+- **Actor:** personal administrativo.
+- **Precondiciones:** el paciente está dado de alta (CdU22).
+- **Flujo principal:**
+  1. El administrativo abre «CdU23 · Modificar paciente», escribe el DNI y pulsa **Buscar**.
+  2. El cliente pide el paciente (`GET /pacientes/{dni}`) y la ventana muestra sus datos actuales.
+  3. El administrativo cambia los datos y pulsa **Guardar cambios**.
+  4. El cliente envía los datos nuevos (`PUT /pacientes/{dni}`).
+  5. El servidor los valida con las reglas del alta, comprueba que el paciente existe y lo actualiza.
+  6. El cliente muestra la confirmación.
+- **Flujos alternativos:**
+  - El paciente no existe → «No existe ningún paciente con el DNI ...» (404).
+  - Falta el nombre, los apellidos o la fecha; la fecha es posterior a hoy; o el teléfono no tiene 9 dígitos → se rechaza con un mensaje (400).
+  - Se intenta guardar sin haber buscado, o con otro DNI escrito → la ventana avisa sin llamar al servidor.
+  - La fecha no tiene el formato dd/mm/aaaa → la ventana avisa sin llamar al servidor.
+  - Falla la base de datos → mensaje genérico, sin detalles.
+  - No hay conexión → error de comunicación.
+- **Postcondiciones:** el paciente queda guardado con los datos nuevos y el mismo DNI.
+- **Reglas (las del CdU22):** nombre, apellidos y fecha de nacimiento obligatorios; fecha no posterior a hoy; teléfono opcional de 9 dígitos; se ignoran los espacios de los extremos.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaModificarPaciente | Interfaz (boundary) | Pedir el DNI, mostrar los datos actuales y recoger los nuevos |
+| ControladorModificarPaciente (cliente) | Control | Buscar el paciente, recordar cuál se ha buscado y enviar los cambios |
+| ControladorModificacionPacientes (servidor) | Control | Traducir el resultado o los errores en un mensaje |
+| ServicioModificacionPacientes | Control | Validar los datos, comprobar que el paciente existe y actualizarlo |
+| Paciente (CdU22) | Entidad | Datos del paciente |
+| PacienteRepositorio | Entidad | Buscar y actualizar pacientes |
+
+**Modelo de análisis**
+
+<img width="2000" height="118" alt="CdU23-analisis" src="https://github.com/user-attachments/assets/1259e237-2230-4b7b-b18b-6eca0a2fbd56" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Pacientes en MySQL o en memoria (D-010).
+- **Paquetes:** `paciente` (modelo, compartido con el CdU22), `controlador`, `vista`.
+- **API REST:**
+  - `GET /pacientes/{dni}` → **200** con el paciente, **404** si no existe.
+  - `PUT /pacientes/{dni}` con `{"nombre", "apellidos", "fechaNacimiento", "telefono"}` → **200** si se modifica, **400** si los datos no son válidos, **404** si no existe.
+  - Las dos responden con un `ResultadoPaciente` (`correcto`, `noEncontrado`, `mensaje`, `paciente`).
+- **Reutilización:** las reglas y los mensajes son los del alta (CdU22). `PacienteRepositorio` gana el método `actualizar`. El servicio del CdU23 es aparte (`ServicioModificacionPacientes`), así no se toca el del CdU22.
+
+**Modelo de diseño**
+
+<img width="2298" height="866" alt="CdU23-diseno" src="https://github.com/user-attachments/assets/df66a915-9555-454d-a388-4b370aca4ae8" />
+
+**Diagrama de secuencia**
+
+<img width="2002" height="1226" alt="CdU23-secuencia" src="https://github.com/user-attachments/assets/760e7bee-a0fc-4bcb-8d47-27946b676b35" />
+
+### 4. Implementación
+- **Servidor:**
+  - `paciente/`: `ServicioModificacionPacientes`, `ServicioModificacionPacientesImpl`, `DatosModificacionPaciente`, `ResultadoPaciente`, `PacienteNoEncontradoException`; `actualizar` en `PacienteRepositorio`, `PacienteRepositorioEnMemoria` y `PacienteRepositorioMySql`.
+  - `controlador/`: `ControladorModificacionPacientes`, `RutasModificacionPacientes`.
+- **Cliente:**
+  - `paciente/`: `ClienteModificacionPacientes`, `ClienteModificacionPacientesHttp`, `DatosPaciente`, `DatosModificacionPaciente`, `ResultadoPaciente`.
+  - `controlador/`: `ControladorModificarPaciente`, `ControladorModificarPacienteImpl`.
+  - `vista/`: `VistaModificarPaciente`, `VentanaModificarPaciente`, arrancada desde `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU23-modificar-paciente` · PR #152 · issues #149 (#150, #151)
+- **Versión del módulo:** servidor 0.24.0-SNAPSHOT · cliente 0.24.0-SNAPSHOT
+- **Datos de prueba:** DNI `12345678Z`, Ana Pérez Ruiz → Lucía García López (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (fecha hoy/mañana; teléfono de 8, 9 y 10 dígitos), conjetura de errores, each use y pairwise (comprobado con PICT), cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU23-diseno-pruebas.md`, más los modelos PICT `CdU23-SM` y `CdU23-VM`.
+- **Clases de prueba:**
+  - Servidor: `ServicioModificacionPacientesImplCdU23Test`, `PacienteRepositorioCdU23Test`, `ControladorModificacionPacientesCdU23Test`, `RutasModificacionPacientesTest` (integración).
+  - Cliente: `ClienteModificacionPacientesHttpCdU23Test`, `ControladorModificarPacienteImplCdU23Test`, `VentanaModificarPacienteCdU23Test`.
+- **Fallos encontrados:** ninguno.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 229 casos del CdU23 · cobertura de líneas: servidor 91 %, cliente 88 % (clases del CdU23: servicio, controladores y rutas al 100 %; ventana 88 %)
+- **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo: 11 horas. Coste: 220 €.
+
+---
