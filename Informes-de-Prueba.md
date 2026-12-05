@@ -717,3 +717,54 @@ Además, `RutasModificacionPacientesTest` (7 tests de integración de `GET` y `P
 `VentanaModificarPaciente.ConversorFecha` (lo que convierte el texto del calendario en fecha) se queda al 0 %, porque los tests ponen la fecha directamente en el calendario y no pasan por él. Queda pendiente para una tanda de pruebas posterior.
 
 ---
+
+# Iteración 5
+
+---
+
+## CdU30
+**Gestionar prioridades (RF-21)** · [Ver implementación](Implementación-por-caso-de-uso#cdu30--gestionar-prioridades-rf-21) · Diseño: `docs/testing/CdU30-diseno-pruebas.md` · Issue #___
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioGestionPrioridadesImplCdU30Test` | Each use, pairwise (PICT: 78 casos, 430 pares), valores límite (variante pesada en el motivo: 199/200/201), decisiones, MC/DC | 123 |
+| Servidor | `CambioPrioridadRepositorioEnMemoriaCdU30Test` | Each use | 5 |
+| Servidor | `CambioPrioridadRepositorioMySqlCdU30Test` | Each use, conjetura de errores | 7 |
+| Servidor | `SolicitudRepositorioEnMemoriaCdU30Test` | Pairwise, decisiones, MC/DC (método atómico `cambiarPrioridadPendiente`) | 16 |
+| Servidor | `SolicitudRepositorioMySqlCdU30Test` | Each use, valores límite (fecha null), conjetura de errores | 10 |
+| Servidor | `SolicitudPruebaCdU30Test` | Each use | 5 |
+| Servidor | `ServicioSolicitudesImplCdU30Test` | Each use | 3 |
+| Servidor | `ControladorGestionPrioridadesCdU30Test` | Each use, valores límite (0, 1 y 2 resultados), decisiones | 13 |
+| Cliente | `ControladorGestionarPrioridadesImplCdU30Test` | Each use, pairwise (PICT), valores límite, decisiones | 47 |
+| Cliente | `ClienteGestionPrioridadesHttpCdU30Test` | Pairwise, conjetura de errores | 68 |
+| Cliente | `VentanaGestionarPrioridadesCdU30Test` | Each use, pairwise, MC/DC | 20 |
+
+Además, `RutasGestionPrioridadesTest` (13 tests de integración de `GET /solicitudes/prioridades` y `PUT /solicitudes/{idSolicitud}/prioridad`, que comprueban también que `GET /solicitudes/pendientes` del CdU25 sigue funcionando).
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | Si otra operación citaba la solicitud entre la lectura y el guardado, el CdU30 la volvía a dejar PENDIENTE con la nueva prioridad y registraba el cambio (se podía citar dos veces) | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** servidor 174 tests nuevos, 2 fallan (PX-1: SP-EU-24 y SP-PW-13); cliente 135, 0 fallan.
+
+**Corrección:** nuevo método atómico `SolicitudRepositorio.cambiarPrioridadPendiente` (`UPDATE ... WHERE estado = 'PENDIENTE' AND prioridad = ?` en MySQL, `synchronized` en memoria), y la restauración de la SU-6 pasa a ser condicional. Se añaden 21 tests (SP-EU-25, MP, IP y QP).
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 3.279 tests (17 omitidos, de otros casos de uso) · cliente 2.449 tests · 0 fallos · 0 deshabilitados · 330 tests del CdU30 · reglas de JaCoCo cumplidas.
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ServicioGestionPrioridadesImpl` | 100 % | 100 % |
+| `ControladorGestionPrioridades` | 100 % | 100 % |
+| `RutasGestionPrioridades` | 100 % | 88 % |
+| `cambiarPrioridadPendiente` (memoria, default y MySQL) | 100 % | 100 % |
+| `ControladorGestionarPrioridadesImpl` | 100 % | 100 % |
+| `ClienteGestionPrioridadesHttp` | 95 % | 100 % |
+| `VentanaGestionarPrioridades` | 85 % | 93 % |
+
+Lo que falta son los diálogos de la ventana, el constructor que crea el `HttpClient` real y la lectura de variables de entorno del repositorio MySQL (excluidos en el diseño). La cobertura se ha medido en una copia del proyecto sin «º» en la ruta.
+
+**Nota (D-021):** solo se gestionan las solicitudes diagnósticas PENDIENTES; las de seguimiento siguen en el CdU29.
+
+---
