@@ -100,6 +100,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req20 | CdU29 | Gestionar lista de espera | 3 | 3 | 5 | 7 | 8 | 7 | 30 |
 | Req17 | CdU28 | Gestionar agenda médico | 3 | 3 | 6 | 8 | 9 | 8 | 34 |
 | Req2 | CdU7 | Notificar informe | 4 | 2 | 3 | 3 | 4 | 3 | 15 |
+| Req16 | CdU23 | Modificar paciente | 3 | 2 | 2 | 2 | 3 | 2 | 11 |
 
 
 **Esfuerzo real**
@@ -110,3 +111,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req20 | CdU29 | Gestionar lista de espera | 3 | 1 | 1 | 2 | 1 | 2 | 7 |
 | Req17 | CdU28 | Gestionar agenda médico | 3 | 1 | 1,5 | 1,5 | 3 | 4 | 11 |
 | Req2 | CdU7 | Notificar informe | 4 | 1 | 1 | 2 | 2 | 2 | 8 |
+| Req16 | CdU23 | Modificar paciente | 3 | 0,5 | 1 | 1 | 2,5 | 2,5 | 7,5 |
