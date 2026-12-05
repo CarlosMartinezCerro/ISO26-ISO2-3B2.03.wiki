@@ -2436,3 +2436,110 @@ El personal administrativo corrige o actualiza los datos de un paciente ya dado 
 Esfuerzo: 11 horas. Coste: 220 €.
 
 ---
+
+# Iteración 5
+
+| Caso de Uso | Responsable |
+|---|---|
+| CdU30 – Gestionar prioridades | Roberto |
+
+---
+
+## CdU30 – Gestionar prioridades (RF-21)
+
+**Responsable:** Roberto · **Iteración:** 5 (construcción) · **Versión del módulo:** servidor 0.25.0-SNAPSHOT · cliente 0.25.0-SNAPSHOT (padre `0.2.0`) · **Prioridad:** 3 · **Rama:** `feature/CdU30-Gestionar-prioridades` · **Issue:** #___
+
+El personal administrativo consulta las solicitudes diagnósticas pendientes de cita, ordenadas por prioridad y antigüedad, y cambia la prioridad de una solicitud indicando un motivo. Cada cambio queda registrado.
+
+### 1. Requisitos
+- **RF-21:** «El sistema debe permitir al personal administrativo gestionar prioridades.»
+- **Actor:** personal administrativo
+- **Precondiciones:** hay solicitudes diagnósticas (CdU12) pendientes de cita.
+- **Flujo principal (consultar):**
+  1. El administrativo abre «CdU30 · Gestionar prioridades», elige una prioridad (o «Todas») y pulsa «Consultar».
+  2. El cliente envía `GET /solicitudes/prioridades?prioridad=`.
+  3. El servidor devuelve las solicitudes PENDIENTES ordenadas por prioridad (URGENTE, PREFERENTE, ORDINARIO) y, con la misma prioridad, de la más antigua a la más reciente.
+  4. El cliente las muestra en una tabla, con la fecha de solicitud.
+- **Flujo principal (cambiar):**
+  1. El administrativo selecciona una solicitud, elige la nueva prioridad, escribe el motivo y pulsa «Cambiar prioridad».
+  2. El cliente envía `PUT /solicitudes/{idSolicitud}/prioridad` con `{"prioridad", "motivo"}`.
+  3. El servidor comprueba los datos, que la solicitud existe y sigue PENDIENTE y que la prioridad es distinta; cambia la prioridad y registra el cambio con el motivo y la fecha.
+  4. El cliente muestra la confirmación y refresca la tabla con el último filtro.
+- **Flujos alternativos:**
+  - Sin solicitud seleccionada, sin nueva prioridad, sin motivo o con un motivo de más de 200 caracteres → el cliente avisa sin llamar al servidor.
+  - La solicitud no existe → 404.
+  - La solicitud ya está citada o cancelada, o ya tiene esa prioridad → se rechaza con un mensaje (400).
+  - Otra operación cita la solicitud mientras se cambia → se rechaza y no se registra nada (PX-1).
+  - Falla la base de datos → mensaje genérico, sin detalles internos; la solicitud conserva su prioridad.
+  - No hay conexión o la respuesta no es válida → error de comunicación.
+- **Postcondiciones:** la solicitud tiene la nueva prioridad y hay un registro del cambio (solicitud, prioridad anterior y nueva, motivo, fecha). Si algo falla, no cambia nada.
+- **Reglas de validación:** id, prioridad y motivo obligatorios; motivo de 200 caracteres como máximo, contado sin los espacios de los extremos; solo solicitudes PENDIENTES; la nueva prioridad tiene que ser distinta. Las solicitudes de seguimiento siguen en el CdU29 (D-021).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaGestionarPrioridades | Interfaz (boundary) | Recoger el filtro, la solicitud, la nueva prioridad y el motivo; mostrar la tabla |
+| ControladorGestionarPrioridades (cliente) | Control | Validar lo que puede, enviar la consulta y el cambio y decidir qué muestra la vista |
+| ControladorGestionPrioridades (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioGestionPrioridades | Control | Ordenar las pendientes, validar el cambio y registrarlo |
+| SolicitudPrueba / SolicitudRepositorio (CdU12) | Entidad | Solicitudes diagnósticas, su prioridad, estado y fecha |
+| CambioPrioridad / CambioPrioridadRepositorio | Entidad | Registro de cada cambio con su motivo |
+
+**Modelo de análisis**
+
+<img width="1568" height="701" alt="image" src="https://github.com/user-attachments/assets/1691fb7a-7237-4043-9d24-83a936d2c833" />
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `solicitud` (modelo, junto al CdU12 y el CdU29), `controlador`, `vista`.
+- **API REST:**
+  - `GET /solicitudes/prioridades?prioridad=` → **200** con `{"correcto", "mensaje", "solicitudes"}`, **400** si la prioridad no existe, **500** si falla la base de datos.
+  - `PUT /solicitudes/{idSolicitud}/prioridad` con `{"prioridad", "motivo"}` → **200** si se cambia, **400** si se rechaza, **404** si no existe, **500** si falla la base de datos.
+- **Comunicación por interfaces:** `ServicioGestionPrioridades`, `SolicitudRepositorio`, `CambioPrioridadRepositorio`, `ClienteGestionPrioridades`, `ControladorGestionarPrioridades`, `VistaGestionarPrioridades`.
+- **Decisiones (D-021):**
+  - Solo solicitudes diagnósticas PENDIENTES; el CdU29 sigue gestionando las dos sin motivo.
+  - Se añade `fechaSolicitud` a `SolicitudPrueba` (columna `fecha_solicitud` NULL) para ordenar por antigüedad; las históricas sin fecha van al final.
+  - Registro de cambios en la tabla nueva `cambio_prioridad`. Todo o nada, como en el CdU27.
+  - `/solicitudes/pendientes` ya la usa el CdU25, por eso la consulta va en `/solicitudes/prioridades`.
+- **Integración:** `Servidor.main` usa el mismo repositorio de solicitudes que el CdU12, el CdU25 y el CdU29. El cambio de prioridad es atómico (`cambiarPrioridadPendiente`), como la cancelación del CdU15.
+
+**Modelo de diseño**
+
+<img width="1204" height="987" alt="image" src="https://github.com/user-attachments/assets/5162d85e-fabf-43b1-8283-3b21ec19882e" />
+
+**Diagrama de secuencia**
+
+<img width="1232" height="978" alt="image" src="https://github.com/user-attachments/assets/a930bb4f-c935-4769-837d-2e92c41b3ae3" />
+
+### 4. Implementación
+- **Servidor:**
+  - `solicitud/`: `ServicioGestionPrioridades`, `ServicioGestionPrioridadesImpl`, `CambioPrioridad`, `CambioPrioridadRepositorio`, `CambioPrioridadRepositorioEnMemoria`, `CambioPrioridadRepositorioMySql`, `DatosCambioPrioridad`, `ResultadoCambioPrioridad`, `ResultadoConsultaPrioridades`.
+  - Cambios en el CdU12: `SolicitudPrueba` (`fechaSolicitud` y corrección de `conPrioridad`, que perdía el médico), `ServicioSolicitudesImpl` (fecha al solicitar, con `Clock`), `SolicitudRepositorio.cambiarPrioridadPendiente` (en memoria y MySQL).
+  - `controlador/`: `ControladorGestionPrioridades`, `RutasGestionPrioridades`.
+  - `schema.sql`: columna `fecha_solicitud` y tabla `cambio_prioridad`. Las instalaciones MySQL existentes deben aplicar el `ALTER TABLE` documentado.
+- **Cliente:**
+  - `solicitud/`: `ClienteGestionPrioridades`, `ClienteGestionPrioridadesHttp`, `SolicitudPrueba`, `DatosCambioPrioridad`, `ResultadoCambioPrioridad`, `ResultadoConsultaPrioridades`.
+  - `controlador/`: `ControladorGestionarPrioridades`, `ControladorGestionarPrioridadesImpl`.
+  - `vista/`: `VistaGestionarPrioridades`, `VentanaGestionarPrioridades` (JavaFX), arrancada desde `AplicacionCliente` (botón «CdU30 · Gestionar prioridades»).
+- **Rama y PR:** `feature/CdU30-Gestionar-prioridades` · PR #___
+- **Versión del módulo:** servidor 0.25.0-SNAPSHOT · cliente 0.25.0-SNAPSHOT
+- **Datos de prueba:** solicitudes `SOL-001`…, paciente `FICTICIO-001`, médico `00000001R` (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada en la longitud del motivo, 199/200/201; ligera en el orden por antigüedad) y conjetura de errores, combinadas con each use y pairwise (algoritmo IPO, modelos PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU30-diseno-pruebas.md`, más los modelos PICT `CdU30-SP`, `CdU30-CP` y `CdU30-VD`.
+- **Clases de prueba:**
+  - Servidor: `ServicioGestionPrioridadesImplCdU30Test`, `CambioPrioridadRepositorioEnMemoriaCdU30Test`, `CambioPrioridadRepositorioMySqlCdU30Test`, `SolicitudRepositorioEnMemoriaCdU30Test`, `SolicitudRepositorioMySqlCdU30Test`, `SolicitudPruebaCdU30Test`, `ServicioSolicitudesImplCdU30Test`, `ControladorGestionPrioridadesCdU30Test` y `RutasGestionPrioridadesTest` (integración).
+  - Cliente: `ControladorGestionarPrioridadesImplCdU30Test`, `ClienteGestionPrioridadesHttpCdU30Test`, `VentanaGestionarPrioridadesCdU30Test`.
+- **Fallos encontrados:** PX-1 (si otra operación citaba la solicitud mientras se cambiaba la prioridad, volvía a quedar PENDIENTE), corregido con un cambio atómico.
+- **Cobertura:** servicio y controladores 100 % de líneas y ramas; cliente HTTP 95 % / 100 %; ventana 85 % / 93 % (sin los diálogos).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 3.279 tests (17 omitidos, de otros casos de uso) · cliente 2.449 tests · 330 tests del CdU30.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 6 | 5 | 20 |
+
+Esfuerzo: 20 horas. Coste: 400 €.
+
+---
