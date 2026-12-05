@@ -1766,6 +1766,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | CU29 - Gestionar lista de espera | Carlos |
 | CdU14 – Consultar estado de solicitudes y agenda | Roberto |
 | CdU15 – Gestionar estado de solicitudes y agenda | David |
+| CdU23 – Modificar paciente | Alejandro |
 
 ---
 
