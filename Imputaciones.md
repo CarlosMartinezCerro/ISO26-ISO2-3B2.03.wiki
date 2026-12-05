@@ -112,3 +112,18 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req17 | CdU28 | Gestionar agenda médico | 3 | 1 | 1,5 | 1,5 | 3 | 4 | 11 |
 | Req2 | CdU7 | Notificar informe | 4 | 1 | 1 | 2 | 2 | 2 | 8 |
 | Req16 | CdU23 | Modificar paciente | 3 | 0,5 | 1 | 1 | 2,5 | 2,5 | 7,5 |
+
+## Iteración 5
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req20 | CdU30 | Gestionar prioridades | 3 | 2 | 3 | 4 | 6 | 5 | 20 |
+
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req20 | CdU30 | Gestionar prioridades | 3 | 0,5 | 1,5 | 1,5 | 3 | 5 | 11,5 |
