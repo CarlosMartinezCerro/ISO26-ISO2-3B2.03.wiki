@@ -47,6 +47,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU15](#cdu15) | 8 | 0 | 0 | 0 | cliente 87,16 % (local, módulo completo) | ✔ BUILD SUCCESS |
 | [CdU28](#cdu28) | 6 (+1 de integración) | 1 (PF-1, en la prueba) | 7 | 0 (3 pendientes del equipo) | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
 | [CdU7](#cdu7) | 6 | 4 | 4 | 0 | ServicioNotificacionInformeImpl 100 % | ✔ BUILD SUCCESS |
+| [CdU23](#cdu23) | 6 (+1 de integración) | 0 | 0 | 0 | 91 % servidor · 88 % cliente | ✔ BUILD SUCCESS |
 
 ---
 
