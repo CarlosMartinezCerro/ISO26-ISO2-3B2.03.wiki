@@ -683,3 +683,37 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 **Primera ejecución (código sin corregir):** servidor 94 tests nuevos, 8 fallan (PF-1); cliente 57, 7 fallan (PF-2, PF-3 y PF-4).
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60 cliente) · 0 fallos · 0 deshabilitados · cobertura: todas las clases del CdU7 al 100 % de líneas; ramas al 100 % salvo `VentanaNotificarInforme` (83 %) y `RutasNotificacionInforme` (75 %).
+
+---
+
+## CdU23
+**Modificar paciente (RF-16)** · [Ver implementación](Implementación-por-caso-de-uso#cdu23--modificar-paciente-rf-16) · Diseño: `docs/testing/CdU23-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioModificacionPacientesImplCdU23Test` | Each use, pairwise, valores límite, decisiones, MC/DC | 98 |
+| Servidor | `PacienteRepositorioCdU23Test` | Producto cartesiano, conjetura de errores | 12 |
+| Servidor | `ControladorModificacionPacientesCdU23Test` | Each use (producto cartesiano) | 21 |
+| Cliente | `ClienteModificacionPacientesHttpCdU23Test` | Each use, conjetura de errores | 37 |
+| Cliente | `ControladorModificarPacienteImplCdU23Test` | Each use, decisiones, conjetura de errores | 22 |
+| Cliente | `VentanaModificarPacienteCdU23Test` | Each use, pairwise, MC/DC | 39 |
+
+Además, `RutasModificacionPacientesTest` (7 tests de integración de `GET` y `PUT /pacientes/{dni}`).
+
+**Fallos encontrados:** ninguno. Con conjetura de errores se comprobó expresamente que un paciente borrado mientras se modifica da «no encontrado» y no se vuelve a crear, que un DNI con `../` no puede salir de `/pacientes/` en la URL, y que no se pueden guardar los datos de un paciente distinto al buscado.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 229 casos del CdU23 · cobertura de líneas: servidor 91 %, cliente 88 %
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ServicioModificacionPacientesImpl` | 100 % | 100 % |
+| `ControladorModificacionPacientes` | 100 % | sin ramas |
+| `RutasModificacionPacientes` | 100 % | 100 % |
+| `ControladorModificarPacienteImpl` | 100 % | 100 % |
+| `ClienteModificacionPacientesHttp` | 89 % | 100 % |
+| `VentanaModificarPaciente` | 88 % | 86 % |
+
+`VentanaModificarPaciente.ConversorFecha` (lo que convierte el texto del calendario en fecha) se queda al 0 %, porque los tests ponen la fecha directamente en el calendario y no pasan por él. Queda pendiente para una tanda de pruebas posterior.
+
+---
