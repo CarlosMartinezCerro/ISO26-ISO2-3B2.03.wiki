@@ -121,6 +121,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req20 | CdU30 | Gestionar prioridades | 3 | 2 | 3 | 4 | 6 | 5 | 20 |
 | Req25 | CdU34 | Configurar roles y permisos | 4 | 3 | 5 | 7 | 8 | 7 | 30 
+| Req__ | CdU9 | Responder encuesta de satisfacción | 4 | 2 | 2 | 3 | 4 | 3 | 14 |
 
 
 **Esfuerzo real**
@@ -129,3 +130,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req20 | CdU30 | Gestionar prioridades | 3 | 0,5 | 1,5 | 1,5 | 3 | 5 | 11,5 |
 | Req25 | CdU34 | Configurar roles y permisos | 4 | 1 | 2 | 2,5 | 4 | 4,5 | 14 |
+| Req__ | CdU9 | Responder encuesta de satisfacción | 4 | 1 | 1 | 2 | 2 | 2 | 8 |
