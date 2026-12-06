@@ -53,6 +53,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
 | [CdU34](#cdu34) | 6 (+1 de integración) | 1 (VB-1) | 1 | 0 | servidor 91 % · cliente 88 % | ✔ BUILD SUCCESS |
+| [CdU8](#cdu8) | 5 (+1 de integración) | 0 | 6 | 0 (2 pendientes del equipo) | paquete incidencia: servidor 99 % · cliente 96 % | ✔ BUILD SUCCESS |
 
 ---
 
@@ -814,3 +815,27 @@ Con conjetura de errores se comprobó además que:
 | `VentanaConfigurarRoles` | 84 % | 100 % |
 
 Lo que queda sin cubrir son los diálogos de éxito y error de la ventana y algunas líneas de protección que nunca se ejecutan. El detalle está en el anexo C del diseño de pruebas.
+
+
+---
+
+## CdU8
+**Comunicar incidencia (RF-05)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu8--comunicar-incidencia-rf-05) · Diseño: `docs/testing/CdU8-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioIncidenciasImplCdU8Test` | Each use (8 + 5), pairwise (PICT: 30 casos), valores límite (4), decisiones, MC/DC y conjetura de errores (20), constructores (5) | 72 |
+| Servidor | `ControladorIncidenciasCdU8Test` | Each use (una por respuesta del servicio), decisiones, constructor | 14 |
+| Servidor | `RutasIncidenciasCdU8Test` | Integración con el servidor arrancado (200, 404, 400) | 3 |
+| Cliente | `ClienteIncidenciasHttpCdU8Test` | Each use (10), pairwise (PICT: 21 casos), constructores (3) | 34 |
+| Cliente | `ControladorComunicarIncidenciaImplCdU8Test` | Each use, decisiones y MC/DC, constructor | 14 |
+| Cliente | `VentanaComunicarIncidenciaCdU8Test` | Each use y MC/DC de los campos, mostrar/limpiar y botones | 7 |
+
+**Fallos y temas pendientes**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | Las incidencias se pierden al reiniciar el servidor (solo en memoria) | ⏸ Pendiente del equipo |
+| PX-2 | Nadie puede todavía revisar ni cerrar una incidencia: siempre queda ABIERTA | ⏸ Pendiente: caso de uso del personal |
+
+**Resultado:** primera ejecución (arnés local, sin ventana ni rutas) 134 correctas y 0 fallidas. `mvn clean verify` → BUILD SUCCESS, 0 fallos · cobertura del paquete `incidencia`: servidor 99 % instrucciones / 96 % ramas · cliente 96 % / 85 % · proyecto: servidor 78 % / 73 % (bajó por la eliminación de los tests antiguos) · cliente 86 % / 85 %.
