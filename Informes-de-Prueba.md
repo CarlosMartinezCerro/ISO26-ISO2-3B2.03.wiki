@@ -53,6 +53,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
 | [CdU34](#cdu34) | 6 (+1 de integración) | 1 (VB-1) | 1 | 0 | servidor 91 % · cliente 88 % | ✔ BUILD SUCCESS |
+
 ---
 
 # Iteración 1
