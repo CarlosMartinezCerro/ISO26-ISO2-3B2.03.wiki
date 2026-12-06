@@ -2442,6 +2442,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | Caso de Uso | Responsable |
 |---|---|
 | CdU30 – Gestionar prioridades | Roberto |
+| CdU34 – Configurar roles y permisos | Alejandro |
 
 ---
 
