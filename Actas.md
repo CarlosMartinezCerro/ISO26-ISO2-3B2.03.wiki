@@ -482,3 +482,84 @@ También se trató el desajuste de versionado detectado en las primeras iteracio
 - **Replanificación:** Alcanzar el plan inicial en la iteración 6 exige recuperar el retraso acumulado, con riesgo de que se resientan las fechas de los releases de las iteraciones 2 y 4.
 - **Versionado:** Continuar desde la versión 0.12.0 puede generar confusión respecto a lo acordado en el acta 6 (release v1.0.0), por lo que conviene dejarlo claramente documentado.
 - **Documentación:** Adaptar todo al formato de la clase del 30/11 puede obligar a rehacer páginas ya publicadas.
+
+
+# ACTA 8 - RELEASE 0.2.0, NOTIFICACIÓN DE CITAS Y MEJORA DE LAS PRUEBAS EN INTEGRACIÓN CONTINUA
+
+### Asistentes
+
+Ana María Gamarra Muñoz
+
+Carlos Martínez Cerro
+
+Lucas Cano Jiménez
+
+Alejandro Gálvez García-Calvo
+
+Roberto Diezma Bravo
+
+David Utrilla Ortega
+
+### Resumen de la reunión
+
+La reunión se centró en la publicación de la versión 0.2.0 del proyecto y en la planificación del desarrollo del CdU6 – Notificar cita (RF-2), correspondiente a la iteración 5.
+
+En relación con el CdU6, se acordó reutilizar el sistema de notificaciones desarrollado en el CdU5 e integrarlo en el proceso de reprogramación de citas del CdU26. Se decidió diferenciar el resultado de la reprogramación del resultado de la notificación, de manera que un problema al enviar o registrar el aviso no deshaga una reprogramación que ya se ha realizado correctamente. También se acordó adaptar la interfaz existente del CdU26 para permitir seleccionar el canal de notificación y mostrar los resultados de ambas operaciones.
+
+Por último, se trató el problema de las pruebas JavaFX en GitHub Actions. Actualmente, algunas pruebas de las vistas se omiten porque el entorno de integración continua no dispone de una pantalla gráfica. Para solucionarlo, se acordó incorporar Xvfb, una pantalla virtual que permitirá ejecutar las pruebas JavaFX en GitHub Actions y mejorar la información de cobertura obtenida.
+
+## Acuerdos alcanzados
+
+### Release y versionado
+
+- Subir e integrar la versión 0.2.0 del proyecto en la rama `main`, como cierre de las iteraciones anteriores.
+- Mantener la política de versionado establecida en la decisión D-017 para los siguientes casos de uso.
+
+### CdU6 – Notificar cita (RF-2)
+
+- Desarrollar el CdU6 reutilizando el sistema de notificaciones implementado en el CdU5.
+- Integrar el envío de notificaciones en el flujo de reprogramación de citas del CdU26.
+- Permitir seleccionar el canal de notificación entre SMS y APLICACION desde la interfaz existente del CdU26.
+- Registrar las notificaciones correctamente realizadas con el tipo `CITA`, utilizando el historial y los mecanismos de persistencia del CdU5.
+
+### Tratamiento del resultado de la notificación
+
+- Diferenciar explícitamente el resultado de la reprogramación y el resultado del envío de la notificación en la respuesta del servidor.
+- Responder con `200 OK` cuando la cita haya quedado reprogramada correctamente, tanto si la notificación se confirma y registra como si no se puede confirmar o registrar.
+- Reservar `400 Bad Request` para los casos en los que la reprogramación de la cita sea rechazada.
+- Mantener la cita reprogramada aunque se produzca un problema posterior con la notificación.
+- Cuando no se pueda confirmar o registrar la notificación, informar de esta circunstancia sin afirmar que el aviso no se ha entregado, puesto que el resultado del envío puede ser incierto.
+- Mostrar separadamente en el cliente el resultado de la reprogramación y el de la notificación, evitando comunicar que toda la operación ha fallado cuando la cita sí se ha actualizado.
+
+### Calidad y pruebas
+
+- Incorporar Xvfb (X Virtual Framebuffer) al workflow de GitHub Actions para proporcionar una pantalla virtual al entorno Ubuntu.
+- Instalar Xvfb antes de ejecutar las pruebas y utilizar `xvfb-run -a mvn -B verify` para lanzar Maven dentro de la pantalla virtual.
+- Permitir que las pruebas JavaFX se ejecuten en integración continua en lugar de omitirse por falta de entorno gráfico.
+- Mantener las comprobaciones de seguridad existentes en los tests y revisar los resultados de ejecución y cobertura de JaCoCo después de incorporar el cambio.
+
+### Decisiones y documentación
+
+- Incorporar la decisión **D-022**, relativa a la notificación asociada a la reprogramación de una cita.
+- Incorporar la decisión **D-023**, relativa a la ejecución de pruebas JavaFX en integración continua mediante Xvfb.
+- Actualizar las issues y la documentación del CdU6 para reflejar los acuerdos alcanzados.
+
+## Tareas pendientes
+
+### David
+
+- Modificar el workflow `.github/workflows/maven.yml` para instalar y utilizar Xvfb.
+
+### Todo el equipo
+
+- Mantener la política de versionado acordada en D-017.
+- Revisar los resultados de la integración continua después de incorporar Xvfb.
+- Mantener actualizadas las issues y la documentación del proyecto conforme se integren los cambios.
+
+## Riesgos y dudas identificadas
+
+- **Resultado incierto de la notificación:** Puede producirse un fallo de comunicación después de que la pasarela haya recibido el aviso. Por ello, no siempre será posible asegurar si el paciente ha recibido la notificación y el sistema deberá comunicar que no se ha podido confirmar o registrar, sin afirmar que no se ha entregado.
+- **Integración con CdU26:** La modificación de los contratos de reprogramación afecta a una funcionalidad existente. Será necesario mantener la compatibilidad con los tests y comportamientos anteriores.
+- **Persistencia de notificaciones:** Si se produce un fallo después del envío y antes del registro en el historial, el resultado puede ser incierto y deberá tratarse conforme a los acuerdos adoptados.
+- **Ejecución de pruebas JavaFX:** Incorporar Xvfb proporciona un entorno gráfico virtual, pero será necesario comprobar que JavaFX arranca correctamente y que las pruebas dejan de omitirse en GitHub Actions.
+- **Cobertura:** La ejecución de las pruebas visuales puede modificar los porcentajes de cobertura que se obtenían anteriormente. Será necesario revisar los informes de JaCoCo para comprobar los resultados reales.
