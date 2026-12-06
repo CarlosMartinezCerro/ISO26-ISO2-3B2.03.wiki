@@ -2667,8 +2667,8 @@ Esfuerzo previsto: 30 horas. Coste: 600 €.
 | Encuesta | Entidad | Respuestas del paciente y su media |
 
 **Modelo de análisis**
+<img width="1666" height="194" alt="CdU9-analisis" src="https://github.com/user-attachments/assets/b720f800-b9ce-49c0-83c8-732c347d73ab" />
 
-(ARRASTRA AQUÍ CdU9-analisis.png)
 
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). MySQL o memoria (D-010).
@@ -2679,12 +2679,12 @@ Esfuerzo previsto: 30 horas. Coste: 600 €.
 - **Fuentes de los diagramas:** `docs/diseno/CdU9/` (PlantUML).
 
 **Modelo de diseño**
+<img width="2972" height="868" alt="CdU9-diseno" src="https://github.com/user-attachments/assets/96f2f998-2c34-46c8-a49c-ed1908acac29" />
 
-(ARRASTRA AQUÍ CdU9-diseno.png)
 
 **Diagrama de secuencia**
+<img width="1939" height="969" alt="CdU9-secuencia" src="https://github.com/user-attachments/assets/1e775141-56f6-4319-8ce4-5e0352616f58" />
 
-(ARRASTRA AQUÍ CdU9-secuencia.png)
 
 ### 4. Implementación
 - **Servidor:** paquete `encuesta/` (`ServicioEncuestasImpl`, `Encuesta`, repositorios en memoria y MySQL) y `controlador/` (`ControladorEncuestas`, `RutasEncuestas`).
