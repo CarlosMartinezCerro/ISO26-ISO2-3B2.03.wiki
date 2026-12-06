@@ -49,6 +49,10 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU7](#cdu7) | 6 | 4 | 4 | 0 | ServicioNotificacionInformeImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU23](#cdu23) | 6 (+1 de integración) | 0 | 0 | 0 | 91 % servidor · 88 % cliente | ✔ BUILD SUCCESS |
 
+**Iteración 5**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
+| [CdU34](#cdu34) | 6 (+1 de integración) | 1 (VB-1) | 1 | 0 | servidor 91 % · cliente 88 % | ✔ BUILD SUCCESS |
 ---
 
 # Iteración 1
@@ -768,3 +772,44 @@ Lo que falta son los diálogos de la ventana, el constructor que crea el `HttpCl
 **Nota (D-021):** solo se gestionan las solicitudes diagnósticas PENDIENTES; las de seguimiento siguen en el CdU29.
 
 ---
+
+## CdU34
+**Configurar roles y permisos (RF-25)** · [Ver implementación](Implementación-por-caso-de-uso#cdu34--configurar-roles-y-permisos-rf-25) · Diseño: `docs/testing/CdU34-diseno-pruebas.md` · Issue #164
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioRolesImplCdU34Test` | Each use, pairwise (PICT: 20 casos, 38 pares), valores límite, decisiones, MC/DC, conjetura de errores | 61 |
+| Servidor | `RolRepositorioCdU34Test` | Each use, clases de equivalencia, conjetura de errores | 25 |
+| Servidor | `ControladorRolesCdU34Test` | Producto cartesiano (operación × respuesta), decisiones | 18 |
+| Cliente | `ClienteRolesHttpCdU34Test` | Each use, conjetura de errores | 20 |
+| Cliente | `ControladorConfigurarRolesImplCdU34Test` | Each use, pairwise (PICT: 12 casos, 26 pares), decisiones | 27 |
+| Cliente | `VentanaConfigurarRolesCdU34Test` | Each use, conjetura de errores | 13 |
+
+Además, `RutasRolesTest` (7 tests de integración de `GET /roles` y de `PUT` y `DELETE /roles/{rol}/permisos`).
+
+**Fallos encontrados**
+| Id | Caso | Descripción | Estado |
+|---|---|---|---|
+| VB-1 | VB-EU-01 | Al cambiar de rol en la lista no se avisaba al controlador cuando la ventana no se estaba mostrando (`expected: <1> but was: <0>`). La ventana escuchaba el evento de acción de la `ComboBox`. | Corregido: ahora escucha su valor (`valueProperty`) |
+
+Con conjetura de errores se comprobó además que:
+- si un permiso no existe no se guarda ninguno;
+- el administrador no puede quedarse sin la gestión de roles;
+- configurar un rol no cambia los demás;
+- un rol con `../` no puede salir de `/roles/` en la URL;
+- con el idioma del sistema en turco (donde la «i» se pasa a mayúscula como «İ») se sigue reconociendo `medico`.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 164 casos del CdU34 · cobertura de líneas: servidor 91 %, cliente 88 %
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ServicioRolesImpl` | 100 % | 100 % |
+| `ControladorRoles` | 100 % | 100 % |
+| `RutasRoles` | 100 % | sin ramas |
+| `RolRepositorioEnMemoria` | 100 % | sin ramas |
+| `ControladorConfigurarRolesImpl` | 100 % | 100 % |
+| `ClienteRolesHttp` | 91 % | 100 % |
+| `VentanaConfigurarRoles` | 84 % | 100 % |
+
+Lo que queda sin cubrir son los diálogos de éxito y error de la ventana y algunas líneas de protección que nunca se ejecutan. El detalle está en el anexo C del diseño de pruebas.
