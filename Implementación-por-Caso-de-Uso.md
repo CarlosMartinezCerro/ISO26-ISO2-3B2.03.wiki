@@ -2704,7 +2704,7 @@ Esfuerzo previsto: 30 horas. Coste: 600 €.
 
 ## CdU8 – Comunicar incidencia (RF-05)
 
-**Responsable:** Lucas · **Iteración:** 5 · **Fase:** Construcción · **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT · **Prioridad:** 4 · **Rama:** `feature/CdU8-comunicar-incidencia` · **PR:** #PR · **Issues:** #169 (#170 servidor, #171 cliente)
+**Responsable:** Lucas · **Iteración:** 5 · **Fase:** Construcción · **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT · **Prioridad:** 4 · **Rama:** `feature/CdU8-comunicar-incidencia` · **PR:** #172 · **Issues:** #169 (#170 servidor, #171 cliente)
 
 ### Índice
 1. Requisitos (descripción, actores, flujos).
@@ -2787,7 +2787,7 @@ Esfuerzo previsto: 30 horas. Coste: 600 €.
   - `incidencia/` (nuevo): `ClienteIncidencias`, `ClienteIncidenciasHttp`, `Incidencia`, `DatosIncidencia`, `ResultadoIncidencias`, `ErrorComunicacionException`.
   - `controlador/`: `ControladorComunicarIncidencia`, `ControladorComunicarIncidenciaImpl`.
   - `vista/`: `VistaComunicarIncidencia`, `VentanaComunicarIncidencia` (JavaFX), con el botón «CdU8 · Comunicar incidencia» en `AplicacionCliente`.
-- **Rama y PR:** `feature/CdU8-comunicar-incidencia` · PR #PR · decisión D-023.
+- **Rama y PR:** `feature/CdU8-comunicar-incidencia` · PR #172 · decisión D-023.
 - **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT
 - **Datos de prueba:** pacientes `12345678Z` y `00000001R`, citas `CITA-1` y `CITA-2` (ficticios).
 
