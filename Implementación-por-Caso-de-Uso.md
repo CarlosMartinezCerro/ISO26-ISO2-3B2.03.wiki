@@ -2444,6 +2444,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | CdU30 – Gestionar prioridades | Roberto |
 | CdU34 – Configurar roles y permisos | Alejandro |
 | CdU9 – Responder encuesta de satisfacción | Ana |
+| CdU8 – Comunicar incidencia | Lucas |
 
 ---
 
@@ -2697,3 +2698,126 @@ Esfuerzo previsto: 30 horas. Coste: 600 €.
 - **Fallos:** corregidos PF-1 a PF-5; ninguno pendiente.
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 182 tests nuevos (125 servidor, 57 cliente) · 0 fallos. Informe completo en «Informes de prueba».
 ---
+
+
+---
+
+## CdU8 – Comunicar incidencia (RF-05)
+
+**Responsable:** Lucas · **Iteración:** 5 · **Fase:** Construcción · **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT · **Prioridad:** 4 · **Rama:** `feature/CdU8-comunicar-incidencia` · **PR:** #PR · **Issues:** #169 (#170 servidor, #171 cliente)
+
+### Índice
+1. Requisitos (descripción, actores, flujos).
+2. Análisis.
+3. Diseño (modelo de diseño y diagrama de secuencia).
+4. Implementación.
+5. Pruebas.
+6. Esfuerzo.
+
+### 1. Requisitos
+- **RF-05:** «El sistema debe permitir a los pacientes comunicar incidencias y responder encuestas de satisfacción.» El CdU8 es la parte de las incidencias (las encuestas son el CdU9).
+- **Descripción:** el paciente comunica una incidencia indicando su DNI, el tipo (cita, prueba, atención u otra), una descripción y, si quiere, la cita a la que se refiere. Puede ver las incidencias que ha comunicado (D-023).
+- **Actor:** paciente.
+- **Precondiciones:** el paciente está dado de alta (CdU22). Si indica una cita, existe y es suya (CdU25).
+- **Flujo principal:**
+  1. El paciente abre «CdU8 · Comunicar incidencia», escribe su DNI, elige el tipo, escribe la descripción y, si quiere, el código de la cita, y pulsa «Enviar incidencia».
+  2. El cliente envía `POST /pacientes/{dni}/incidencias` con `{"tipo","descripcion","idCita"}`.
+  3. El servidor comprueba los datos, que el paciente existe y, si hay cita, que es suya.
+  4. Guarda la incidencia con un código `INC-n`, la fecha y el estado `ABIERTA`.
+  5. El cliente muestra «Incidencia INC-n registrada. El personal del servicio la revisará.» y limpia el formulario.
+- **Flujos alternativos:**
+  - A1. Ver mis incidencias: «Ver mis incidencias» (`GET`) muestra la tabla de incidencias del paciente, de la más reciente a la más antigua.
+  - A2. Falta el DNI, el tipo o la descripción → el cliente avisa sin llamar al servidor; si llega así al servidor, responde 400.
+  - A3. Tipo no admitido, descripción de más de 500 caracteres o tipo CITA sin código de cita → 400.
+  - A4. El paciente no existe, o la cita no existe o es de otro paciente → 404.
+  - A5. Falla el servidor o no responde → mensaje de error sin detalles internos.
+- **Postcondiciones:** la incidencia queda registrada como `ABIERTA`.
+- **Reglas de validación:** DNI obligatorio (sin espacios, en mayúsculas); tipo `CITA`, `PRUEBA`, `ATENCION` u `OTRA`; descripción obligatoria de 500 caracteres como máximo; código de cita obligatorio solo para el tipo `CITA`.
+
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Paciente |
+| Precondiciones | El paciente está dado de alta; la cita indicada (si la hay) es suya. |
+| Postcondiciones | Incidencia registrada con código INC-n y estado ABIERTA. |
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaComunicarIncidencia | Interfaz (boundary) | Recoger los datos de la incidencia y mostrar la lista del paciente |
+| ControladorComunicarIncidencia (cliente) | Control | Enviar la incidencia o pedir la lista y decidir qué muestra la vista |
+| ControladorIncidencias (servidor) | Control | Traducir el resultado o los errores en un código HTTP y un mensaje |
+| ServicioIncidencias | Control | Validar, comprobar paciente y cita, y guardar o listar incidencias |
+| Incidencia | Entidad | Código, paciente, tipo, descripción, cita, fecha y estado |
+| Paciente (CdU22) | Entidad | El paciente que comunica la incidencia |
+| Cita (CdU25) | Entidad | La cita a la que se refiere la incidencia |
+
+**Modelo de análisis**
+
+<img width="2476" alt="CdU8-analisis" src="https://github.com/user-attachments/assets/74122de7-251e-47f9-b63c-3084bfc328f8" />
+
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `incidencia` (nuevo, en servidor y cliente), `controlador`, `vista`.
+- **API REST:** `POST` y `GET /pacientes/{dniPaciente}/incidencias` → **200**, **400**, **404** o **500**, siempre con `{"correcto","mensaje","incidencias"}` (como el CdU15 y el CdU28).
+- **Comunicación por interfaces:** `ServicioIncidencias`, `IncidenciaRepositorio`, `PacienteRepositorio`, `CitaRepositorio`, `ClienteIncidencias`, `ControladorComunicarIncidencia`, `VistaComunicarIncidencia`.
+- **Reutilización y decisiones (D-023):** pacientes del CdU22 y `PacienteNoEncontradoException` del CdU23; citas del CdU25 y `CitaNoEncontradaException` del CdU27, con la misma regla del CdU2 y el CdU4 (una cita de otro paciente se trata como si no existiera). Primero se validan los datos y después el paciente y la cita, para no revelar si un DNI está registrado. El reloj se inyecta (`Clock`).
+- **Persistencia:** las incidencias, en memoria (`IncidenciaRepositorioEnMemoria`), como las cancelaciones del CdU27 y las agendas del CdU28.
+
+**Modelo de diseño**
+
+**Cliente**
+
+<img width="2057" alt="CdU8-diseno-cliente" src="https://github.com/user-attachments/assets/d1d181f3-3186-41fe-beb7-171d326893ae" />
+
+**Servidor**
+
+<img width="2103" alt="CdU8-diseno-servidor" src="https://github.com/user-attachments/assets/57d9fe0d-92d0-4da6-b8d5-36c4773eb5bb" />
+
+**Diagrama de secuencia (comunicar una incidencia)**
+
+<img width="3138" alt="CdU8-secuencia" src="https://github.com/user-attachments/assets/ae8be626-7d34-46a9-9d97-7ddb6f8b5011" />
+
+### 4. Implementación
+- **Servidor:**
+  - `incidencia/` (nuevo): `Incidencia`, `TipoIncidencia`, `EstadoIncidencia`, `IncidenciaRepositorio`, `IncidenciaRepositorioEnMemoria`, `ServicioIncidencias`, `ServicioIncidenciasImpl`, `DatosIncidencia`, `ResultadoIncidencias`, `DatosIncidenciaInvalidosException`.
+  - `controlador/`: `ControladorIncidencias`, `RutasIncidencias`.
+  - `Servidor`: registra las rutas con los mismos pacientes y citas que el resto de casos de uso.
+- **Cliente:**
+  - `incidencia/` (nuevo): `ClienteIncidencias`, `ClienteIncidenciasHttp`, `Incidencia`, `DatosIncidencia`, `ResultadoIncidencias`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorComunicarIncidencia`, `ControladorComunicarIncidenciaImpl`.
+  - `vista/`: `VistaComunicarIncidencia`, `VentanaComunicarIncidencia` (JavaFX), con el botón «CdU8 · Comunicar incidencia» en `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU8-comunicar-incidencia` · PR #PR · decisión D-023.
+- **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT
+- **Datos de prueba:** pacientes `12345678Z` y `00000001R`, citas `CITA-1` y `CITA-2` (ficticios).
+
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | Modelo | `ServicioIncidenciasImpl` e `Incidencia` |
+| Servidor | Controlador | Traduce los errores en 400/404/500 |
+| Servidor | Ruta | `POST` y `GET /pacientes/{dniPaciente}/incidencias` |
+| Servidor | Pruebas | T.4 y de integración de rutas |
+| Cliente | Pantalla | Formulario y tabla de incidencias (JavaFX) |
+| Cliente | Controlador | Envía la incidencia y muestra la lista |
+| Cliente | Cliente HTTP | Envía las dos peticiones |
+| Cliente | Pruebas | Cliente HTTP, controlador y ventana |
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada) y conjetura de errores, combinadas con each use y pairwise (comprobado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU8-diseno-pruebas.md`, más los modelos PICT `CdU8-SI` y `CdU8-HI`.
+- **Clases de prueba:**
+  - Servidor: `ServicioIncidenciasImplCdU8Test`, `ControladorIncidenciasCdU8Test` y la prueba de integración `RutasIncidenciasCdU8Test`.
+  - Cliente: `ClienteIncidenciasHttpCdU8Test`, `ControladorComunicarIncidenciaImplCdU8Test`, `VentanaComunicarIncidenciaCdU8Test`.
+- **Fallos encontrados:** ninguno. **Pendientes del equipo:** PX-1 (guardar las incidencias en MySQL) y PX-2 (que el personal pueda revisarlas y cerrarlas).
+- **Cobertura del paquete `incidencia`:** servidor 99 % de instrucciones y 96 % de ramas; cliente 96 % y 85 %.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 141 casos del CdU8 + 3 de integración.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo previsto: 11 horas. Coste: 220 €.
+
+El desarrollo se hace en la rama `feature/CdU8-comunicar-incidencia`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
