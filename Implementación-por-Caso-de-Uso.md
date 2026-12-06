@@ -2443,6 +2443,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 |---|---|
 | CdU30 – Gestionar prioridades | Roberto |
 | CdU34 – Configurar roles y permisos | Alejandro |
+| CdU9 – Responder encuesta de satisfacción | Ana |
 
 ---
 
@@ -2638,4 +2639,61 @@ El administrador decide qué puede hacer cada tipo de usuario. Elige un rol, mar
 
 Esfuerzo previsto: 30 horas. Coste: 600 €.
 
+
+## CdU9 – Responder encuesta de satisfacción (RF-05)
+
+### 1. Requisitos
+- **RF-05:** el sistema debe permitir a los pacientes comunicar incidencias y responder encuestas de satisfacción.
+- **Actor:** paciente.
+- **Precondiciones:** la cita es del paciente y su prueba está realizada (CdU20). No ha respondido antes la encuesta de esa cita.
+- **Flujo principal:**
+  1. El paciente escribe el código de la cita y su DNI.
+  2. Valora de 1 (muy mal) a 5 (muy bien) la atención recibida, la puntualidad, las instalaciones y la información recibida, y si quiere deja un comentario (hasta 500 caracteres).
+  3. El cliente envía la encuesta (`POST /citas/{idCita}/encuesta`).
+  4. El servidor comprueba los datos, que la cita es suya y está realizada, y que no la ha respondido ya; la guarda (ENC-nnn).
+  5. El cliente muestra el agradecimiento y vacía el formulario (menos el DNI).
+- **Flujos alternativos:** falta la cita, el DNI o alguna respuesta, o el comentario es demasiado largo → aviso sin llamar al servidor; la cita no existe o es de otro paciente → rechazo; la prueba no está realizada → rechazo; ya respondida → rechazo; fallo de la base de datos → mensaje genérico; sin conexión o respuesta no válida → error de conexión.
+- **Postcondiciones:** la encuesta queda guardada, una por cita, para las estadísticas (CdU21).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaResponderEncuesta | Interfaz (boundary) | Recoger la cita, el DNI, las valoraciones y el comentario; mostrar el resultado |
+| ControladorResponderEncuesta | Control | Comprobar que la encuesta está completa, enviarla y decidir qué muestra la vista |
+| ControladorEncuestas | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioEncuestas | Control | Validar la encuesta, comprobar la cita y guardarla una sola vez |
+| Cita (CdU20) | Entidad | Cita del paciente y su estado (REALIZADA) |
+| Encuesta | Entidad | Respuestas del paciente y su media |
+
+**Modelo de análisis**
+
+(ARRASTRA AQUÍ CdU9-analisis.png)
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). MySQL o memoria (D-010).
+- **Paquetes:** `encuesta` (modelo, en servidor y cliente), `controlador`, `vista`.
+- **API REST:** `POST /citas/{idCita}/encuesta` → 201 si se guarda / 400 si se rechaza.
+- **Persistencia:** tabla `encuesta` (`UNIQUE id_cita`, valoraciones entre 1 y 5, comentario `VARCHAR(500)`).
+- **Reutilización:** `CitaRepositorio` y `EstadoCita.REALIZADA` (CdU20); una cita de otro paciente se trata como inexistente, como en el CdU4.
+- **Fuentes de los diagramas:** `docs/diseno/CdU9/` (PlantUML).
+
+**Modelo de diseño**
+
+(ARRASTRA AQUÍ CdU9-diseno.png)
+
+**Diagrama de secuencia**
+
+(ARRASTRA AQUÍ CdU9-secuencia.png)
+
+### 4. Implementación
+- **Servidor:** paquete `encuesta/` (`ServicioEncuestasImpl`, `Encuesta`, repositorios en memoria y MySQL) y `controlador/` (`ControladorEncuestas`, `RutasEncuestas`).
+- **Cliente:** `encuesta/ClienteEncuestasHttp`, `controlador/ControladorResponderEncuestaImpl`, `vista/VentanaResponderEncuesta` (botón «CdU9 · Responder encuesta de satisfacción»).
+- **Rama y PR:** `feature/CdU9-responder-encuesta` · PR #176 (issues #173, #174, #175)
+- **Versión del módulo:** servidor `0.26.0-SNAPSHOT` · cliente `0.26.0-SNAPSHOT` (padre `0.2.0`)
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (pesada), conjetura de errores, each use, pairwise (PICT), cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU9-diseno-pruebas.md` y modelo PICT `CdU9-SE`.
+- **Fallos:** corregidos PF-1 a PF-5; ninguno pendiente.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 182 tests nuevos (125 servidor, 57 cliente) · 0 fallos. Informe completo en «Informes de prueba».
 ---
