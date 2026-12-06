@@ -2543,3 +2543,98 @@ El personal administrativo consulta las solicitudes diagnósticas pendientes de 
 Esfuerzo: 20 horas. Coste: 400 €.
 
 ---
+
+## CdU34 – Configurar roles y permisos (RF-25)
+
+**Responsable:** Alejandro · **Iteración:** 5 (construcción) · **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT (padre `0.2.0`) · **Prioridad:** 4 · **Rama:** `feature/CdU34-configurar-roles` · **Issue:** #164 (#165 servidor, #166 cliente)
+
+El administrador decide qué puede hacer cada tipo de usuario. Elige un rol, marca sus permisos y los guarda. También puede devolver un rol a los permisos con los que arranca el sistema.
+
+### 1. Requisitos
+- **RF-25:** «El sistema debe permitir a los administradores gestionar roles y permisos.»
+- **Actor:** administrador.
+- **Precondiciones:** ninguna. Cuando esté el CdU38, hará falta haber iniciado sesión como administrador.
+- **Flujo principal:**
+  1. El administrador abre «CdU34 · Configurar roles y permisos». El cliente pide los roles (`GET /roles`).
+  2. La ventana muestra la lista de roles y una casilla por cada uno de los 17 permisos.
+  3. El administrador elige un rol y la ventana marca sus permisos actuales.
+  4. Marca o desmarca permisos y pulsa **Guardar permisos**.
+  5. El cliente envía los permisos marcados (`PUT /roles/{rol}/permisos`).
+  6. El servidor los valida, los guarda y la ventana muestra la confirmación.
+- **Flujos alternativos:**
+  - **Restablecer por defecto** → `DELETE /roles/{rol}/permisos`: el rol vuelve a sus permisos iniciales.
+  - El rol no existe → 404.
+  - Falta la lista de permisos o algún permiso no existe → 400 con un mensaje.
+  - El administrador se quitaría el permiso «Gestionar roles y permisos» → 409. Si lo perdiera, nadie podría devolvérselo.
+  - Se pulsa Guardar sin haber elegido rol → la ventana avisa sin llamar al servidor.
+  - Error interno → mensaje genérico, sin detalles.
+  - No hay conexión → error de comunicación.
+- **Postcondiciones:** el rol queda con los permisos indicados. Los demás roles no cambian.
+- **Reglas (D-022):**
+  - Los roles son fijos: los 4 actores del diagrama de casos de uso.
+  - Cada permiso agrupa un bloque de casos de uso.
+  - Un rol puede quedarse sin permisos, salvo el administrador, que siempre conserva el de gestionar roles y permisos.
+  - Los permisos repetidos cuentan una vez.
+  - No se distinguen mayúsculas.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaConfigurarRoles | Interfaz (boundary) | Mostrar los roles y una casilla por permiso, y recoger los marcados |
+| ControladorConfigurarRoles (cliente) | Control | Cargar los roles, marcar los del rol elegido y enviar los cambios |
+| ControladorRoles (servidor) | Control | Traducir el resultado o los errores en un código HTTP y un mensaje |
+| ServicioRoles | Control | Validar, aplicar la regla del administrador y guardar |
+| Rol, Permiso | Entidad | Los 4 roles y los 17 permisos |
+| RolRepositorio | Entidad | Guardar los permisos de cada rol |
+
+**Modelo de análisis**
+
+<img width="1817" height="118" alt="CdU34-analisis" src="https://github.com/user-attachments/assets/2741bfbe-a002-44f6-bd69-ed38fb3edd28" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Permisos en memoria, como las agendas del CdU28 (D-021, D-022).
+- **Paquetes:** `rol` (modelo, en el servidor y en el cliente), `controlador`, `vista`.
+- **API REST:**
+  - `GET /roles` → **200** con todos los roles y el catálogo de permisos.
+  - `PUT /roles/{rol}/permisos` con `{"permisos": ["CONSULTAR_CITAS", ...]}` → **200**, **400** (datos o formato), **404** (rol) o **409** (el administrador perdería la gestión de roles).
+  - `DELETE /roles/{rol}/permisos` → **200** con los permisos por defecto, o **404**.
+  - Todas responden con `{"correcto", "mensaje", "roles", "permisos"}`, y **500** si hay un error interno.
+- **Para el CdU38:** `ServicioRoles.tienePermiso(rol, permiso)` dirá si un usuario puede entrar en cada caso de uso.
+
+**Modelo de diseño**
+
+<img width="2176" height="974" alt="CdU34-diseno" src="https://github.com/user-attachments/assets/ece65143-1111-4713-9b7b-9592e0cf9aca" />
+
+**Diagrama de secuencia**
+
+<img width="1958" height="1299" alt="CdU34-secuencia" src="https://github.com/user-attachments/assets/2773256e-5497-4753-a95f-07471b6f3b1e" />
+
+### 4. Implementación
+- **Servidor:**
+  - `rol/`: `Rol`, `Permiso`, `PermisosPorDefecto`, `RolPermisos`, `PermisoDisponible`, `DatosPermisosRol`, `ResultadoRoles`, `RolRepositorio`, `RolRepositorioEnMemoria`, `ServicioRoles`, `ServicioRolesImpl` y las 3 excepciones.
+  - `controlador/`: `ControladorRoles`, `RutasRoles`.
+- **Cliente:**
+  - `rol/`: `ClienteRoles`, `ClienteRolesHttp`, `RolPermisos`, `PermisoDisponible`, `ResultadoRoles`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorConfigurarRoles`, `ControladorConfigurarRolesImpl`.
+  - `vista/`: `VistaConfigurarRoles`, `VentanaConfigurarRoles`, que se abre desde `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU34-configurar-roles` · PR #168 · issues #164 (#165, #166)
+- **Versión del módulo:** servidor 0.26.0-SNAPSHOT · cliente 0.26.0-SNAPSHOT
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite, each use, pairwise (comprobado con PICT), producto cartesiano, cobertura de decisiones, MC/DC y conjetura de errores.
+- **Diseño de pruebas:** `docs/testing/CdU34-diseno-pruebas.md`, más los modelos PICT `CdU34-SR` y `CdU34-CG`.
+- **Clases de prueba:**
+  - Servidor: `ServicioRolesImplCdU34Test`, `RolRepositorioCdU34Test`, `ControladorRolesCdU34Test`, `RutasRolesTest` (integración).
+  - Cliente: `ClienteRolesHttpCdU34Test`, `ControladorConfigurarRolesImplCdU34Test`, `VentanaConfigurarRolesCdU34Test`.
+- **Fallos encontrados:** 1 (VB-1), corregido.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 164 casos del CdU34 · cobertura de líneas: servidor 91 %, cliente 88 % (servicio y controladores del CdU34 al 100 %)
+- **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 5 | 7 | 8 | 7 | 30 |
+
+Esfuerzo previsto: 30 horas. Coste: 600 €.
+
+---
