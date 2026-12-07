@@ -2890,10 +2890,11 @@ El CdU6 reutiliza elementos del CdU26 para la gestión de citas y del CdU5 para 
 
 **Servidor**
 
-![CdU6-diseno](___)
+<img width="1637" height="697" alt="image" src="https://github.com/user-attachments/assets/2188dad9-640e-48ed-a72b-2f8587f8784e" />
 
 **Cliente**
 
+<img width="832" height="688" alt="image" src="https://github.com/user-attachments/assets/da7631d6-2401-4d26-9160-af5ac48e0084" />
 
 **Diagrama de secuencia**
 
