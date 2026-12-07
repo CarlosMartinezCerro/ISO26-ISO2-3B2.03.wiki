@@ -2874,7 +2874,8 @@ El CdU6 reutiliza elementos del CdU26 para la gestión de citas y del CdU5 para 
 
 **Modelo de análisis**
 
-![CdU6-analisis](___)
+<img width="967" height="280" alt="image" src="https://github.com/user-attachments/assets/6dfadb83-20c7-4b8b-b964-f07d54df1b0f" />
+
 
 ### 3. Diseño
 
