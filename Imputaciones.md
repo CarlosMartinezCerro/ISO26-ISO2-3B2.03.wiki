@@ -125,6 +125,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req25 | CdU34 | Configurar roles y permisos | 4 | 3 | 5 | 7 | 8 | 7 | 30 
 | Req5 | CdU9 | Responder encuesta de satisfacción | 4 | 2 | 2 | 3 | 4 | 3 | 14 |
 | Req5 | CdU8 | Comunicar incidencia | 4 | 2 | 2 | 2 | 3 | 2 | 11 |
+| Req2 | CdU6 | Notificar cita | 3 | 2 | 3 | 3 | 4 | 3 | 15 |
 
 
 **Esfuerzo real**
@@ -135,3 +136,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req25 | CdU34 | Configurar roles y permisos | 4 | 1 | 2 | 2,5 | 4 | 4,5 | 14 |
 | Req5 | CdU9 | Responder encuesta de satisfacción | 4 | 1 | 1 | 2 | 2 | 2 | 8 |
 | Req5 | CdU8 | Comunicar incidencia | 4 | 0,5 | 0,5 | 1 | 2 | 2 | 6 |
+| Req2 | CdU6 | Notificar cita | 3 | 0,5 | 1 | 1 | 2 | 1,5 | 6 |
