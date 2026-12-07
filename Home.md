@@ -4,15 +4,15 @@
 
 ---
 
-## ✨ Por qué RadioSESCAM
+## Por qué RadioSESCAM
 
 | Ventaja | Qué significa |
 |---|---|
-| 📅 **Citas que encajan** | Nada de salas ocupadas ni citas fuera de horario: el sistema lo comprueba por ti antes de guardar nada. |
-| 🔁 **Seguimientos que no se olvidan** | El médico indica cada cuánto hay que repetir una prueba y RadioSESCAM prepara las siguientes citas. |
-| 🔍 **Todo el historial, de un vistazo** | Pruebas hechas, pendientes, informes e imágenes de cada paciente en una sola pantalla. |
-| 🛡️ **Datos en los que confiar** | Cada dato se valida antes de entrar, y cada cambio deja rastro. |
-## 👩‍⚕️ Pensado para todo el servicio
+| **Citas que encajan** | Nada de salas ocupadas ni citas fuera de horario: el sistema lo comprueba por ti antes de guardar nada. |
+| **Seguimientos que no se olvidan** | El médico indica cada cuánto hay que repetir una prueba y RadioSESCAM prepara las siguientes citas. |
+| **Todo el historial, de un vistazo** | Pruebas hechas, pendientes, informes e imágenes de cada paciente en una sola pantalla. |
+| **Datos en los que confiar** | Cada dato se valida antes de entrar, y cada cambio deja rastro. |
+## Pensado para todo el servicio
 
 | Quién | Qué hace con RadioSESCAM |
 |---|---|
@@ -23,15 +23,15 @@
 
 ---
 
-## 🧭 Así funciona
+## Así funciona
 
 ```mermaid
 flowchart LR
-    A(["🧑‍⚕️ Paciente<br/>registrado"]) --> B(["📝 Prueba<br/>solicitada"])
-    B --> C(["📅 Cita<br/>asignada"])
-    C --> D(["✅ Cita<br/>confirmada"])
-    D --> E(["🩻 Prueba<br/>realizada"])
-    E --> F(["📄 Informe<br/>disponible"])
+    A(["Paciente<br/>registrado"]) --> B(["Prueba<br/>solicitada"])
+    B --> C(["Cita<br/>asignada"])
+    C --> D(["Cita<br/>confirmada"])
+    D --> E(["Prueba<br/>realizada"])
+    E --> F(["Informe<br/>disponible"])
 
     classDef paso fill:#E6F6F7,stroke:#127A86,stroke-width:2px,color:#0B2733;
     class A,B,C,D,E,F paso;
@@ -41,30 +41,30 @@ flowchart LR
 
 ---
 
-## 🧪 Hecho con método
+## Hecho con método
 
 RadioSESCAM se desarrolla con el **Proceso Unificado de Desarrollo**, iteración a iteración, y cada funcionalidad pasa por requisitos, análisis, diseño, implementación y pruebas antes de entrar en el producto.
 
-- ✅ **Miles de pruebas automáticas** que se ejecutan con cada cambio.
-- 🔀 **Ningún cambio entra sin revisión** de otro miembro del equipo.
-- 📜 **Cada decisión importante, documentada**, con sus alternativas y su porqué.
-- 🤖 **IA como apoyo, nunca como sustituto:** el equipo decide y revisa todo lo que se integra.
+- **Miles de pruebas automáticas** que se ejecutan con cada cambio.
+- **Ningún cambio entra sin revisión** de otro miembro del equipo.
+- **Cada decisión importante, documentada**, con sus alternativas y su porqué.
+- **IA como apoyo, nunca como sustituto:** el equipo decide y revisa todo lo que se integra.
 
 ¿Quieres ver cómo está construido por dentro? Empieza por [Implementación por caso de uso](Implementación-por-Caso-de-Uso) y [Decisiones](Decisiones).
 
 ---
 
-## 🗓️ Hacia la versión 1.0
+## Hacia la versión 1.0
 
-- [x] 🏁 **v0.1.0** · La base del sistema, publicada.
-- [ ] 🧩 **Construcción** · Cada semana, nuevas funcionalidades.
-- [ ] 🚀 **v1.0.0** · Versión completa · 15 de diciembre de 2026.
+- [x] **v0.1.0** · La base del sistema, publicada.
+- [ ] **Construcción** · Cada semana, nuevas funcionalidades.
+- [ ] **v1.0.0** · Versión completa · 15 de diciembre de 2026.
 
 Sigue el progreso en [Planificación](Planificación) y [Replanificación](Replanificación).
 
 ---
 
-## 👥 El equipo
+## El equipo
 
 | Miembro | GitHub | Rol |
 |---|---|---|
@@ -79,25 +79,25 @@ Seis personas, todas en todas las disciplinas. Más en [Equipo y roles](Equipo-y
 
 ---
 
-## 📚 Explora la wiki
+## Explora la wiki
 
 | | Página | |
 |---|---|---|
-| 📋 | [Requisitos y casos de uso](Requisitos-y-casos-de-uso) | Qué hace el sistema |
-| 🗓️ | [Planificación](Planificación) · [Replanificación](Replanificación) | Cuándo se hace cada cosa |
-| 🧱 | [Implementación por caso de uso](Implementación-por-Caso-de-Uso) | Análisis, diseño e implementación |
-| 🧪 | [Parte de testing](Parte-Testing) · [Informes de pruebas](Informes-de-Prueba) | Cómo lo probamos y qué resultados da |
-| ⏱️ | [Imputaciones](Imputaciones) | Horas previstas y reales |
-| 📜 | [Decisiones](Decisiones) · [Actas](Actas) | Qué hemos decidido y cuándo |
-| 👥 | [Equipo y roles](Equipo-y-Roles) | Quién hace qué |
-| 💬 | [Autoevaluación y experiencia](Autoevaluación-y-experiencia) | Lo que hemos aprendido |
+| [Requisitos y casos de uso](Requisitos-y-casos-de-uso) | Qué hace el sistema |
+| [Planificación](Planificación) · [Replanificación](Replanificación) | Cuándo se hace cada cosa |
+| [Implementación por caso de uso](Implementación-por-Caso-de-Uso) | Análisis, diseño e implementación |
+| [Parte de testing](Parte-Testing) · [Informes de pruebas](Informes-de-Prueba) | Cómo lo probamos y qué resultados da |
+| [Imputaciones](Imputaciones) | Horas previstas y reales |
+| [Decisiones](Decisiones) · [Actas](Actas) | Qué hemos decidido y cuándo |
+| [Equipo y roles](Equipo-y-Roles) | Quién hace qué |
+| [Autoevaluación y experiencia](Autoevaluación-y-experiencia) | Lo que hemos aprendido |
 
 ---
 
 <p align="center">
-  📦 <a href="https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03">Repositorio</a> ·
-  🏷️ <a href="https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases">Releases</a> ·
-  ✅ <a href="https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/actions">Actions</a>
+  <a href="https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03">Repositorio</a> ·
+  <a href="https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases">Releases</a> ·
+  <a href="https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/actions">Actions</a>
 </p>
 
 <p align="center"><sub>Proyecto académico ficticio de Ingeniería del Software II (curso 2026/27, grupo 3B2.03). Sin relación con el Servicio de Salud de Castilla-La Mancha.</sub></p>
