@@ -2445,6 +2445,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | CdU34 – Configurar roles y permisos | Alejandro |
 | CdU9 – Responder encuesta de satisfacción | Ana |
 | CdU8 – Comunicar incidencia | Lucas |
+| CdU6 – Notificar cita | David |
 
 ---
 
@@ -2821,3 +2822,124 @@ Esfuerzo previsto: 30 horas. Coste: 600 €.
 Esfuerzo previsto: 11 horas. Coste: 220 €.
 
 El desarrollo se hace en la rama `feature/CdU8-comunicar-incidencia`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+
+
+## CdU6 – Notificar cita (RF-2)
+
+**Responsable:** David · **Iteración:** 5 (Construcción) · **Versión:** 0.29.0-SNAPSHOT · **Prioridad:** 3 · **Rama:** `feature/CdU6-notificar-cita` · **Issue:** #158 · **PR:** [#163](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/163) (integrada)
+
+El personal administrativo, al reprogramar una cita, puede seleccionar el canal mediante el que se notificará al paciente la nueva fecha y hora. El sistema permite realizar el aviso mediante SMS o aplicación, reutilizando el servicio general de notificaciones del CdU5.
+
+### 1. Requisitos
+
+- **RF-2:** el sistema debe permitir notificar al paciente los cambios realizados en una cita.
+- **Actor principal:** personal administrativo.
+- **Actor receptor:** paciente.
+- **Precondiciones:** existe una cita seleccionada y susceptible de reprogramación; el administrativo dispone de los datos necesarios para realizar la operación.
+- **Flujo principal:**
+  1. El usuario busca y selecciona una cita en la ventana de reprogramación del CdU26.
+  2. Introduce la nueva fecha y hora, el motivo de la reprogramación y selecciona el canal de notificación (SMS o aplicación).
+  3. El cliente envía los datos al servidor mediante `POST /citas/{idCita}/reprogramacion`.
+  4. El servidor valida los datos y realiza la reprogramación de la cita.
+  5. Una vez actualizada la cita, el servidor intenta enviar la notificación al paciente y registrar el aviso con tipo `CITA`.
+  6. El cliente muestra por separado el resultado de la reprogramación y el estado de la notificación.
+- **Flujos alternativos:**
+  * El canal de notificación no es válido → se rechaza la operación.
+  * El paciente no existe, falta el teléfono para enviar un SMS o la pasarela no está disponible → la cita queda reprogramada, pero se informa de que la notificación no se ha enviado.
+  * Se produce un fallo al guardar el historial de notificaciones → la cita permanece reprogramada y se informa de que el resultado de la entrega no está confirmado.
+  * La cita no existe o no cumple las condiciones para reprogramarse → se rechaza la operación y no se intenta notificar.
+  * Se produce un error interno al guardar la cita → se devuelve un error interno HTTP 500.
+  * Se pierde la comunicación con el servidor → el cliente informa del error de comunicación.
+- **Postcondiciones:** la cita queda reprogramada cuando la operación principal se realiza correctamente. La notificación puede quedar enviada, no enviada o sin confirmación de entrega.
+- **Reglas de negocio:** se debe actualizar la cita antes de intentar enviar la notificación; los canales disponibles son SMS y aplicación; el aviso utiliza el tipo `CITA`; un fallo posterior en el envío o registro de la notificación no debe revertir la reprogramación.
+
+### 2. Análisis
+
+| Clase de análisis                      | Tipo                | Responsabilidad                                                                       |
+| -------------------------------------- | ------------------- | ------------------------------------------------------------------------------------- |
+| VentanaReprogramarCita                 | Interfaz (boundary) | Recoger los datos de reprogramación, permitir seleccionar el canal y mostrar los resultados |
+| ClienteReprogramacionCitasHttp         | Interfaz (boundary) | Enviar la petición HTTP al servidor y comprobar la coherencia de la respuesta         |
+| RutasReprogramacionCitas               | Control             | Exponer las operaciones REST de búsqueda y reprogramación                             |
+| ControladorReprogramarCitaImpl         | Control             | Validar los datos de entrada y decidir qué información mostrar en la interfaz         |
+| ControladorReprogramacionCitas         | Control             | Coordinar la operación y transformar los resultados y errores en respuestas HTTP      |
+| ServicioReprogramacionCitasImpl        | Control             | Actualizar la cita y, posteriormente, solicitar el envío de la notificación           |
+| ServicioNotificacionCitaImpl           | Control             | Construir el mensaje asociado a la cita y delegar su envío en el servicio general     |
+| Cita                                   | Entidad             | Representar la cita que se desea reprogramar                                          |
+| Notificacion                           | Entidad             | Representar el aviso generado y almacenado en el historial                            |
+| DatosReprogramacionCita                | Datos               | Transportar los datos necesarios para realizar la reprogramación                      |
+| ResultadoReprogramacion                | Datos               | Representar el resultado de la reprogramación y el estado de la notificación          |
+| ResultadoReprogramacionConNotificacion | Datos               | Separar el resultado de la operación principal del resultado del aviso                |
+
+El CdU6 reutiliza elementos del CdU26 para la gestión de citas y del CdU5 para el envío y almacenamiento de notificaciones. No incorpora una entidad ni un repositorio de notificaciones propios.
+
+**Modelo de análisis**
+
+![CdU6-analisis](___)
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor con patrón MVC y separación mediante interfaces e inyección por constructor (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y comunicación JSON mediante Jackson (D-009). Persistencia en MySQL (D-010). Versionado independiente de los módulos cliente y servidor (D-017).
+- **Decisión específica:** D-022, «CdU6: notificación asociada a la reprogramación de una cita». Establece que la cita debe reprogramarse antes de intentar notificar, que se debe reutilizar el servicio del CdU5 y que el resultado de la notificación debe ser independiente del resultado de la reprogramación.
+- **Paquetes:** `cita` (modelo y servicios), `notificacion` (servicios de notificación), `controlador` y `vista`.
+- **API REST:** `POST /citas/{idCita}/reprogramacion` → **200** si la cita se reprograma correctamente, incluso si la notificación no se envía o no puede confirmarse; **400** si la reprogramación se rechaza o los datos son inválidos; **500** si se produce un error interno al guardar la cita.
+- **Petición:** contiene `nuevaFechaHora`, `motivo` y `canal`, que admite los valores `SMS` o `APLICACION`.
+- **Respuesta:** contiene `correcto`, `mensaje` y `estadoNotificacion`, con los posibles estados `NO_APLICA`, `ENVIADA`, `NO_ENVIADA` y `NO_CONFIRMADA`.
+- **Comunicación por interfaces:** `ServicioReprogramacionCitas`, `ServicioNotificacionCita`, `ServicioNotificaciones`, `ClienteReprogramacionCitas`, `ControladorReprogramarCita` y `VistaReprogramarCita`.
+
+**Modelo de diseño**
+
+**Servidor**
+
+![CdU6-diseno](___)
+
+**Cliente**
+
+
+**Diagrama de secuencia**
+
+![CdU6-secuencia](___)
+
+### 4. Implementación
+
+- **Servidor:**
+  * `cita/`: `ServicioReprogramacionCitas`, `ServicioReprogramacionCitasImpl`, `DatosReprogramacionCita`, `ResultadoReprogramacion` y `ResultadoReprogramacionConNotificacion`.
+  * `notificacion/`: `ServicioNotificacionCita`, `ServicioNotificacionCitaImpl`, `ServicioNotificaciones` y su implementación.
+  * `controlador/`: `ControladorReprogramacionCitas` y `RutasReprogramacionCitas`.
+  * `Servidor`: integra las dependencias y las rutas necesarias para ejecutar el caso de uso.
+  * Reutiliza `PacienteRepositorio`, `NotificacionRepositorio`, `PasarelaNotificaciones` y `TipoNotificacion` del sistema existente. No se crea una tabla SQL específica para CdU6.
+- **Cliente:**
+  * `cita/`: `ClienteReprogramacionCitas`, `ClienteReprogramacionCitasHttp`, `DatosReprogramacionCita` y `ResultadoReprogramacion`.
+  * `controlador/`: `ControladorReprogramarCita` y `ControladorReprogramarCitaImpl`.
+  * `vista/`: `VistaReprogramarCita` y `VentanaReprogramarCita`, que incorporan el selector de canal de notificación y la presentación de los resultados.
+  * La ventana se integra en el flujo existente del CdU26, sin crear una ventana independiente para el envío de notificaciones.
+- **Rama y PR:** `feature/CdU6-notificar-cita` · PR [#163](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/163) (integrada en `develop`).
+- **Versión del módulo:** servidor `0.29.0-SNAPSHOT` · cliente `0.29.0-SNAPSHOT`.
+
+### 5. Pruebas
+
+- **Técnicas (T.4):** clases de equivalencia, each use, conjetura de errores y pairwise heredado de los datos HTTP del CdU26. No se documentan modelos PICT específicos del CdU6 ni aplicación específica de valores límite, cobertura de decisiones o MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU6-diseno-pruebas.md`. Se distinguen las pruebas propias de la nueva funcionalidad de las pruebas de regresión del CdU26.
+- **Clases de prueba:**
+  * **Servidor:**
+    * `ServicioReprogramacionCitasImplCdU6Test`: envío por SMS y aplicación, paciente inexistente, ausencia de teléfono, pasarela no disponible, fallo al guardar el historial, canal inválido, cita inexistente o no reprogramable y error de persistencia.
+    * `ControladorReprogramacionCitasCdU26Test`: traducción de resultados parciales y propagación de errores internos.
+    * `RutasReprogramacionCitasCdU6Test`: respuestas HTTP 200, 400 y 500 según el resultado de la operación.
+  * **Cliente:**
+    * `ClienteReprogramacionCitasHttpCdU26Test`: envío del canal en JSON, respuesta parcial, respuesta incompleta y regresión pairwise.
+    * `ControladorReprogramarCitaImplCdU26Test`: presentación del éxito parcial, validaciones y errores de comunicación.
+    * `VentanaReprogramarCitaCdU26Test`: selección del canal y datos del formulario, además de las pruebas generales de la vista.
+- **Fallos encontrados:** no constan fallos funcionales registrados con identificador PF-X específicos del CdU6. Durante la integración se corrigió el tratamiento de los errores internos de persistencia para evitar que se devolviera HTTP 400 en lugar de HTTP 500. La prueba `CdU6-RT-04` verifica este comportamiento.
+- **Cobertura:** JaCoCo tiene configurado un mínimo global del 75 % de líneas. La comprobación no bloquea la compilación (`haltOnFailure=false`). El objetivo del 85 % para clases específicas del CdU6 aparece en las issues, pero no está configurado como regla JaCoCo. La última ejecución con Xvfb superó las comprobaciones globales.
+- **Resultado:** `xvfb-run -a mvn -B verify` → **BUILD SUCCESS**.
+  * Servidor: **3.363 tests**, 0 fallos, 0 errores y 17 omitidos.
+  * Cliente: **2.504 tests**, 0 fallos, 0 errores y 0 omitidos.
+  * Las pruebas JavaFX se ejecutaron en CI mediante Xvfb.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| ---------- | -------- | ------ | -------------- | ------- | ----- |
+| 2          | 3        | 3      | 4              | 3       | 15    |
+
+Estimación: 15 horas. 
