@@ -54,6 +54,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 |---|---|---|---|---|---|---|
 | [CdU34](#cdu34) | 6 (+1 de integración) | 1 (VB-1) | 1 | 0 | servidor 91 % · cliente 88 % | ✔ BUILD SUCCESS |
 | [CdU8](#cdu8) | 5 (+1 de integración) | 0 | 6 | 0 (2 pendientes del equipo) | paquete incidencia: servidor 99 % · cliente 96 % | ✔ BUILD SUCCESS |
+| [CdU6](#cdu6) | 5 (+1 de integración) | 0 | 0 | 0 | >75 % por módulo (JaCoCo) | ✔ BUILD SUCCESS |
 
 ---
 
@@ -839,3 +840,28 @@ Lo que queda sin cubrir son los diálogos de éxito y error de la ventana y algu
 | PX-2 | Nadie puede todavía revisar ni cerrar una incidencia: siempre queda ABIERTA | ⏸ Pendiente: caso de uso del personal |
 
 **Resultado:** primera ejecución (arnés local, sin ventana ni rutas) 134 correctas y 0 fallidas. `mvn clean verify` → BUILD SUCCESS, 0 fallos · cobertura del paquete `incidencia`: servidor 99 % instrucciones / 96 % ramas · cliente 96 % / 85 % · proyecto: servidor 78 % / 73 % (bajó por la eliminación de los tests antiguos) · cliente 86 % / 85 %.
+
+---
+
+## CdU6
+
+**Notificar cita (RF-2)** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-Caso-de-Uso#cdu6--notificar-cita-rf-2) · Diseño: `docs/testing/CdU6-diseno-pruebas.md`
+
+**Clases de prueba**
+
+| Módulo   | Clase                                       | Técnica                                                  |
+| -------- | ------------------------------------------- | -------------------------------------------------------- |
+| Servidor | `ServicioReprogramacionCitasImplCdU6Test`   | Each use, clases de equivalencia, conjetura de errores   |
+| Servidor | `RutasReprogramacionCitasCdU6Test`          | Integración HTTP local, clases de equivalencia           |
+| Servidor | `ControladorReprogramacionCitasCdU26Test`   | Each use (integración con CdU26)                         |
+| Cliente  | `ClienteReprogramacionCitasHttpCdU26Test`   | Each use, pairwise heredado                              |
+| Cliente  | `ControladorReprogramarCitaImplCdU26Test`   | Each use                                                 |
+| Cliente  | `VentanaReprogramarCitaCdU26Test`           | Each use                                                 |
+
+**Fallos encontrados**
+
+No constan fallos identificados mediante códigos PF/PX propios del CdU6. La corrección del tratamiento de errores internos de persistencia está comprobada mediante `RT-04`, pero no tiene un identificador formal de fallo.
+
+**Resultado:** `xvfb-run -a mvn -B verify` → BUILD SUCCESS · servidor: 3.363 tests · cliente: 2.504 tests · .
+
+**Informe completo:** `docs/testing/CdU6-diseno-pruebas.md`.
