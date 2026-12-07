@@ -636,6 +636,8 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 | PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ⏸ Se verá en el CdU31 |
 
 **Resultado:** primera ejecución con `mvn verify` 1 fallo (PF-1, en la prueba de rutas); segunda ejecución, tras corregirla, todas correctas. `mvn verify` → BUILD SUCCESS · servidor 2964 tests · cliente 2234 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 90 % instrucciones / 81 % ramas · cliente 87 % instrucciones / 88 % ramas.
+
+
 ---
 
 ## CdU7
@@ -661,7 +663,6 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 
 Primera ejecución (código sin corregir):** servidor 94 tests nuevos, 8 fallan (PF-1); cliente 57, 7 fallan (PF-2, PF-3 y PF-4).
 Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60 cliente) · 0 fallos · 0 deshabilitados · cobertura: todas las clases del CdU7 al 100 % de líneas; ramas al 100 % salvo `VentanaNotificarInforme` (83 %) y `RutasNotificacionInforme` (75 %).
-
 
 ---
 
