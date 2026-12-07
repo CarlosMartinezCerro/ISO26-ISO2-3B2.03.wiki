@@ -3017,12 +3017,25 @@ Estimación: 15 horas.
 
 **Diagrama de clases**
 
-**Cliente**
+  **Cliente**
 
+<img width="1640" height="1231" alt="Diagrama Clases It5 Cliente" src="https://github.com/user-attachments/assets/7c6e3064-5fe8-4292-94c7-2e42516deac1" />
 
 **Servidor**
+  
+<img width="2464" height="1130" alt="Diagrama Clases It5 Servidor" src="https://github.com/user-attachments/assets/12a256a1-5218-4479-b54e-0b2c7a4feb85" />
 
-No se incluye el flujo a partir de `ServicioModificacionPacientesImpl` y `ServicioPacientesImpl` porque son clases reutilizadas o ya detalladas en el CU22/CU23.
+**Diagrama de secuencia**
+
+**Primera fase:** Búsqueda de dni
+
+<img width="1694" height="1556" alt="Diagrama Secuencia It5 Buscar" src="https://github.com/user-attachments/assets/26cb455d-3301-47c9-af94-3babd8e65032" />
+
+**Segunda fase:** Dar de baja paciente
+
+<img width="2278" height="2780" alt="Diagrama Secuencia It5 Dar de baja" src="https://github.com/user-attachments/assets/a1c11d5d-1120-4a79-89a1-219d001dc4d6" />
+
+No se incluye el flujo a partir de `ServicioModificacionPacientesImpl` porque son clases reutilizadas y ya detalladas en el CU23.
 
 ### 4. Implementación
 
