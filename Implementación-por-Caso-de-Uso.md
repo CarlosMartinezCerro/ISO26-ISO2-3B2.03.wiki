@@ -2446,6 +2446,7 @@ Esfuerzo: 11 horas. Coste: 220 €.
 | CdU9 – Responder encuesta de satisfacción | Ana |
 | CdU8 – Comunicar incidencia | Lucas |
 | CdU6 – Notificar cita | David |
+| CdU24 - Dar de baja paciente | Carlos |
 
 ---
 
@@ -2945,3 +2946,120 @@ El CdU6 reutiliza elementos del CdU26 para la gestión de citas y del CdU5 para 
 | 2          | 3        | 3      | 4              | 3       | 15    |
 
 Estimación: 15 horas. 
+
+---
+
+## CU24 – Dar de baja paciente (RF-17)
+
+**Responsable:** Carlos · **Iteración:** 5 · **Fase:** Construcción · **Versión:** 0.29.0-SNAPSHOT · **Prioridad:** 4  · **Rama:** `feature/CU24-dar-de-baja-paciente` · **Issue:** #146 (subissues #147 y #148)
+
+### 1. Requisitos
+
+- **Requisito:** RF-17: El sistema debe permitir al personal dar de baja pacientes.
+- **Precondiciones:**
+  - El servidor está disponible.
+  - El usuario se ha autenticado como personal administrativo.
+  - El paciente que se quiere dar de baja existe en el repositorio.
+- **Flujo principal:**
+  1. Personal administrativo introduce el DNI del paciente.
+  2. Pulsa «Buscar».
+  3. El cliente envía `GET /pacientes/{dni}` al servidor.
+  4. El servidor busca y devuelve los datos del paciente.
+  5. Se muestran los datos en modo lectura y habilita «Dar de baja».
+  6. El personal administrativo pulsa «Dar de baja».
+  7. Se muestra un diálogo de confirmación con el DNI.
+  8. El personal administrativo confirma.
+  9. El cliente envía `DELETE /pacientes/{dni}` al servidor.
+  10. El servidor elimina al paciente.
+
+- **Flujos alternativos:**
+  - A1. El DNI está vacío: no se envía ninguna petición y se informa.
+  - A2. El paciente no existe: se muestra informa.
+  - A3. El servidor no está disponible o falla la base de datos: se informa del error de conexión y no se modifica nada.
+  - A4. El usuario cancela la confirmación: no se envía ninguna petición.
+
+- **Postcondiciones:** si la operación se acepta, el paciente queda eliminado físicamente de la base de datos y el formulario se limpia. No se realiza borrado en cascada de solicitudes, citas, notificaciones ni imágenes.
+- **Reglas de validación:**
+  - El DNI es obligatorio.
+  - Solo se puede dar de baja a un paciente previamente buscado y cuyo DNI coincida con el mostrado.
+  - La confirmación del usuario es obligatoria antes de enviar la petición.
+
+### 2. Análisis
+
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| `VentanaBajaPaciente` | Interfaz | Mostrar el DNI y los datos del paciente, habilitar la baja, pedir confirmación e informar del resultado. |
+| `ControladorBajaPaciente` | Control | Coordinar la búsqueda, validar el estado de la vista, confirmar y solicitar la baja al cliente. |
+| `ClienteModificacionPacientes` | Control | Consultar un paciente por DNI. Reutilizado del CU23. |
+| `ControladorPacientes` | Control | Adaptar la operación de baja al contrato HTTP y traducir las excepciones del servicio. |
+| `ServicioPacientes` | Control | Aplicar las reglas de negocio de la baja y coordinar el acceso al repositorio. |
+| `PacienteRepositorio` | Control | Persistencia: buscar y eliminar pacientes por DNI. |
+| `Paciente` | Entidad | Representar los datos del paciente: DNI, nombre, apellidos, fecha de nacimiento y teléfono. |
+
+**Modelo de Análisis**
+
+
+### 3. Diseño
+
+- **Arquitectura:** cliente-servidor, MVC en el cliente, JavaFX, API REST con Javalin y JSON/Jackson.
+- **Reutilización:** la consulta `GET /pacientes/{dni}` ya existe en `RutasModificacionPacientes` y se reutiliza sin cambios. La baja añade `DELETE /pacientes/{dni}`.
+- **API REST:**
+  - `GET /pacientes/{dni}` → `200` con `ResultadoPaciente` y los datos del paciente; `404` con `noEncontrado = true` si no existe.
+  - `DELETE /pacientes/{dni}` → `200` con `ResultadoBaja(true, mensaje)` si se elimina; `400` con `ResultadoBaja(false, mensaje)` ante datos inválidos, paciente inexistente, datos asociados o fallo de persistencia.
+- **Comunicación por interfaces:** `VistaBajaPaciente`, `ControladorBajaPaciente`, `ClientePacientes`, `ClienteModificacionPacientes`, `ServicioPacientes` y `PacienteRepositorio`. Las implementaciones se conectan por constructor.
+- **Consulta:** se reutilizan `ClienteModificacionPacientes.consultar`, `ClienteModificacionPacientesHttp`, `ControladorModificacionPacientes`, `ServicioModificacionPacientesImpl` y `PacienteRepositorio.buscarPorDni`.
+- **Baja:** `ServicioPacientesImpl.darDeBaja` normaliza el DNI, comprueba que existe, llama a `PacienteRepositorio.eliminar` y devuelve el paciente eliminado.
+- **Persistencia:** se reutilizan los repositorios existentes; no se modifica el esquema. En MySQL, una violación de clave foránea se traduce en `PacienteConDatosAsociadosException`.
+- **Sin cascada:** si el paciente tiene solicitudes o citas asociadas, el borrado se rechaza y se informa al usuario.
+- **Vista:** el botón «Dar de baja» empieza deshabilitado y solo se habilita tras mostrar un paciente. Si el usuario cambia el DNI, la baja deja de ser válida hasta volver a buscar.
+- **Controlador de cliente:** `buscar()` limpia el estado, valida el DNI y muestra el paciente o el error. `darDeBaja()` comprueba que hay un paciente buscado, que el DNI coincide, pide confirmación y envía la petición.
+- **Clases reutilizadas:** `Paciente`, `PacienteNoEncontradoException`, `DatosInvalidosException`, `DatosPaciente`, `ResultadoPaciente` y `ErrorComunicacionException`.
+
+**Diagrama de clases**
+
+**Cliente**
+
+
+**Servidor**
+
+No se incluye el flujo a partir de `ServicioModificacionPacientesImpl` y `ServicioPacientesImpl` porque son clases reutilizadas o ya detalladas en el CU22/CU23.
+
+### 4. Implementación
+
+- **Servidor:**
+  - `ResultadoBaja` implementa el record `(boolean correcto, String mensaje)` y añade `error(String)`.
+  - `PacienteConDatosAsociadosException` representa el rechazo del borrado por claves foráneas.
+  - `PacienteRepositorio` se amplía con `boolean eliminar(String dni)`.
+  - `PacienteRepositorioEnMemoria` elimina del `Map` y devuelve si existía.
+  - `PacienteRepositorioMySql` ejecuta `DELETE FROM paciente WHERE dni = ?` y traduce `SQLIntegrityConstraintViolationException` a `PacienteConDatosAsociadosException`.
+  - `ServicioPacientes` se amplía con `Paciente darDeBaja(String dni)`.
+  - `ServicioPacientesImpl` valida el DNI, lo normaliza, busca el paciente, lo elimina y devuelve la entidad eliminada.
+  - `ControladorPacientes` implementa `darDeBaja(String)`, compone el mensaje de éxito y traduce `DatosInvalidosException`, `PacienteNoEncontradoException`, `PacienteConDatosAsociadosException` e `IllegalStateException` a `ResultadoBaja`.
+  - `RutasPacientes` registra `DELETE /pacientes/{dni}` y responde `200` o `400` según `resultado.correcto()`.
+  - `Servidor` reutiliza el repositorio, el servicio y las rutas de pacientes existentes; no hay un bloque de cableado nuevo.
+
+- **Cliente:**
+  - `ResultadoBaja` replica el DTO del servidor.
+  - `ClientePacientes` se amplía con `ResultadoBaja darDeBaja(String dni)`.
+  - `ClientePacientesHttp` codifica el DNI, envía `DELETE /pacientes/{dni}`, lee siempre el cuerpo `ResultadoBaja` y traduce `IOException`, `InterruptedException` e `IllegalArgumentException` a `ErrorComunicacionException`.
+  - `VistaBajaPaciente` define el contrato de la ventana; `VentanaBajaPaciente` implementa la interfaz JavaFX.
+  - `ControladorBajaPaciente` define `buscar()` y `darDeBaja()`; `ControladorBajaPacienteImpl` implementa la lógica.
+  - `AplicacionCliente` añade la opción «CU24 · Dar de baja paciente» y el método `abrirBajaPaciente`, que conecta `VentanaBajaPaciente`, `ControladorBajaPacienteImpl`, `ClienteModificacionPacientesHttp` y `ClientePacientesHttp`.
+  - Se reutilizan `DatosPaciente`, `ResultadoPaciente` y `ErrorComunicacionException`; no se crea otra excepción de comunicación.
+
+### 5. Pruebas
+Se aplicaron clases de equivalencia, valores límite, *each use*, *pairwise*, cobertura de decisiones/MC/DC y conjetura de errores. Se usaron dobles y Mockito para aislar dependencias; además, las rutas se comprobaron mediante HTTP y la ventana con JavaFX.
+
+**Casos ejecutados por clase:** servidor: `ServicioPacientesImpl` (18), `PacienteRepositorioEnMemoria` (8), `PacienteRepositorioMySql` (9), `ControladorPacientes` (7) y `RutasPacientes` (5). Cliente: `ClientePacientesHttp` (15), `ControladorBajaPacienteImpl` (22) y `VentanaBajaPaciente` (12). **Total: 96 ejecuciones**, 47 en servidor y 49 en cliente.
+
+Durante la preparación se corrigieron problemas de fixtures y expectativas de tests, y se adaptaron dobles de pruebas existentes a las interfaces actuales. No se identificaron fallos de producción CdU24 ni quedan PX pendientes. La verificación completa terminó con **`mvn verify`: BUILD SUCCESS**.
+
+### 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 3 | 2 | 11 |
+
+Esfuerzo: 11 horas  Coste: 220€
+
+
