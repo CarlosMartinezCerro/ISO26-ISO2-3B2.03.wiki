@@ -2998,6 +2998,8 @@ Estimación: 15 horas.
 
 **Modelo de Análisis**
 
+<img width="1679" height="276" alt="Diagrama Analisis It5" src="https://github.com/user-attachments/assets/2c3747ee-556f-4910-b127-7ad419c5b9c2" />
+
 
 ### 3. Diseño
 
