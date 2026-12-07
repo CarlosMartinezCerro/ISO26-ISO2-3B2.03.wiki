@@ -7,8 +7,8 @@ Por cuestiones ajenas al proyecto hemos acumulado retraso respecto a la planific
 
 | Iteración | Fecha de fin | Alcance |
 |---|---|---|
-| It1 | Martes 01/12 | Completa: código, pruebas, PR aceptado y wiki relacionada con la iteración |
-| It2 | Martes 01/12 | Completa: código, pruebas, PR aceptado y wiki relacionada con la iteración |
+| It1 | Martes 01/12 | Refactor: pruebas, PR aceptado y wiki relacionada con la iteración |
+| It2 | Martes 01/12 | Refactor: pruebas, PR aceptado y wiki relacionada con la iteración |
 | It3 | Miércoles 02/12 | Completa |
 | It4 | Viernes 04/12 | Completa |
 | It5 | Domingo 06/12 | Completa |
