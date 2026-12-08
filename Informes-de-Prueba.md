@@ -1166,7 +1166,7 @@ El detalle está en el anexo C del diseño de pruebas.
 **Fallos y temas pendientes**
 | Id | Descripción | Estado |
 |---|---|---|
-| PX-3 (CdU28) | El CdU25 y el CdU26 no comprobaban los huecos de la agenda | ✔ Corregido para los huecos bloqueados (D-026) |
+| PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ✔ Cerrado en el CdU31 para los huecos bloqueados (D-027) |
 | PX-4 | Los bloqueos se pierden al reiniciar el servidor (solo en memoria, como las agendas) | ⏸ Pendiente del equipo |
 | PX-5 | Al cerrar una agenda (CdU28) sus bloqueos se quedan guardados | ⏸ Pendiente del equipo |
 
