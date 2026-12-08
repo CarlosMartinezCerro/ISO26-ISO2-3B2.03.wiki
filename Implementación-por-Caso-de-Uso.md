@@ -3085,6 +3085,7 @@ Esfuerzo: 11 horas  Coste: 220€
 | CdU35 - Auditar actividades y acceso a datos | David |
 | CdU21 - Consultar estadísticas de mis solicitudes | Ana |
 | CdU32 - Generar informes operativos | Alejandro |
+| CdU31 - Gestionar huecos de agenda | Lucas |
 
 ---
 
@@ -3677,3 +3678,129 @@ El personal administrativo ve cómo funciona el servicio en un periodo: qué par
 Esfuerzo previsto: 23 horas. Coste: 460 €.
 
 ---
+
+
+## CdU31 – Gestionar huecos de agenda (RF-22)
+
+**Responsable:** Lucas · **Iteración:** 6 · **Fase:** Construcción · **Versión del módulo:** servidor 0.35.0-SNAPSHOT · cliente 0.35.0-SNAPSHOT · **Prioridad:** 4 · **Rama:** `feature/CU31-gestionar-huecos-agenda` · **PR:** #202 · **Issues:** #198 (#199 servidor, #200 cliente)
+
+### Índice
+1. Requisitos (descripción, actores, flujos).
+2. Análisis.
+3. Diseño (modelo de diseño y diagrama de secuencia).
+4. Implementación.
+5. Pruebas.
+6. Esfuerzo.
+
+### 1. Requisitos
+- **RF-22:** «El sistema debe permitir al personal administrativo gestionar huecos de agenda.»
+- **Descripción:** el administrativo consulta los huecos de la agenda de un médico para un día (definida en el CdU28). Cada hueco dura lo que una cita (30 min) y está libre, ocupado por una cita o bloqueado. Puede bloquear un hueco libre indicando un motivo (por ejemplo, mantenimiento de la sala) y desbloquearlo después. Mientras está bloqueado no se pueden asignar (CdU25) ni reprogramar (CdU26) citas en él (D-026).
+- **Actor:** personal administrativo.
+- **Precondiciones:** el médico tiene agenda ese día (CdU28).
+- **Flujo principal (bloquear un hueco):**
+  1. El administrativo abre «CdU31 · Gestionar huecos de agenda», escribe el DNI del médico y la fecha y pulsa «Consultar huecos».
+  2. El cliente envía `GET /medicos/{dni}/agenda/{fecha}/huecos` y muestra la tabla de huecos con su estado.
+  3. Selecciona un hueco libre, escribe el motivo y pulsa «Bloquear hueco».
+  4. El cliente envía `POST /medicos/{dni}/agenda/{fecha}/huecos/{hora}/bloqueo` con `{"motivo"}`.
+  5. El servidor comprueba los datos, que existe la agenda, que la hora es el inicio de un hueco y que el hueco está libre, y guarda el bloqueo.
+  6. El cliente muestra la tabla actualizada y el mensaje «Hueco de las HH:mm bloqueado: motivo.».
+- **Flujos alternativos:**
+  - A1. Desbloquear: selecciona un hueco bloqueado y pulsa «Desbloquear hueco» (`DELETE`); el hueco vuelve a estar libre.
+  - A2. Falta el DNI o la fecha, no hay hueco seleccionado, el hueco no está libre (al bloquear) o no está bloqueado (al desbloquear), o falta el motivo → el cliente avisa sin llamar al servidor.
+  - A3. Datos incorrectos (día pasado, motivo de más de 200 caracteres, hora fuera de la agenda o que no empieza ningún hueco) → 400.
+  - A4. El DNI no es de un médico → 403. El médico no tiene agenda ese día → 404.
+  - A5. El hueco tiene una cita, ya está bloqueado o no estaba bloqueado → 409.
+  - A6. Falla el servidor o no responde → mensaje de error sin detalles internos.
+  - A7. (CdU25 y CdU26) Se intenta asignar o reprogramar una cita en un hueco bloqueado → se rechaza como hueco ocupado.
+- **Postcondiciones:** el hueco queda bloqueado (o libre) y las citas no pueden caer en un hueco bloqueado.
+
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Personal administrativo |
+| Precondiciones | El médico tiene agenda ese día (CdU28). |
+| Postcondiciones | Hueco bloqueado con su motivo, o desbloqueado. |
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaGestionarHuecos | Interfaz (boundary) | Recoger el médico, la fecha, el hueco y el motivo, y mostrar la tabla de huecos |
+| ControladorGestionarHuecos (cliente) | Control | Comprobar lo que falta, llamar al servidor y decidir qué muestra la vista |
+| ControladorHuecosAgenda (servidor) | Control | Leer la fecha y la hora y traducir los errores en un código HTTP |
+| ServicioHuecosAgenda | Control | Calcular los huecos y bloquear o desbloquear |
+| Hueco | Entidad | Tramo de la agenda con su estado |
+| BloqueoHueco | Entidad | Hueco bloqueado: médico, día, hora, sala y motivo |
+| AgendaMedico (CdU28) | Entidad | Franja y sala del médico ese día |
+| Cita (CdU25) | Entidad | Cita que ocupa un hueco |
+
+**Modelo de análisis**
+
+<img width="3313" alt="CdU31-analisis" src="https://github.com/user-attachments/assets/08bd3920-74fb-464c-8e92-808803b682fb" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `cita` (servidor y cliente), `controlador`, `vista`.
+- **API REST:** `GET /medicos/{dniMedico}/agenda/{fecha}/huecos`, y `POST` y `DELETE /medicos/{dniMedico}/agenda/{fecha}/huecos/{hora}/bloqueo` → **200**, **400**, **403**, **404**, **409** o **500**, siempre con `{"correcto","mensaje","agenda","huecos"}` (como el CdU28).
+- **Comunicación por interfaces:** `ServicioHuecosAgenda`, `BloqueoHuecoRepositorio`, `AgendaMedicoRepositorio`, `CitaRepositorio`, `ClienteHuecosAgenda`, `ControladorGestionarHuecos`, `VistaGestionarHuecos`.
+- **Reutilización y decisiones (D-026):** la agenda del CdU28 (`AgendaMedicoRepositorio`, `AgendaMedico.contiene`, `AgendaNoEncontradaException`), las citas del CdU25 (`CitaRepositorio`, `Cita.DURACION`, `HuecoOcupadoException`) y los médicos del CdU13 (`RegistroMedicos`). Los huecos no se guardan: se calculan cada vez a partir de la agenda, las citas y los bloqueos, para que no se desincronicen.
+- **PX-3 del CdU28:** `ServicioCitasImpl` (CdU25) y `ServicioReprogramacionCitasImpl` (CdU26) reciben el repositorio de bloqueos en un constructor nuevo y rechazan una cita que se solape con un hueco bloqueado. `HuecoBloqueadoException` hereda de `HuecoOcupadoException`, así que sus controladores no cambian.
+- **Persistencia:** los bloqueos, en memoria (`BloqueoHuecoRepositorioEnMemoria`), como las agendas del CdU28. `Servidor.main` comparte las agendas entre el CdU28 y el CdU31, y los bloqueos entre el CdU31, el CdU25 y el CdU26.
+
+**Modelo de diseño**
+
+**Cliente**
+
+<img width="1722" alt="CdU31-diseno-cliente" src="https://github.com/user-attachments/assets/2e736d11-ad6e-4ee9-94e9-6c0ae2776ec5" />
+
+**Servidor**
+
+<img width="2847" alt="CdU31-diseno-servidor" src="https://github.com/user-attachments/assets/6abbf2fa-2eb9-496c-8d9f-ba5df885dba3" />
+
+**Diagrama de secuencia (bloquear un hueco)**
+
+<img width="3609" alt="CdU31-secuencia" src="https://github.com/user-attachments/assets/9af29cf2-2016-4b97-8bea-276b21a81e3c" />
+
+### 4. Implementación
+- **Servidor:**
+  - `cita/` (nuevo): `Hueco`, `EstadoHueco`, `HuecosAgenda`, `BloqueoHueco`, `BloqueoHuecoRepositorio`, `BloqueoHuecoRepositorioEnMemoria`, `ServicioHuecosAgenda`, `ServicioHuecosAgendaImpl`, `DatosBloqueoHueco`, `ResultadoHuecosAgenda` y las excepciones `DatosHuecoInvalidosException`, `HuecoYaBloqueadoException`, `HuecoNoBloqueadoException` y `HuecoBloqueadoException`.
+  - `cita/` (modificado, PX-3): `ServicioCitasImpl` y `ServicioReprogramacionCitasImpl`.
+  - `controlador/`: `ControladorHuecosAgenda`, `RutasHuecosAgenda`.
+  - `Servidor`: registra las rutas y comparte agendas y bloqueos.
+- **Cliente:**
+  - `cita/`: `ClienteHuecosAgenda`, `ClienteHuecosAgendaHttp`, `Hueco`, `ResultadoHuecosAgenda`.
+  - `controlador/`: `ControladorGestionarHuecos`, `ControladorGestionarHuecosImpl`.
+  - `vista/`: `VistaGestionarHuecos`, `VentanaGestionarHuecos` (JavaFX), con el botón «CdU31 · Gestionar huecos de agenda» en `AplicacionCliente`.
+- **Rama y PR:** `feature/CU31-gestionar-huecos-agenda` · PR #202 · decisión D-026.
+- **Versión del módulo:** servidor 0.35.0-SNAPSHOT · cliente 0.35.0-SNAPSHOT
+- **Datos de prueba:** médicos `00000001R` y `00000002W` del registro simulado; agenda 09:00-11:00 en SALA-1 (ficticios).
+
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | Modelo | `ServicioHuecosAgendaImpl`, `Hueco` y `BloqueoHueco` |
+| Servidor | Controlador | Traduce los errores en 400/403/404/409/500 |
+| Servidor | Rutas | `GET .../huecos` · `POST` y `DELETE .../huecos/{hora}/bloqueo` |
+| Servidor | PX-3 | El CdU25 y el CdU26 rechazan los huecos bloqueados |
+| Servidor | Pruebas | T.4 y de integración de rutas |
+| Cliente | Pantalla | Tabla de huecos, motivo y botones (JavaFX) |
+| Cliente | Controlador | Comprueba lo que falta y muestra el resultado |
+| Cliente | Cliente HTTP | Envía las tres peticiones |
+| Cliente | Pruebas | Cliente HTTP, controlador y ventana |
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise (generado con PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU31-diseno-pruebas.md`, más el modelo PICT `CdU31-SB` (semilla 3131).
+- **Clases de prueba:**
+  - Servidor: `ServicioHuecosAgendaImplCdU31Test`, `BloqueoHuecoCdU31Test`, `CitasEnHuecoBloqueadoCdU31Test` (PX-3), `ControladorHuecosAgendaCdU31Test` y la prueba de integración `RutasHuecosAgendaCdU31Test`.
+  - Cliente: `ClienteHuecosAgendaHttpCdU31Test`, `ControladorGestionarHuecosImplCdU31Test`, `VentanaGestionarHuecosCdU31Test`.
+- **Fallos:** ninguno nuevo. Se cierra el **PX-3** del CdU28. **Pendientes del equipo:** PX-4 (guardar agendas y bloqueos en MySQL) y PX-5 (qué pasa con los bloqueos al cerrar una agenda).
+- **Cobertura:** servidor 83 % de instrucciones y 76 % de ramas (paquete `cita` 92 % y 88 %); cliente 87 % y 83 %.
+- **Resultado:** `mvn clean verify` → BUILD SUCCESS · 209 casos del CdU31 (154 servidor, 55 cliente), 0 fallos.
+- **Informe completo:** página «Informes de Prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 4 | 5 | 6 | 5 | 23 |
+
+Esfuerzo previsto: 23 horas. Coste: 460 €.
+
+El desarrollo se hace en la rama `feature/CU31-gestionar-huecos-agenda`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
