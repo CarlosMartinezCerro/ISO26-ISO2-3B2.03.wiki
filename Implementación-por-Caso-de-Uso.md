@@ -3850,8 +3850,7 @@ El administrador configura el horario de citación (apertura, cierre y duración
 
 **Modelo de análisis**
 
-URL_ANALISIS
-
+<img width="1568" height="716" alt="image" src="https://github.com/user-attachments/assets/9ee21982-5840-4334-acd6-81806261ebed" />
 ### 3. Diseño
 - **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
 - **Paquetes:** `configuracion` (nuevo, en servidor y cliente), `controlador`, `vista`.
@@ -3869,12 +3868,11 @@ URL_ANALISIS
 
 **Modelo de diseño**
 
-URL_DISENO
+<img width="1092" height="1107" alt="image" src="https://github.com/user-attachments/assets/d1eec9cd-eacf-4d74-b327-b5bc81882bb5" />
 
 **Diagrama de secuencia**
 
-URL_SECUENCIA
-
+<img width="1046" height="1148" alt="image" src="https://github.com/user-attachments/assets/c7a7f5d8-635e-4fcf-9e25-92b904634621" />
 ### 4. Implementación
 - **Servidor:**
   - `configuracion/`: `HorarioCitacion`, `TipoPrueba`, `ParametrosSistema`, `ParametrosRepositorio`, `ParametrosRepositorioEnMemoria`, `ParametrosRepositorioMySql`, `ServicioConfiguracion`, `ServicioConfiguracionImpl`, `CatalogoTiposPruebaConfigurable`, `DatosHorario`, `DatosTipoPrueba`, `ResultadoParametros`, `ResultadoConfiguracion`, `DatosParametrosInvalidosException`, `TipoPruebaNoEncontradoException`.
