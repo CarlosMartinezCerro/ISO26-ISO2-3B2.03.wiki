@@ -1099,3 +1099,47 @@ Las dependencias pendientes relacionadas con la identidad autenticada y la confi
 **Primera ejecución (código sin corregir):** servidor 78 tests nuevos, 3 fallan (PF-1); cliente 53, ninguno falla.
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 131 tests nuevos (78 servidor, 53 cliente) · 0 fallos · 0 deshabilitados · cobertura: todas las clases del CdU21 al 100 % de líneas y ramas.
+
+---
+
+## CdU32
+**Generar informes operativos (RF-23)** · [Ver implementación](Implementación-por-caso-de-uso#cdu32--generar-informes-operativos-rf-23) · Diseño: `docs/testing/CdU32-diseno-pruebas.md` · Issue #195
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioInformesOperativosImplCdU32Test` | Clases de equivalencia, valores límite, each use, producto cartesiano (20), decisiones, MC/DC, conjetura de errores | 58 |
+| Servidor | `ControladorInformesOperativosCdU32Test` | Each use | 4 |
+| Cliente | `ClienteInformesOperativosHttpCdU32Test` | Each use, valores límite, conjetura de errores | 12 |
+| Cliente | `FormatoInformeOperativoCdU32Test` | Pairwise (PICT: 9 casos, 37 pares), each use, valores límite | 15 |
+| Cliente | `ControladorGenerarInformeImplCdU32Test` | Each use, MC/DC | 9 |
+| Cliente | `VentanaInformesOperativosCdU32Test` | Clases de equivalencia, each use | 9 |
+
+Además, `RutasInformesOperativosTest` (4 tests de integración de `GET /informes-operativos`).
+
+**Fallos encontrados:** ninguno. Con conjetura de errores se comprobó además que:
+- no se divide por cero sin agendas o sin citas;
+- la ocupación no pasa del 100 % aunque haya dos citas a la misma hora;
+- una cita anterior a su solicitud cuenta como espera 0;
+- un mismo motivo escrito con espacios cuenta una sola vez;
+- generar el informe no cambia ningún dato;
+- la ventana no acepta el 29/02 de un año no bisiesto.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 107 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 %
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ServicioInformesOperativosImpl` | 100 % | 100 % |
+| `ControladorInformesOperativos` | 100 % | sin ramas |
+| `RutasInformesOperativos` | 100 % | sin ramas |
+| `ControladorGenerarInformeImpl` | 100 % | 100 % |
+| `FormatoInformeOperativo` | 100 % | 100 % |
+| `ClienteInformesOperativosHttp` | 93 % | 100 % |
+| `VentanaInformesOperativos` | 89 % | 83 % |
+
+Lo que queda sin cubrir es:
+- el diálogo de error de la ventana;
+- el conversor de fechas del calendario desplegable, porque los tests escriben la fecha a mano;
+- el constructor del cliente HTTP que se conecta de verdad al servidor.
+
+El detalle está en el anexo C del diseño de pruebas.
