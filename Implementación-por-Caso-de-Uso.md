@@ -3668,3 +3668,12 @@ El personal administrativo ve cómo funciona el servicio en un periodo: qué par
 - **Fallos encontrados:** ninguno.
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 107 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 % (servicio y controladores del CdU32 al 100 %)
 - **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 4 | 5 | 6 | 5 | 23 |
+
+Esfuerzo previsto: 23 horas. Coste: 460 €.
+
+---
