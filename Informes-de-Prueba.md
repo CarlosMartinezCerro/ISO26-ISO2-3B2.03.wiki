@@ -1174,3 +1174,47 @@ El detalle está en el anexo C del diseño de pruebas.
 
 ---
 
+## CdU33
+**Configurar parámetros (RF-24)** · [Ver implementación](Implementación-por-caso-de-uso#cdu33--configurar-parámetros-rf-24) · Diseño: `docs/testing/CdU33-diseno-pruebas.md` · Issue #___
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioConfiguracionImplCdU33Test` | Each use, pairwise (PICT: SH 96 casos y 290 pares, SA 49, SM 28), valores límite (variante pesada en la duración: 9/10/11 y 59/60/61, y en el nombre: 99/100/101), decisiones, MC/DC | 213 |
+| Servidor | `ParametrosRepositorioEnMemoriaCdU33Test` | Each use | 8 |
+| Servidor | `ParametrosRepositorioMySqlCdU33Test` | Each use, conjetura de errores, decisiones, MC/DC | 16 |
+| Servidor | `CatalogoTiposPruebaConfigurableCdU33Test` | Each use, decisiones, MC/DC | 8 |
+| Servidor | `ParametrosSistemaCdU33Test` | Each use, decisiones | 10 |
+| Servidor | `ParametrosConfiguradosCdU33Test` | Each use (CdU12, CdU13, CdU26 y CdU28 con la configuración) | 13 |
+| Servidor | `ControladorConfiguracionCdU33Test` | Each use | 17 |
+| Cliente | `ControladorConfigurarParametrosImplCdU33Test` | Each use, pairwise (PICT), valores límite, decisiones | 91 |
+| Cliente | `ClienteConfiguracionHttpCdU33Test` | Each use, pairwise, conjetura de errores | 68 |
+| Cliente | `VentanaConfigurarParametrosCdU33Test` | Each use, pairwise, valores límite, decisiones, MC/DC | 50 |
+
+Además, `RutasConfiguracionTest` (15 tests de integración de `/parametros`, `/parametros/horario` y `/parametros/tipos-prueba`, que comprueban también que `GET /pruebas-disponibles` del CdU12 usa el catálogo configurado).
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | Los nombres de los tipos de prueba se comparaban sin quitar las tildes: «Ecografia» no se reconocía como «Ecografía», y en MySQL un alta así modificaba otro tipo sin avisar | ✔ Corregido |
+| PX-2 | Con la tabla `tipo_prueba` vacía se mostraban los 5 tipos por defecto, pero desaparecían al dar de alta el primero | ✔ Corregido |
+| PX-3 | Se sospechaba que un tipo con «/» no se podría modificar por la URL; la prueba demostró que Javalin descodifica `%2F` y funciona | — Descartado (no es un fallo) |
+
+**Primera ejecución (código sin corregir):** servidor 299 tests nuevos, 9 fallan (7 de PX-1 y 2 de PX-3); cliente 209, 0 fallan.
+
+**Correcciones:** `TipoPrueba.normalizar` quita las tildes (`Normalizer` NFD), y `ParametrosRepositorioMySql.guardarTipoPrueba` guarda antes los tipos por defecto si la tabla está vacía (2 tests nuevos). En los oráculos se corrigió el formato de las horas del JSON (`"08:00:00"`), que no era un fallo del código.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · servidor 3.861 tests (17 omitidos, de otros casos de uso) · cliente 2.840 tests · 0 fallos · 0 deshabilitados · 509 tests del CdU33 · reglas de JaCoCo cumplidas.
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ServicioConfiguracionImpl` | 100 % | 100 % |
+| `CatalogoTiposPruebaConfigurable` | 100 % | 100 % |
+| `ControladorConfiguracion` | 100 % | 100 % |
+| `RutasConfiguracion` | 100 % | 80 % |
+| `ParametrosRepositorioMySql` | 85 % | 71 % |
+| `ControladorConfigurarParametrosImpl` | 100 % | 100 % |
+| `ClienteConfiguracionHttp` | 94 % | 100 % |
+| `VentanaConfigurarParametros` | 90 % | 93 % |
+
+Lo que falta son los diálogos de la ventana, los constructores que leen variables de entorno o crean un `HttpClient` real y la rama de cuerpo mal formado en las rutas de tipos de prueba (excluidos en el diseño). La cobertura se ha medido en una copia del proyecto sin «º» en la ruta.
