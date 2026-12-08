@@ -3082,6 +3082,7 @@ Esfuerzo: 11 horas  Coste: 220€
 | Caso de uso | Responsable |
 |---|---|
 | CdU36 - Generar Estadísticas | Carlos |
+| CdU35 - Auditar actividades y acceso a datos | David |
 
 ---
 
