@@ -3084,6 +3084,7 @@ Esfuerzo: 11 horas  Coste: 220€
 | CdU36 - Generar Estadísticas | Carlos |
 | CdU35 - Auditar actividades y acceso a datos | David |
 | CdU21 - Consultar estadísticas de mis solicitudes | Ana |
+| CdU32 - Generar informes operativos | Alejandro |
 
 ---
 
@@ -3570,3 +3571,100 @@ Se mantiene un aviso de cobertura asociado a `ControladorAltaPacienteImpl`, pert
 - **Diseño de pruebas:** `docs/testing/CdU21-diseno-pruebas.md` y modelo PICT `CdU21-SM`.
 - **Fallos:** corregido PF-1; ninguno pendiente.
 - **Resultado:** `mvn verify` → BUILD SUCCESS · 131 tests nuevos (78 servidor, 53 cliente) · 0 fallos. Informe completo en «Informes de prueba».
+
+---
+
+## CdU32 – Generar informes operativos (RF-23)
+
+**Responsable:** Alejandro · **Iteración:** 6 (construcción) · **Versión del módulo:** servidor 0.33.0-SNAPSHOT · cliente 0.33.0-SNAPSHOT (padre `0.2.0`) · **Prioridad:** 3 · **Rama:** `feature/CdU32-generar-informes` · **Issue:** #195 (#196 servidor, #197 cliente) · **Decisión:** D-026
+
+El personal administrativo ve cómo funciona el servicio en un periodo: qué parte de las agendas se llena, cuánto esperan los pacientes desde que se les pide una prueba hasta su cita y cuántas citas se cancelan y por qué.
+
+### 1. Requisitos
+- **RF-23:** «El sistema debe permitir al personal administrativo generar informes operativos sobre ocupación de agendas, tiempos de espera y cancelaciones.»
+- **Actor:** personal administrativo.
+- **Precondiciones:** ninguna. El informe usa los datos que ya guardan:
+  - el CdU12 (solicitudes);
+  - el CdU25 (citas);
+  - el CdU27 y el CdU4 (cancelaciones);
+  - el CdU28 (agendas).
+- **Flujo principal:**
+  1. El administrativo abre «CdU32 · Generar informes operativos».
+  2. Escribe las fechas desde y hasta (dd/mm/aaaa) y pulsa **Generar informe**.
+  3. El cliente pide el informe (`GET /informes-operativos?desde=...&hasta=...`).
+  4. El servidor valida el periodo y calcula la ocupación, los tiempos de espera y las cancelaciones.
+  5. La ventana muestra el informe y un resumen.
+- **Flujos alternativos:**
+  - Falta una fecha o no es una fecha válida → la ventana avisa sin llamar al servidor.
+  - La fecha desde es posterior a la fecha hasta, o el periodo pasa de 366 días → 400 con el mensaje.
+  - Error interno → mensaje genérico, sin detalles.
+  - No hay conexión → error de comunicación.
+- **Postcondiciones:** no cambia ningún dato. El informe se puede volver a generar cuando se quiera.
+- **Reglas (D-026):**
+  - **Ocupación:**
+    - Cada agenda se divide en huecos de 30 minutos.
+    - Un hueco está ocupado si tiene una cita no cancelada dentro de la franja y en la misma sala.
+    - El porcentaje nunca pasa del 100 %.
+  - **Tiempo de espera:**
+    - Se cuentan los días entre la solicitud y la cita.
+    - Las citas sin fecha de solicitud se cuentan aparte.
+    - Una espera negativa cuenta como 0.
+  - **Cancelaciones:**
+    - El porcentaje es de canceladas sobre el total de citas del periodo.
+    - Los motivos se agrupan y se ordenan de más a menos veces.
+  - Los porcentajes y la media llevan un decimal. Sin datos, valen 0.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaInformesOperativos | Interfaz (boundary) | Pedir las fechas y mostrar el informe |
+| ControladorGenerarInforme (cliente) | Control | Comprobar que hay fechas, pedir el informe y darle formato |
+| ControladorInformesOperativos (servidor) | Control | Traducir el resultado o los errores en un código HTTP y un mensaje |
+| ServicioInformesOperativos | Control | Validar el periodo y calcular las tres partes |
+| AgendaMedico, Cita, SolicitudPrueba, Cancelacion | Entidad | Datos que guardan otros casos de uso |
+| InformeOperativo | Entidad | Resultado: ocupación, espera y cancelaciones |
+
+**Modelo de análisis**
+
+<img width="823" height="716" alt="CdU32-analisis" src="https://github.com/user-attachments/assets/b29b7b8b-1d58-4e54-b00e-1c3bb1412bd0" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `informeoperativo` (en el servidor y en el cliente), `controlador`, `vista`.
+- **API REST:**
+  - `GET /informes-operativos?desde=aaaa-mm-dd&hasta=aaaa-mm-dd` → **200** con el informe, **400** si las fechas no son válidas o **500** si hay un error interno.
+  - Siempre responde `{"correcto", "mensaje", "informe"}`.
+- **Reutilización:**
+  - El servicio lee los repositorios de agendas, citas, solicitudes y cancelaciones.
+  - `Servidor` comparte una única instancia de cada uno con el resto de casos de uso.
+  - Se usa `AgendaMedico.contiene` (CdU28) para saber si una cita está dentro de una agenda.
+- **Para el CdU38:** solo podrá generar informes quien tenga el permiso `GENERAR_INFORMES_OPERATIVOS` (D-024).
+
+**Modelo de diseño**
+
+<img width="2764" height="1007" alt="CdU32-diseno" src="https://github.com/user-attachments/assets/c6dd4292-73b1-4f3f-a0db-e84bff0fcf45" />
+
+**Diagrama de secuencia**
+
+<img width="2023" height="1085" alt="CdU32-secuencia" src="https://github.com/user-attachments/assets/dc601cc3-f0cc-408a-aea9-b2c05de5ae86" />
+
+### 4. Implementación
+- **Servidor:**
+  - `informeoperativo/`: `InformeOperativo`, `OcupacionAgenda`, `TiempoEspera`, `MotivoCancelacion`, `ResultadoInformeOperativo`, `ServicioInformesOperativos`, `ServicioInformesOperativosImpl`, `DatosInformeInvalidosException`.
+  - `controlador/`: `ControladorInformesOperativos`, `RutasInformesOperativos`.
+- **Cliente:**
+  - `informeoperativo/`: `ClienteInformesOperativos`, `ClienteInformesOperativosHttp`, `FormatoInformeOperativo` y los records del informe.
+  - `controlador/`: `ControladorGenerarInforme`, `ControladorGenerarInformeImpl`.
+  - `vista/`: `VistaInformesOperativos`, `VentanaInformesOperativos`, que se abre desde `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU32-generar-informes` · PR #201 · issues #195 (#196, #197)
+- **Versión del módulo:** servidor 0.33.0-SNAPSHOT · cliente 0.33.0-SNAPSHOT
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite, each use, producto cartesiano, pairwise (comprobado con PICT), cobertura de decisiones, MC/DC y conjetura de errores.
+- **Diseño de pruebas:** `docs/testing/CdU32-diseno-pruebas.md`, más el modelo PICT `CdU32-FI`.
+- **Clases de prueba:**
+  - Servidor: `ServicioInformesOperativosImplCdU32Test`, `ControladorInformesOperativosCdU32Test`, `RutasInformesOperativosTest` (integración).
+  - Cliente: `ClienteInformesOperativosHttpCdU32Test`, `FormatoInformeOperativoCdU32Test`, `ControladorGenerarInformeImplCdU32Test`, `VentanaInformesOperativosCdU32Test`.
+- **Fallos encontrados:** ninguno.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 107 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 % (servicio y controladores del CdU32 al 100 %)
+- **Informe completo:** página «Informes de prueba».
