@@ -13,7 +13,7 @@
 
 ## CdU22 – Dar de alta paciente (RF-15)
 
-**Responsable:** Roberto · **Iteración:** 1 (elaboración) · **Versión:** 0.2.0 · **Prioridad:** 1 · **Rama:** `feature/cdu22-dar-alta-paciente` · **Issue:** #11
+**Responsable:** Roberto · **Iteración:** 1 (elaboración) · **Versión:**iter 0.2.0 · **Prioridad:** 1 · **Rama:** `feature/cdu22-dar-alta-paciente` · **Issue:** #11
 
 El personal administrativo registra un nuevo paciente en el sistema con sus datos personales y de contacto. Una vez dado de alta, el paciente puede recibir solicitudes de pruebas, citas y notificaciones.
 
@@ -3086,7 +3086,7 @@ Esfuerzo: 11 horas  Coste: 220€
 | CdU21 - Consultar estadísticas de mis solicitudes | Ana |
 | CdU32 - Generar informes operativos | Alejandro |
 | CdU31 - Gestionar huecos de agenda | Lucas |
-
+| CdU33 – Configurar parámetros | Roberto |
 ---
 
 ## CdU36 – Generar estadísticas (RF-28)
@@ -3804,3 +3804,105 @@ Esfuerzo previsto: 23 horas. Coste: 460 €.
 Esfuerzo previsto: 23 horas. Coste: 460 €.
 
 El desarrollo se hace en la rama `feature/CU31-gestionar-huecos-agenda`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+
+
+---
+
+## CdU33 – Configurar parámetros (RF-24)
+
+**Responsable:** Roberto · **Iteración:** 6 (construcción) · **Versión del módulo:** servidor 0.36.0-SNAPSHOT · cliente 0.36.0-SNAPSHOT (padre `0.2.0`) · **Prioridad:** 4 · **Rama:** `feature/CdU33-Configurar-parametros` · **Issue:** #___ · **Decisión:** D-028
+
+El administrador configura el horario de citación (apertura, cierre y duración de las citas) y el catálogo de tipos de prueba. Los casos de uso que usan esos valores (CdU12, CdU13, CdU26 y CdU28) leen siempre los configurados.
+
+### 1. Requisitos
+- **RF-24:** «El sistema debe permitir a los administradores configurar parámetros del sistema (tipos de prueba, protocolos, horarios, políticas de citación y prioridades).»
+- **Actor:** administrador.
+- **Precondiciones:** ninguna. Sin configuración guardada se usan los valores por defecto: 08:00-20:00, citas de 30 minutos y los 5 tipos de prueba.
+- **Flujo principal (horario):**
+  1. El administrador abre «CdU33 · Configurar parámetros» y la ventana carga los parámetros actuales (`GET /parametros`).
+  2. Escribe la hora de apertura y la de cierre (hh:mm), elige la duración y pulsa «Guardar horario».
+  3. El cliente envía `PUT /parametros/horario` con `{"horaApertura", "horaCierre", "duracionMinutos"}`.
+  4. El servidor valida y guarda el horario; el cliente muestra la confirmación y recarga los parámetros.
+- **Flujo principal (tipos de prueba):**
+  1. Para dar de alta un tipo, escribe el nombre, marca si admite seguimiento y pulsa «Dar de alta» (`POST /parametros/tipos-prueba`).
+  2. Para cambiar uno, lo selecciona en la tabla, marca si está disponible y si admite seguimiento y pulsa «Guardar tipo» (`PUT /parametros/tipos-prueba/{nombre}`).
+  3. El servidor valida y guarda; el cliente muestra la confirmación y recarga.
+- **Flujos alternativos:**
+  - «Restablecer» (`DELETE /parametros/horario`) vuelve al horario por defecto.
+  - Horas vacías o mal escritas, nombre vacío o de más de 100 caracteres, o ningún tipo seleccionado → el cliente avisa sin llamar al servidor.
+  - Duración que no es 10, 15, 20, 30 o 60; horas con segundos; apertura no anterior al cierre; horas fuera de tramo → se rechaza con un mensaje (400).
+  - Tipo de prueba repetido (sin distinguir mayúsculas, espacios ni tildes) → 400. Tipo que no existe → 404. Desactivar el último tipo disponible → 400.
+  - Falla la base de datos → mensaje genérico, sin detalles internos (500).
+  - No hay conexión o la respuesta no es válida → error de comunicación.
+- **Postcondiciones:** desde ese momento usan los valores nuevos el CdU12 (tipos que se pueden solicitar), el CdU13 (tipos y seguimiento), el CdU26 (horario y duración al reprogramar) y el CdU28 (franjas de agenda). Las citas y agendas que ya existen no cambian.
+- **Reglas de validación:** duración en {10, 15, 20, 30, 60}; apertura antes que cierre y las dos en tramos de la duración; el horario no cruza la medianoche; nombre obligatorio de 1 a 100 caracteres y sin repetir; siempre queda al menos un tipo disponible. Prioridades, protocolos y políticas de citación quedan fuera (D-028).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaConfigurarParametros | Interfaz (boundary) | Mostrar el horario y el catálogo; recoger los cambios |
+| ControladorConfigurarParametros (cliente) | Control | Validar lo que puede, enviar los cambios y recargar |
+| ControladorConfiguracion (servidor) | Control | Recibir la petición y traducir el resultado o los errores en un mensaje |
+| ServicioConfiguracion | Control | Validar y guardar el horario y los tipos; dar los valores al resto (`ParametrosSistema`) |
+| HorarioCitacion / TipoPrueba | Entidad | Horario y duración; tipo de prueba con sus marcas |
+| ParametrosRepositorio | Entidad | Guardar el horario y el catálogo |
+| CdU12, CdU13, CdU26 y CdU28 | Control (otros CdU) | Leer los valores configurados |
+
+**Modelo de análisis**
+
+URL_ANALISIS
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `configuracion` (nuevo, en servidor y cliente), `controlador`, `vista`.
+- **API REST:**
+  - `GET /parametros` → **200** con `{"correcto", "mensaje", "horario", "tiposPrueba"}`, **500** si falla la base de datos.
+  - `PUT /parametros/horario` y `DELETE /parametros/horario` → **200**, **400** o **500**.
+  - `POST /parametros/tipos-prueba` → **200**, **400** o **500**; `PUT /parametros/tipos-prueba/{nombre}` → **200**, **400**, **404** o **500**. Todas con `{"correcto", "mensaje"}`.
+- **Comunicación por interfaces:** `ServicioConfiguracion`, `ParametrosSistema`, `ParametrosRepositorio`, `ClienteConfiguracion`, `ControladorConfigurarParametros`, `VistaConfigurarParametros`.
+- **Decisiones (D-028):**
+  - Los demás casos de uso reciben `ParametrosSistema`, una interfaz de solo lectura cuyo `POR_DEFECTO` son los valores de antes. Así sus constructores y sus tests de siempre siguen funcionando.
+  - Un único catálogo de tipos de prueba para el CdU12 y el CdU13. `CatalogoTiposPruebaConfigurable` se lo da al CdU13 sin cambiar su código.
+  - La duración tiene que dividir la hora, porque el CdU28 reparte las agendas en tramos de esa duración.
+  - Los cambios no son retroactivos.
+- **Integración:** `Servidor.main` crea una sola configuración y se la pasa al CdU12, al CdU13, al CdU26 y al CdU28.
+
+**Modelo de diseño**
+
+URL_DISENO
+
+**Diagrama de secuencia**
+
+URL_SECUENCIA
+
+### 4. Implementación
+- **Servidor:**
+  - `configuracion/`: `HorarioCitacion`, `TipoPrueba`, `ParametrosSistema`, `ParametrosRepositorio`, `ParametrosRepositorioEnMemoria`, `ParametrosRepositorioMySql`, `ServicioConfiguracion`, `ServicioConfiguracionImpl`, `CatalogoTiposPruebaConfigurable`, `DatosHorario`, `DatosTipoPrueba`, `ResultadoParametros`, `ResultadoConfiguracion`, `DatosParametrosInvalidosException`, `TipoPruebaNoEncontradoException`.
+  - `controlador/`: `ControladorConfiguracion`, `RutasConfiguracion`.
+  - Cambios en otros CdU: constructor con `ParametrosSistema` en `ServicioSolicitudesImpl` (CdU12), `ServicioReprogramacionCitasImpl` (CdU26) y `ServicioAgendaMedicoImpl` (CdU28); `AgendaMedico.contiene(cita, duracion)`; se quita el `TODO(CdU33)` de `Cita`.
+  - `schema.sql`: tablas `parametro_horario` y `tipo_prueba` (con los 5 tipos por defecto).
+- **Cliente:**
+  - `configuracion/`: `ClienteConfiguracion`, `ClienteConfiguracionHttp`, `HorarioCitacion`, `TipoPrueba`, `DatosHorario`, `DatosTipoPrueba`, `ResultadoParametros`, `ResultadoConfiguracion`, `ErrorComunicacionException`.
+  - `controlador/`: `ControladorConfigurarParametros`, `ControladorConfigurarParametrosImpl`.
+  - `vista/`: `VistaConfigurarParametros`, `VentanaConfigurarParametros` (JavaFX), que se abre desde `AplicacionCliente` (botón «CdU33 · Configurar parámetros»).
+- **Rama y PR:** `feature/CdU33-Configurar-parametros` · PR #___
+- **Versión del módulo:** servidor 0.36.0-SNAPSHOT · cliente 0.36.0-SNAPSHOT
+- **Datos de prueba:** horario 09:00-14:00 con citas de 60 minutos; tipo nuevo «Densitometría» (ficticios).
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (variante pesada en la duración, 9/10/11 y 59/60/61, y en la longitud del nombre, 99/100/101; ligera en las horas) y conjetura de errores, combinadas con each use y pairwise (algoritmo IPO, modelos PICT). También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU33-diseno-pruebas.md`, más los modelos PICT `CdU33-SH`, `CdU33-SA`, `CdU33-SM`, `CdU33-CH`, `CdU33-CA`, `CdU33-CM` y `CdU33-VH`.
+- **Clases de prueba:**
+  - Servidor: `ServicioConfiguracionImplCdU33Test`, `ParametrosRepositorioEnMemoriaCdU33Test`, `ParametrosRepositorioMySqlCdU33Test`, `CatalogoTiposPruebaConfigurableCdU33Test`, `ParametrosSistemaCdU33Test`, `ParametrosConfiguradosCdU33Test` (CdU12, CdU13, CdU26 y CdU28 con la configuración), `ControladorConfiguracionCdU33Test` y `RutasConfiguracionTest` (integración).
+  - Cliente: `ControladorConfigurarParametrosImplCdU33Test`, `ClienteConfiguracionHttpCdU33Test`, `VentanaConfigurarParametrosCdU33Test`.
+- **Fallos encontrados:** PX-1 (los nombres se comparaban sin quitar las tildes) y PX-2 (con la tabla vacía, los tipos por defecto desaparecían al dar de alta el primero), corregidos. PX-3 (nombres con «/») descartado: no era un fallo.
+- **Cobertura:** servicio y controladores 100 % de líneas y ramas; cliente HTTP 94 % / 100 %; ventana 90 % / 93 % (sin los diálogos).
+- **Resultado:** `mvn verify` → BUILD SUCCESS · servidor 3.861 tests (17 omitidos, de otros casos de uso) · cliente 2.840 tests · 509 tests del CdU33.
+- **Informe completo:** página «Informes de pruebas».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 6 | 5 | 20 |
+
+Esfuerzo previsto: 20 horas. Coste: 400 €.
