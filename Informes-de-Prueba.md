@@ -60,6 +60,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
 | [CdU35](#cdu35) | 11 | 0 | 0 | 0 | servidor 84 % · cliente 85 % | ✔ BUILD SUCCESS |
+| [CdU21](#cdu21) | 6 | 1 | 1 | 0 | ServicioEstadisticasMedicoImpl 100 % | ✔ BUILD SUCCESS |
 
 ---
 
@@ -1073,3 +1074,27 @@ La ejecución documentada de CdU35 finaliza correctamente, con 6.081 pruebas eje
 Las pruebas verifican tanto el comportamiento de los componentes individuales como la integración HTTP del filtro de auditoría, la persistencia y la consulta de registros.
 
 Las dependencias pendientes relacionadas con la identidad autenticada y la configuración de permisos de despliegue quedan documentadas para su tratamiento en las iteraciones correspondientes.
+
+---
+
+## CdU21
+**Consultar estadísticas de mis solicitudes (RF-14)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu21--consultar-estadísticas-de-mis-solicitudes-rf-14) · Diseño: `docs/testing/CdU21-diseno-pruebas.md` · Issues #191, #192, #193 · PR #194
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Servidor | `ServicioEstadisticasMedicoImplCdU21Test` | Each use, pairwise (PICT), valores límite, conjetura, decisiones, MC/DC | 54 |
+| Servidor | `ControladorEstadisticasMedicoCdU21Test` | Each use, decisiones | 7 |
+| Servidor | `RutasEstadisticasMedicoCdU21Test` | Each use, conjetura de errores | 17 |
+| Cliente | `ControladorEstadisticasMedicoImplCdU21Test` | Each use, valores límite, decisiones, MC/DC | 19 |
+| Cliente | `ClienteEstadisticasMedicoHttpCdU21Test` | Each use, conjetura de errores | 20 |
+| Cliente | `VentanaEstadisticasMedicoCdU21Test` | Each use, valores límite | 14 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PF-1 | Una cita anterior a su solicitud daba una espera negativa y bajaba la media | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** servidor 78 tests nuevos, 3 fallan (PF-1); cliente 53, ninguno falla.
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 131 tests nuevos (78 servidor, 53 cliente) · 0 fallos · 0 deshabilitados · cobertura: todas las clases del CdU21 al 100 % de líneas y ramas.
