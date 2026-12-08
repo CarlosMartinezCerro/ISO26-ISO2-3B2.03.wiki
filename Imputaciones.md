@@ -127,7 +127,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req5 | CdU8 | Comunicar incidencia | 4 | 2 | 2 | 2 | 3 | 2 | 11 |
 | Req2 | CdU6 | Notificar cita | 3 | 2 | 3 | 3 | 4 | 3 | 15 |
 | Req17 | CdU24 | Dar de baja paciente | 4 | 2 | 2 | 2 | 3 | 2 | 11 |
-
+| Req12 | CdU21 | Consultar estadísticas solicitudes | 4 | 2 | 3 | 4 | 5 | 4 | 18 |
 
 **Esfuerzo real**
 
@@ -139,3 +139,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req5 | CdU8 | Comunicar incidencia | 4 | 0,5 | 0,5 | 1 | 2 | 2 | 6 |
 | Req2 | CdU6 | Notificar cita | 3 | 0,5 | 1 | 1 | 2 | 1,5 | 6 |
 | Req17 | CdU24 | Dar de baja paciente | 4 | 0,5 | 0,5 | 1,5 | 1 | 1,5 | 5 |
+| Req12 | CdU21 | Consultar estadísticas solicitudes | 4 | 1 | 1 | 2 | 2 | 2 | 8 |
