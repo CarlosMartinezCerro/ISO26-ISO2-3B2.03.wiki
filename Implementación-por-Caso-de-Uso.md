@@ -3083,6 +3083,7 @@ Esfuerzo: 11 horas  Coste: 220€
 |---|---|
 | CdU36 - Generar Estadísticas | Carlos |
 | CdU35 - Auditar actividades y acceso a datos | David |
+| CdU21 - Consultar estadísticas de mis solicitudes | Ana |
 
 ---
 
@@ -3514,3 +3515,58 @@ Se mantiene un aviso de cobertura asociado a `ControladorAltaPacienteImpl`, pert
 |---|---|---|---|---|---|
 | 3 | 5 | 7 | 8 | 7 | 30 |
 
+## CdU21 – Consultar estadísticas de mis solicitudes (RF-14)
+
+### 1. Requisitos
+- **RF-14:** el sistema debe permitir a los médicos consultar estadísticas de sus solicitudes (tiempos de espera, uso de recursos, adherencia al seguimiento).
+- **Actor:** médico.
+- **Precondiciones:** el usuario es médico (registro de médicos del CdU13).
+- **Flujo principal:**
+  1. El médico escribe su DNI y, si quiere, el periodo (desde / hasta).
+  2. El cliente pide las estadísticas (`GET /medicos/{dni}/estadisticas`).
+  3. El servidor comprueba que es médico y que el periodo es válido, y calcula con sus solicitudes, citas y seguimientos: reparto por estado, tiempo de espera, uso de recursos y adherencia.
+  4. El cliente muestra las estadísticas (con «—» donde no hay dato).
+- **Flujos alternativos:** sin DNI, fin futuro o inicio posterior al fin → aviso sin llamar al servidor; el DNI no es de un médico → rechazo; fechas mal escritas → rechazo; sin solicitudes en el periodo → todo a 0 y aviso; fallo de la base de datos → mensaje genérico; sin conexión o respuesta no válida → error de conexión.
+- **Postcondiciones:** ninguna (solo consulta).
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaEstadisticasMedico | Interfaz (boundary) | Recoger el DNI y el periodo; mostrar las estadísticas |
+| ControladorEstadisticasMedico (cliente) | Control | Comprobar los datos, pedir las estadísticas y decidir qué muestra la vista |
+| ControladorEstadisticasMedico (servidor) | Control | Recibir la petición y traducir los errores en un resultado |
+| ServicioEstadisticasMedico | Control | Comprobar el médico y el periodo, y calcular las estadísticas |
+| RegistroMedicos (CdU13) | Control | Saber si el DNI es de un médico |
+| SolicitudPrueba, Cita, SolicitudSeguimiento | Entidad | Datos de los que salen las estadísticas |
+| EstadisticasSolicitudesMedico | Entidad | Resultado: espera, recursos y adherencia |
+
+**Modelo de análisis**
+<img width="1728" height="502" alt="CdU21-analisis" src="https://github.com/user-attachments/assets/4e0bf6d0-72b1-48a3-9603-ff9d84253e2a" />
+
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `estadisticas` (modelo, junto al del CdU36), `controlador`, `vista`.
+- **API REST:** `GET /medicos/{dniMedico}/estadisticas?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` → 200 / 400. Fechas opcionales.
+- **Reutilización:** solicitudes (CdU12), citas (CdU25, CdU20), seguimientos y registro de médicos (CdU13). No guarda nada.
+- **Fuentes de los diagramas:** `docs/diseno/CdU21/` (PlantUML).
+
+**Modelo de diseño**
+<img width="3979" height="789" alt="CdU21-diseno" src="https://github.com/user-attachments/assets/71420dcd-6250-4006-acda-fc46e404f7dc" />
+
+
+**Diagrama de secuencia**
+<img width="1990" height="881" alt="CdU21-secuencia" src="https://github.com/user-attachments/assets/348aef93-5106-413c-baea-fe8350ece022" />
+
+
+### 4. Implementación
+- **Servidor:** `estadisticas/` (`ServicioEstadisticasMedicoImpl`, `EstadisticasSolicitudesMedico`) y `controlador/` (`ControladorEstadisticasMedico`, `RutasEstadisticasMedico`).
+- **Cliente:** `estadisticas/ClienteEstadisticasMedicoHttp`, `controlador/ControladorEstadisticasMedicoImpl`, `vista/VentanaEstadisticasMedico` (botón «CdU21 · Consultar estadísticas de mis solicitudes»).
+- **Rama y PR:** `feature/CdU21-consultar-estadisticas-solicitudes` · PR #194 (issues #191, #192, #193)
+- **Versión del módulo:** servidor `0.34.0-SNAPSHOT` · cliente `0.34.0-SNAPSHOT` (padre `0.2.0`)
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite (pesada), conjetura de errores, each use, pairwise (PICT), cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU21-diseno-pruebas.md` y modelo PICT `CdU21-SM`.
+- **Fallos:** corregido PF-1; ninguno pendiente.
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 131 tests nuevos (78 servidor, 53 cliente) · 0 fallos. Informe completo en «Informes de prueba».
