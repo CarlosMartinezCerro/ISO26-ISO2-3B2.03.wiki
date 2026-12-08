@@ -62,6 +62,8 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU35](#cdu35) | 11 | 0 | 0 | 0 | servidor 84 % · cliente 85 % | ✔ BUILD SUCCESS |
 | [CdU21](#cdu21) | 6 | 1 | 1 | 0 | ServicioEstadisticasMedicoImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU32](#cdu32) | 6 (+1 de integración) | 0 | 0 | 0 | servidor 89 % · cliente 88 % | ✔ BUILD SUCCESS |
+| [CdU31](#cdu31) | 7 (+1 de integración) | 0 | 1 (PX-3 del CdU28) | 0 (2 pendientes del equipo) | servidor 83 % · cliente 87 % (paquete cita del servidor 92 %) | ✔ BUILD SUCCESS |
+
 
 ---
 
@@ -1143,3 +1145,32 @@ Lo que queda sin cubrir es:
 - el constructor del cliente HTTP que se conecta de verdad al servidor.
 
 El detalle está en el anexo C del diseño de pruebas.
+
+---
+
+## CdU31
+**Gestionar huecos de agenda (RF-22)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu31--gestionar-huecos-de-agenda-rf-22) · Diseño: `docs/testing/CdU31-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioHuecosAgendaImplCdU31Test` | Each use (8), pairwise (PICT: 24 casos), valores límite (13), decisiones (13 + 8 + 9), MC/DC (13), conjetura de errores, constructores | 100 |
+| Servidor | `BloqueoHuecoCdU31Test` | MC/DC del solapamiento (8), conjetura de errores, repositorio | 11 |
+| Servidor | `CitasEnHuecoBloqueadoCdU31Test` | PX-3: asignar (CdU25) y reprogramar (CdU26) dentro y fuera del hueco bloqueado, regresión | 12 |
+| Servidor | `ControladorHuecosAgendaCdU31Test` | Each use (un caso por código HTTP), valores límite de fecha y hora, decisiones, constructor | 28 |
+| Servidor | `RutasHuecosAgendaCdU31Test` | Integración con el servidor arrancado (200, 403, 404, 409, 400) | 3 |
+| Cliente | `ClienteHuecosAgendaHttpCdU31Test` | Each use, decisiones, MC/DC, constructores | 16 |
+| Cliente | `ControladorGestionarHuecosImplCdU31Test` | Each use, decisiones y MC/DC de las tres acciones, constructor | 25 |
+| Cliente | `VentanaGestionarHuecosCdU31Test` | Valores límite de la fecha, selección, detalle, mostrar/limpiar y botones | 14 |
+
+**Fallos y temas pendientes**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-3 (CdU28) | El CdU25 y el CdU26 no comprobaban los huecos de la agenda | ✔ Corregido para los huecos bloqueados (D-026) |
+| PX-4 | Los bloqueos se pierden al reiniciar el servidor (solo en memoria, como las agendas) | ⏸ Pendiente del equipo |
+| PX-5 | Al cerrar una agenda (CdU28) sus bloqueos se quedan guardados | ⏸ Pendiente del equipo |
+
+**Resultado:** primera ejecución (ejecutor local, sin ventana ni rutas) 192 correctas y 0 fallidas. `mvn clean verify` → BUILD SUCCESS · servidor 3715 tests, cliente 2686, 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 83 % instrucciones / 76 % ramas (paquete `cita` 92 % / 88 %) · cliente 87 % / 83 %.
+
+---
+
