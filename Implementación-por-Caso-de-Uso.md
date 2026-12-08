@@ -2575,7 +2575,7 @@ El administrador decide qué puede hacer cada tipo de usuario. Elige un rol, mar
   - Error interno → mensaje genérico, sin detalles.
   - No hay conexión → error de comunicación.
 - **Postcondiciones:** el rol queda con los permisos indicados. Los demás roles no cambian.
-- **Reglas (D-022):**
+- **Reglas (D-024):**
   - Los roles son fijos: los 4 actores del diagrama de casos de uso.
   - Cada permiso agrupa un bloque de casos de uso.
   - Un rol puede quedarse sin permisos, salvo el administrador, que siempre conserva el de gestionar roles y permisos.
@@ -2597,7 +2597,7 @@ El administrador decide qué puede hacer cada tipo de usuario. Elige un rol, mar
 <img width="1817" height="118" alt="CdU34-analisis" src="https://github.com/user-attachments/assets/2741bfbe-a002-44f6-bd69-ed38fb3edd28" />
 
 ### 3. Diseño
-- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Permisos en memoria, como las agendas del CdU28 (D-021, D-022).
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Permisos en memoria, como las agendas del CdU28 (D-021, D-024).
 - **Paquetes:** `rol` (modelo, en el servidor y en el cliente), `controlador`, `vista`.
 - **API REST:**
   - `GET /roles` → **200** con todos los roles y el catálogo de permisos.
