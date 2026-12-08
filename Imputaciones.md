@@ -148,9 +148,11 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req23 | CdU32 | Generar informes operativos | 3 | 3 | 4 | 5 | 6 | 5 | 23 |
+| Req22 | CdU31 | Gestionar huecos de agenda | 4 | 3 | 4 | 5 | 6 | 5 | 23 |
 
 **Esfuerzo real**
 
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req23 | CdU32 | Generar informes operativos | 3 | 0,5 | 1 | 1,5 | 4 | 4 | 11 |
+| Req22 | CdU31 | Gestionar huecos de agenda | 4 | 1 | 1 | 1,5 | 3 | 2,5 | 9 |
