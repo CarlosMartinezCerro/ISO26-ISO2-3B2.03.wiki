@@ -3694,7 +3694,7 @@ Esfuerzo previsto: 23 horas. Coste: 460 €.
 
 ### 1. Requisitos
 - **RF-22:** «El sistema debe permitir al personal administrativo gestionar huecos de agenda.»
-- **Descripción:** el administrativo consulta los huecos de la agenda de un médico para un día (definida en el CdU28). Cada hueco dura lo que una cita (30 min) y está libre, ocupado por una cita o bloqueado. Puede bloquear un hueco libre indicando un motivo (por ejemplo, mantenimiento de la sala) y desbloquearlo después. Mientras está bloqueado no se pueden asignar (CdU25) ni reprogramar (CdU26) citas en él (D-026).
+- **Descripción:** el administrativo consulta los huecos de la agenda de un médico para un día (definida en el CdU28). Cada hueco dura lo que una cita (30 min) y está libre, ocupado por una cita o bloqueado. Puede bloquear un hueco libre indicando un motivo (por ejemplo, mantenimiento de la sala) y desbloquearlo después. Mientras está bloqueado no se pueden asignar (CdU25) ni reprogramar (CdU26) citas en él (D-027).
 - **Actor:** personal administrativo.
 - **Precondiciones:** el médico tiene agenda ese día (CdU28).
 - **Flujo principal (bloquear un hueco):**
@@ -3741,7 +3741,7 @@ Esfuerzo previsto: 23 horas. Coste: 460 €.
 - **Paquetes:** `cita` (servidor y cliente), `controlador`, `vista`.
 - **API REST:** `GET /medicos/{dniMedico}/agenda/{fecha}/huecos`, y `POST` y `DELETE /medicos/{dniMedico}/agenda/{fecha}/huecos/{hora}/bloqueo` → **200**, **400**, **403**, **404**, **409** o **500**, siempre con `{"correcto","mensaje","agenda","huecos"}` (como el CdU28).
 - **Comunicación por interfaces:** `ServicioHuecosAgenda`, `BloqueoHuecoRepositorio`, `AgendaMedicoRepositorio`, `CitaRepositorio`, `ClienteHuecosAgenda`, `ControladorGestionarHuecos`, `VistaGestionarHuecos`.
-- **Reutilización y decisiones (D-026):** la agenda del CdU28 (`AgendaMedicoRepositorio`, `AgendaMedico.contiene`, `AgendaNoEncontradaException`), las citas del CdU25 (`CitaRepositorio`, `Cita.DURACION`, `HuecoOcupadoException`) y los médicos del CdU13 (`RegistroMedicos`). Los huecos no se guardan: se calculan cada vez a partir de la agenda, las citas y los bloqueos, para que no se desincronicen.
+- **Reutilización y decisiones (D-027):** la agenda del CdU28 (`AgendaMedicoRepositorio`, `AgendaMedico.contiene`, `AgendaNoEncontradaException`), las citas del CdU25 (`CitaRepositorio`, `Cita.DURACION`, `HuecoOcupadoException`) y los médicos del CdU13 (`RegistroMedicos`). Los huecos no se guardan: se calculan cada vez a partir de la agenda, las citas y los bloqueos, para que no se desincronicen.
 - **PX-3 del CdU28:** `ServicioCitasImpl` (CdU25) y `ServicioReprogramacionCitasImpl` (CdU26) reciben el repositorio de bloqueos en un constructor nuevo y rechazan una cita que se solape con un hueco bloqueado. `HuecoBloqueadoException` hereda de `HuecoOcupadoException`, así que sus controladores no cambian.
 - **Persistencia:** los bloqueos, en memoria (`BloqueoHuecoRepositorioEnMemoria`), como las agendas del CdU28. `Servidor.main` comparte las agendas entre el CdU28 y el CdU31, y los bloqueos entre el CdU31, el CdU25 y el CdU26.
 
@@ -3769,7 +3769,7 @@ Esfuerzo previsto: 23 horas. Coste: 460 €.
   - `cita/`: `ClienteHuecosAgenda`, `ClienteHuecosAgendaHttp`, `Hueco`, `ResultadoHuecosAgenda`.
   - `controlador/`: `ControladorGestionarHuecos`, `ControladorGestionarHuecosImpl`.
   - `vista/`: `VistaGestionarHuecos`, `VentanaGestionarHuecos` (JavaFX), con el botón «CdU31 · Gestionar huecos de agenda» en `AplicacionCliente`.
-- **Rama y PR:** `feature/CU31-gestionar-huecos-agenda` · PR #202 · decisión D-026.
+- **Rama y PR:** `feature/CU31-gestionar-huecos-agenda` · PR #202 · decisión D-027.
 - **Versión del módulo:** servidor 0.35.0-SNAPSHOT · cliente 0.35.0-SNAPSHOT
 - **Datos de prueba:** médicos `00000001R` y `00000002W` del registro simulado; agenda 09:00-11:00 en SALA-1 (ficticios).
 
