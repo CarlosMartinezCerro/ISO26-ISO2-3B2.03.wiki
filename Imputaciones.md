@@ -149,6 +149,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req23 | CdU32 | Generar informes operativos | 3 | 3 | 4 | 5 | 6 | 5 | 23 |
 | Req22 | CdU31 | Gestionar huecos de agenda | 4 | 3 | 4 | 5 | 6 | 5 | 23 |
+| Req24 | CdU33 | Configurar parámetros | 4 | 2 | 3 | 4 | 6 | 5 | 20 |
 
 **Esfuerzo real**
 
@@ -156,3 +157,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 |---|---|---|---|---|---|---|---|---|---|
 | Req23 | CdU32 | Generar informes operativos | 3 | 0,5 | 1 | 1,5 | 4 | 4 | 11 |
 | Req22 | CdU31 | Gestionar huecos de agenda | 4 | 1 | 1 | 1,5 | 3 | 2,5 | 9 |
+| Req24 | CdU33 | Configurar parámetros | 4 | 0,5 | 1,5 | 2 | 3,5 | 5 | 12,5 |
