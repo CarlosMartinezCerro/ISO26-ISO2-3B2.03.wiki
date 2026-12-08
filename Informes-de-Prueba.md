@@ -56,6 +56,11 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU8](#cdu8) | 5 (+1 de integración) | 0 | 6 | 0 (2 pendientes del equipo) | paquete incidencia: servidor 99 % · cliente 96 % | ✔ BUILD SUCCESS |
 | [CdU6](#cdu6) | 5 (+1 de integración) | 0 | 0 | 0 | >75 % por módulo (JaCoCo) | ✔ BUILD SUCCESS |
 
+**Iteración 6**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
+| [CdU35](#cdu35) | 11 | 0 | 0 | 0 | servidor 84 % · cliente 85 % | ✔ BUILD SUCCESS |
+
 ---
 
 # Iteración 1
@@ -865,3 +870,206 @@ No constan fallos identificados mediante códigos PF/PX propios del CdU6. La cor
 **Resultado:** `xvfb-run -a mvn -B verify` → BUILD SUCCESS · servidor: 3.363 tests · cliente: 2.504 tests · .
 
 **Informe completo:** `docs/testing/CdU6-diseno-pruebas.md`.
+
+---
+
+# Iteración 6
+
+---
+
+#CdU35
+
+# Informes de pruebas
+
+## 1. Objetivo
+
+Esta página recoge los resultados de las ejecuciones de pruebas del proyecto, organizados por iteración y caso de uso.
+
+Se incluyen los resultados de Surefire y JaCoCo, indicando el número de pruebas ejecutadas, fallos, errores, pruebas omitidas y cobertura obtenida en cada módulo.
+
+El objetivo es mantener un seguimiento de la evolución de la calidad del software y comprobar el cumplimiento del umbral mínimo del **75 % de cobertura de sentencias** establecido para la práctica.
+
+## 2. Herramientas utilizadas
+
+Para la ejecución y generación de informes se utilizan las siguientes herramientas:
+
+| Herramienta     | Finalidad                                                              |
+| --------------- | ---------------------------------------------------------------------- |
+| JUnit 6         | Diseño y ejecución de pruebas unitarias.                               |
+| Maven Surefire  | Ejecución y generación de informes de pruebas.                         |
+| JaCoCo          | Medición de cobertura de sentencias y ramas.                           |
+| Maven           | Compilación, verificación y generación de informes.                    |
+| GitHub Actions  | Ejecución automatizada de las pruebas durante la integración continua. |
+
+Los informes se generan mediante Maven y se almacenan en los directorios `target/site` de los módulos correspondientes.
+
+Comandos utilizados:
+
+```bash
+mvn verify
+```
+
+Para generar también los informes del sitio:
+
+```bash
+mvn verify site
+```
+
+## 3. Resumen de resultados por iteración
+
+Los resultados se incorporan progresivamente conforme se completan los casos de uso y sus correspondientes pruebas.
+
+| Fecha      | Caso de uso                                | Referencia                                                                       | Resultado     |
+| ---------- | ------------------------------------------ | -------------------------------------------------------------------------------- | ------------- |
+| 08/12/2026 | CdU35 – Auditoría de actividades y accesos | [PR #190](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/190)     | BUILD SUCCESS |
+
+## 4. Resultados detallados – CdU35
+
+**Caso de uso:** CdU35 – Auditar actividades y acceso a datos.  
+**Requisito:** RF-26.  
+**Pull Request:** [PR #190](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/190)  
+**Commit de referencia:** `ffc13d1a7453318091cf0f32672c6db980c74174`  
+**Fecha de ejecución documentada:** 08/12/2026.
+
+### 4.1. Resultados de Surefire
+
+La ejecución de `mvn clean verify` finalizó correctamente.
+
+| Módulo       | Total de pruebas | Fallos | Errores | Omitidas |
+| ------------ | ---------------: | -----: | ------: | -------: |
+| Servidor     | 3.510            | 0      | 0       | 17       |
+| Cliente      | 2.571            | 0      | 0       | 0        |
+| **Total**    | **6.081**        | **0**  | **0**   | **17**   |
+
+No se produjeron fallos ni errores durante la ejecución documentada.
+
+Las 17 pruebas omitidas corresponden al módulo servidor. No se registraron pruebas omitidas en el cliente.
+
+**Resultado global:** `BUILD SUCCESS`.
+
+### 4.2. Cobertura JaCoCo
+
+La cobertura global de líneas obtenida es la siguiente:
+
+| Módulo   | Líneas cubiertas | Líneas totales | Cobertura |
+| -------- | ---------------: | -------------: | --------: |
+| Servidor | 3.418            | 4.032          | 84,77 %   |
+| Cliente  | 4.146            | 4.851          | 85,47 %   |
+
+Ambos módulos superan el umbral mínimo del 75 % de cobertura de sentencias.
+
+### 4.3. Cobertura de las clases principales de CdU35
+
+| Módulo   | Clase                       | Líneas cubiertas | Cobertura |
+| -------- | --------------------------- | ---------------: | --------: |
+| Servidor | `FiltroAuditoriaHttp`       | 159/171          | 93,0 %    |
+| Servidor | `RutasAuditoria`            | 26/29            | 89,7 %    |
+| Servidor | `AuditoriaRepositorioMySql` | 92/109           | 84,4 %    |
+| Cliente  | `ClienteAuditoriaHttp`      | 50/63            | 79,4 %    |
+| Cliente  | `ControladorAuditoriaImpl`  | 53/63            | 84,1 %    |
+| Cliente  | `VentanaAuditoria`          | 90/108           | 83,3 %    |
+
+Las clases principales de la funcionalidad presentan una cobertura superior al 75 %.
+
+### 4.4. Cobertura de ramas
+
+La cobertura de ramas debe recogerse de los informes JaCoCo de cada módulo.
+
+| Módulo   | Cobertura de ramas                                                |
+| -------- | ----------------------------------------------------------------- |
+| Servidor | Pendiente de incorporar el porcentaje exacto del informe JaCoCo. |
+| Cliente  | Pendiente de incorporar el porcentaje exacto del informe JaCoCo. |
+
+No se incluyen porcentajes estimados, ya que deben corresponder a los valores reales del informe generado por Maven.
+
+### 4.5. Diseño y técnicas de prueba
+
+El diseño de pruebas de CdU35 se encuentra en:
+
+`docs/testing/CdU35-diseno-pruebas.md`
+
+Se han utilizado las siguientes técnicas y estrategias:
+
+- Clases de equivalencia.
+- Conjetura de errores.
+- Pruebas de integración HTTP.
+- Pruebas de persistencia.
+- Pruebas de autorización.
+- Pruebas de tratamiento de errores.
+- Pruebas de comunicación cliente-servidor.
+- Matriz de cobertura de rutas funcionales.
+
+La matriz de rutas se encuentra en:
+
+`docs/testing/CdU35-matriz-cobertura-auditoria.md`
+
+Contiene 48 rutas funcionales y una ruta sintética adicional. Las pruebas realizan peticiones HTTP reales contra un servidor Javalin y comprueban el registro de eventos de inicio y finalización.
+
+También se comprueba que los detalles de auditoría no contienen datos clínicos del cuerpo de las peticiones.
+
+### 4.6. Fallos detectados y corregidos
+
+Durante el desarrollo y la ampliación de las pruebas se han contemplado distintos escenarios de error:
+
+| Escenario                                  | Comportamiento esperado                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Fallo al guardar el evento inicial         | Se interrumpe la petición y se devuelve HTTP 503.                                       |
+| Fallo al guardar el evento final           | Se devuelve HTTP 503 y se indica que la operación funcional podría haberse aplicado.    |
+| Consulta sin identidad autenticada         | Se devuelve HTTP 401.                                                                   |
+| Consulta sin permiso de auditoría          | Se devuelve HTTP 403.                                                                   |
+| Error de persistencia SQL                  | Se gestiona el error y se revierte la transacción correspondiente.                      |
+| Respuesta HTTP de error en el cliente      | El cliente no interpreta la respuesta como una operación satisfactoria.                 |
+| Respuesta JSON inválida                    | Se gestiona el error de comunicación o conversión.                                      |
+
+No quedan fallos de pruebas abiertos en la ejecución documentada de CdU35.
+
+### 4.7. Incidencias y observaciones
+
+Se mantienen las siguientes observaciones, que no impiden el resultado satisfactorio de las pruebas:
+
+- `ControladorAltaPacienteImpl`, correspondiente al CdU22, presenta una cobertura inferior al umbral de su comprobación específica. No pertenece al alcance de CdU35.
+- El POM raíz conserva un aviso preexistente por declaraciones duplicadas de Surefire.
+- La identidad autenticada y la integración de la consulta administrativa con la navegación quedan pendientes de CdU38.
+- La inmutabilidad debe reforzarse en el despliegue mediante permisos MySQL restringidos.
+- Si existe una tabla de auditoría antigua, será necesaria una migración específica.
+
+Estas observaciones están documentadas y no se consideran fallos de las pruebas ejecutadas para CdU35.
+
+## 5. Evidencias de ejecución
+
+Se deben adjuntar las siguientes evidencias a la página:
+
+| Evidencia | Contenido                                                  |
+| --------- | ---------------------------------------------------------- |
+| Captura 1 | Resultado de `mvn clean verify` con `BUILD SUCCESS`.       |
+| Captura 2 | Informe Surefire del módulo servidor.                      |
+| Captura 3 | Informe Surefire del módulo cliente.                       |
+| Captura 4 | Informe JaCoCo global del servidor.                        |
+| Captura 5 | Informe JaCoCo global del cliente.                         |
+| Captura 6 | Cobertura de las clases principales de CdU35.              |
+| Captura 7 | Ejecución satisfactoria de GitHub Actions para la PR.      |
+
+Los informes locales de Maven se encuentran en:
+
+- `servidor/target/site/jacoco/index.html`
+- `cliente/target/site/jacoco/index.html`
+- `servidor/target/surefire-reports/`
+- `cliente/target/surefire-reports/`
+
+## 6. Referencias
+
+- [Pull Request #190 – Implementación CdU35](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/190)
+- `docs/testing/CdU35-diseno-pruebas.md`
+- `docs/testing/CdU35-matriz-cobertura-auditoria.md`
+- `servidor/src/test/`
+- `cliente/src/test/`
+
+---
+
+## 7. Conclusión
+
+La ejecución documentada de CdU35 finaliza correctamente, con 6.081 pruebas ejecutadas, ningún fallo y ningún error. Los dos módulos superan el umbral mínimo del 75 % de cobertura de líneas.
+
+Las pruebas verifican tanto el comportamiento de los componentes individuales como la integración HTTP del filtro de auditoría, la persistencia y la consulta de registros.
+
+Las dependencias pendientes relacionadas con la identidad autenticada y la configuración de permisos de despliegue quedan documentadas para su tratamiento en las iteraciones correspondientes.
