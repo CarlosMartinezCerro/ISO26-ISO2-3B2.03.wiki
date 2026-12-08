@@ -3077,4 +3077,172 @@ Durante la preparación se corrigieron problemas de fixtures y expectativas de t
 
 Esfuerzo: 11 horas  Coste: 220€
 
+# Iteración 6
+
+| Caso de uso | Responsable |
+|---|---|
+| CdU36 - Generar Estadísticas | Carlos |
+
+---
+
+## CdU36 – Generar estadísticas (RF-28)
+
+**Responsable:** Carlos · **Iteración:** 6 · **Fase:** Construcción · **Versión:** 0.31.0 · **Prioridad:** 4 · **Rama:** `feature/CU36-generar-estadisticas` · **Issue:** #179
+
+Permite al usuario consultar un resumen estadístico del sistema (pacientes, solicitudes, citas y valoraciones de encuestas). El cliente solicita las estadísticas al servidor, que las calcula a partir de los servicios de dominio y devuelve un DTO con los datos disponibles; si algún bloque falla, se informa mediante avisos y se muestra el resto de la información.
+
+---
+
+## 1. Requisitos
+
+- **RF-28:** El sistema debe permitir a los administradores generar estadísticas globales y 
+reportes de uso.
+- **Actor:** Administrativo.
+- **Precondiciones:** El cliente puede contactar con el servidor. El cliente es un administrador.
+- **Flujo principal:**
+  1. El administrador abre la pantalla «Generar estadísticas».
+  2. El administrador pulsa la acción de generar/consultar estadísticas.
+  3. El cliente envía `GET /estadisticas` al servidor.
+  4. El servidor obtiene los datos necesarios.
+  5. El servidor devuelve las estadísticas al cliente.
+  6. El cliente muestra los datos: pacientes, solicitudes (diagnósticas/seguimiento/prioridades), citas (total y por estado) y puntuaciones de encuestas (por médico y globales).
+- **Flujos alternativos:**
+  - **A1. Sin conexión / error de comunicación:** el cliente no puede contactar con el servidor → se muestra el mensaje de error de conexión y no se inventan estadísticas.
+  - **A2. Fallo parcial de un bloque:** un servicio/repositorio falla al calcular un bloque → `ServicioEstadisticasImpl` captura la excepción, añade un aviso y deja `null`/vacío solo ese bloque; el resto se devuelve y se muestra al usuario.
+  - **A3. Fallo total del servidor:** el controlador del servidor no puede generar la respuesta → devuelve `correcto=false`, mensaje de error y `estadisticas=null` (HTTP 500).
+- **Postcondiciones:** No se modifica el estado del sistema (operación de solo lectura). El usuario ve las estadísticas disponibles o un mensaje de error comprensible.
+- **Reglas de validación / seguridad:** `GET /estadisticas` no recibe parámetros. Los campos numéricos/objetos del DTO pueden ser `null` cuando su bloque no se pudo calcular. `avisos` vacío/ausente indica que no hubo incidencias parciales. Las medias por médico se agrupan por DNI de médico de la solicitud diagnóstica asociada a la encuesta (`Encuesta -> Cita -> SolicitudPrueba`); si no se puede resolver, se usa `"DESCONOCIDO"`.
+
+---
+
+## 2. Análisis
+
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| `VentanaEstadisticas` | Interfaz (boundary) | Muestra la acción de generar, el estado de carga, las estadísticas y los avisos/errores. |
+| `ControladorEstadisticas` (cliente) | Control | Coordina la carga de estadísticas y traduce el resultado a la vista. |
+| `ControladorEstadisticas` (servidor) | Control | Delega en el servicio, construye `ResultadoEstadisticas` y traduce fallos totales a error controlado. |
+| `ServicioEstadisticas` | Control | Orquesta el cálculo de estadísticas, aplica la degradación parcial por bloques y compone el DTO. |
+| `ServicioPacientes` / `ServicioSolicitudes` / `ServicioSolicitudSeguimiento` / `ServicioCitas` / `ServicioEncuestas` | Control | Exponen los conteos/agregaciones y medias necesarios para las estadísticas. |
+| `PacienteRepositorio` / `SolicitudRepositorio` / `SolicitudSeguimientoRepositorio` / `CitaRepositorio` / `EncuestaRepositorio` | Entidad | Proporcionan acceso a datos y operaciones de conteo/agrupación. |
+| `Estadisticas` | Entidad | DTO de respuesta con contadores, desglose por prioridad/estado, medias y avisos. |
+
+**Modelo de análisis**
+
+
+
+---
+
+## 3. Diseño
+
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009). Persistencia en MySQL, o en memoria si no está definida `MYSQL_URL` (D-010).
+- **Paquetes:** `es.uclm.esi.iso2.radiodiagnostico.estadisticas` (DTOs/servicio/cliente HTTP), `controlador`, `vista`. Reutiliza servicios y repositorios existentes de `paciente`, `solicitud`, `prueba`, `cita` y `encuesta`.
+- **API REST:**
+  - `GET /estadisticas` → **200** estadísticas generadas (`correcto=true`, `estadisticas` con datos y `avisos` vacíos o con incidencias parciales). → **500** fallo total (`correcto=false`, `mensaje` de error, `estadisticas=null`).
+  - **Cuerpo de respuesta (éxito/parcial):**
+    ```json
+    {
+      "correcto": true,
+      "mensaje": "Estadísticas generadas.",
+      "estadisticas": {
+        "numPacientes": 42,
+        "numSolicitudesDiagnosticas": 10,
+        "numSolicitudesSeguimiento": 5,
+        "solicitudesPorPrioridad": { "URGENTE": 3, "PREFERENTE": 4, "ORDINARIO": 8 },
+        "numCitas": 20,
+        "citasAsignadas": 3,
+        "citasConfirmadas": 4,
+        "citasRealizadas": 9,
+        "citasCanceladas": 4,
+        "puntuacionesMedicos": [
+          {
+            "dniMedico": "11111111A",
+            "atencion": 4.5,
+            "puntualidad": 4.0,
+            "instalaciones": 4.2,
+            "informacion": 4.8,
+            "global": 4.375,
+            "numEncuestas": 2
+          }
+        ],
+        "puntuacionMedia": {
+          "atencion": 4.3,
+          "puntualidad": 4.1,
+          "instalaciones": 4.0,
+          "informacion": 4.4,
+          "global": 4.2,
+          "numEncuestas": 10
+        },
+        "avisos": []
+      }
+    }
+    ```
+  - Ante `IOException`/timeout/interrupción, el cliente lanza `ErrorComunicacionException`.
+- **Comunicación por interfaces:** `ServicioEstadisticas`, `ClienteEstadisticas`, `VistaEstadisticas`, `ControladorEstadisticas` (cliente) y los servicios de dominio (`ServicioPacientes`, `ServicioSolicitudes`, `ServicioSolicitudSeguimiento`, `ServicioCitas`, `ServicioEncuestas`). Inyección por constructor.
+- **Persistencia / sistemas externos simulados:** repositorios MySQL/en memoria existentes. Conteos por `contar()` / `contarPorPrioridad()` / `contarPorEstado()`; medias de encuestas calculadas en servicio a partir de encuestas/citas/solicitudes.
+- **Reutilización:** reutiliza repositorios y servicios de pacientes, solicitudes diagnósticas, solicitudes de seguimiento, citas y encuestas; reutiliza el patrón de cliente HTTP (`ErrorComunicacionException`, `ObjectMapper` con `JavaTimeModule`) y la integración de menú en `AplicacionCliente`.
+
+**Modelo de diseño**
+
+**Cliente**
+
+
+
+**Servidor**
+
+
+
+**Diagrama de secuencia**
+
+
+
+---
+
+## 4. Implementación
+
+- **Servidor:**
+  - `estadisticas/`: `Estadisticas`, `PuntuacionMedia`, `PuntuacionMedico`, `ResultadoEstadisticas`, `ServicioEstadisticas`, `ServicioEstadisticasImpl`.
+  - `controlador/`: `ControladorEstadisticas`, `RutasEstadisticas`.
+  - `Servidor.java`: registro de `RutasEstadisticas`.
+  - Extensiones de soporte: `PacienteRepositorio*`/`ServicioPacientes*` (`contar/getNumPacientes`), `SolicitudRepositorio*`/`ServicioSolicitudes*` y `SolicitudSeguimientoRepositorio*`/`ServicioSolicitudSeguimiento*` (`contar/getNumSolicitudes`, `contarPorPrioridad/getPrioridadSolicitudes`), `CitaRepositorio*`/`ServicioCitas*` (`contar/getNumCitas`, `contarPorEstado/getEstadosCitas`), `ServicioEncuestas*` (`getPuntuacionesMedicos`, `getPuntuacionMedia`).
+- **Cliente:**
+  - `estadisticas/`: `ClienteEstadisticas`, `ClienteEstadisticasHttp`, `ErrorComunicacionException`, `Estadisticas`, `PuntuacionMedia`, `PuntuacionMedico`, `ResultadoEstadisticas`.
+  - `controlador/`: `ControladorEstadisticas`, `ControladorEstadisticasImpl`.
+  - `vista/`: `VistaEstadisticas`, `VentanaEstadisticas`.
+  - `AplicacionCliente.java`: entrada de menú `CU36 · Generar estadísticas`.
+- **Rama y PR:** `feature/CU36-generar-estadisticas` · PR #_<pendiente>_ · Issue #_<pendiente>_.
+- **Versión del módulo:** servidor `0.31.0-SNAPSHOT` · cliente `0.31.0-SNAPSHOT`.
+- **Datos de prueba:** datos ficticios definidos en CSV de `cdu36` y en dobles de los tests `*CdU36Test`.
+- **Pendiente de integración (si aplica):** no aplica autenticación/sesión en este flujo; si se incorpora, la vista debería obtener el contexto de usuario del login compartido.
+
+---
+
+## 5. Pruebas
+
+- **Técnicas (T.4):** clases de equivalencia, valores límite, conjetura de errores, cobertura de decisiones y pairwise (PICT), según el diseño de `CdU36`.
+- **Diseño de pruebas:** `docs/testing/CdU36-diseno-pruebas.md`, modelos PICT `docs/testing/CdU36-*.pict.txt` y semillas `docs/testing/CdU36-*.semilla.txt`.
+- **Clases de prueba:**
+  - Servidor: `EstadisticasCdU36Test`, `ResultadoEstadisticasCdU36Test`, `ServicioEstadisticasImplCdU36Test`, `ControladorEstadisticasCdU36Test`, `RutasEstadisticasCdU36Test`.
+  - Cliente: `EstadisticasCdU36Test`, `ResultadoEstadisticasCdU36Test`, `ClienteEstadisticasHttpCdU36Test`, `ControladorEstadisticasImplCdU36Test`, `VentanaEstadisticasCdU36Test`.
+- **Datos de prueba:** `servidor/src/test/resources/cdu36/*.csv` y `cliente/src/test/resources/cdu36/*.csv`.
+- **Fallos encontrados:**
+  - **Corregidos:** _Completar con los fallos detectados/corregidos durante la iteración (si los hay)._
+  - **Pendientes del equipo (`@Disabled`):** _Ninguno documentado en el diseño actual._
+  - **Sin caso de prueba (si aplica):** no se añaden pruebas de integración SQL real; se cubre la lógica con dobles/en memoria conforme al alcance del módulo.
+- **Cobertura:** _Pendiente de registrar (ejecutar `mvn verify` con JaCoCo y anotar líneas/ramas)._
+- **Resultado:** _Pendiente de ejecución en este entorno._ Ejecución esperada: `mvn verify`.
+- **Informe completo:** página «Informes de pruebas».
+
+---
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 5 | 6 | 7 | 6 | 27 |
+
+Esfuerzo: 27 horas. Coste: 540 €.
+
+---
+
 
