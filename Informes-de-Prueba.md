@@ -642,7 +642,7 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 | PF-1 | La prueba de rutas esperaba `"horaInicio":"09:00"` y el servidor envía `"09:00:00"` (formato ISO de Jackson); el fallo estaba en la prueba | ✔ Corregido |
 | PX-1 | Dos administrativos guardan a la vez agendas solapadas de la misma sala (la comprobación y el guardado no son atómicos) | ⏸ Pendiente del equipo |
 | PX-2 | Las agendas se pierden al reiniciar el servidor (solo en memoria) | ⏸ Pendiente del equipo |
-| PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ⏸ Se verá en el CdU31 |
+| PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ✔ Cerrado en el CdU31 para los huecos bloqueados (D-027) |
 
 **Resultado:** primera ejecución con `mvn verify` 1 fallo (PF-1, en la prueba de rutas); segunda ejecución, tras corregirla, todas correctas. `mvn verify` → BUILD SUCCESS · servidor 2964 tests · cliente 2234 tests · 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 90 % instrucciones / 81 % ramas · cliente 87 % instrucciones / 88 % ramas.
 
@@ -1166,7 +1166,7 @@ El detalle está en el anexo C del diseño de pruebas.
 **Fallos y temas pendientes**
 | Id | Descripción | Estado |
 |---|---|---|
-| PX-3 | El CdU25 y el CdU26 no comprueban que la sala tenga agenda a esa hora | ✔ Cerrado en el CdU31 para los huecos bloqueados (D-027) |
+| PX-3 (CdU28) | El CdU25 y el CdU26 no comprobaban los huecos de la agenda | ✔ Corregido para los huecos bloqueados (D-027) |
 | PX-4 | Los bloqueos se pierden al reiniciar el servidor (solo en memoria, como las agendas) | ⏸ Pendiente del equipo |
 | PX-5 | Al cerrar una agenda (CdU28) sus bloqueos se quedan guardados | ⏸ Pendiente del equipo |
 
