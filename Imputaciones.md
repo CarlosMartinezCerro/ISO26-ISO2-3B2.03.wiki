@@ -140,3 +140,17 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req2 | CdU6 | Notificar cita | 3 | 0,5 | 1 | 1 | 2 | 1,5 | 6 |
 | Req17 | CdU24 | Dar de baja paciente | 4 | 0,5 | 0,5 | 1,5 | 1 | 1,5 | 5 |
 | Req12 | CdU21 | Consultar estadísticas solicitudes | 4 | 1 | 1 | 2 | 2 | 2 | 8 |
+
+## Iteración 6
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req23 | CdU32 | Generar informes operativos | 3 | 3 | 4 | 5 | 6 | 5 | 23 |
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req23 | CdU32 | Generar informes operativos | 3 | 0,5 | 1 | 1,5 | 4 | 4 | 11 |
