@@ -3245,4 +3245,271 @@ Esfuerzo: 27 horas. Coste: 540 €.
 
 ---
 
+# CdU35 – Auditar actividades y acceso a datos
+
+**Requisito funcional:** RF-26 – Auditoría de actividades y accesos a datos  
+**Pull Request:** [PR #190 – Implementa CdU35 auditoría de actividades y accesos](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/190)  
+**Rama:** `feature/CdU35-auditar-actividades`  
+**Commit de referencia:** `ffc13d1a7453318091cf0f32672c6db980c74174`  
+**Estado:** Implementación desarrollada y pruebas documentadas.
+
+---
+
+## 1. Requisitos
+
+El objetivo del CdU35 es registrar las actividades realizadas en el sistema y los accesos a información, proporcionando un mecanismo de auditoría que permita conocer qué operaciones se han ejecutado, sobre qué recursos y cuál ha sido su resultado.
+
+La funcionalidad debe permitir:
+
+- Registrar el inicio y la finalización de las operaciones auditadas.
+- Identificar la acción realizada y el recurso afectado.
+- Registrar el resultado de cada operación.
+- Asociar los eventos de inicio y finalización mediante un identificador común de operación.
+- Almacenar los eventos de auditoría de forma persistente.
+- Consultar los registros mediante filtros y paginación.
+- Restringir la consulta de auditoría a usuarios con los permisos correspondientes.
+- Evitar que se almacenen datos clínicos sensibles dentro de los detalles de auditoría.
+- Mantener un registro histórico de las operaciones, evitando modificaciones o eliminaciones desde la aplicación.
+
+La implementación contempla que la identidad autenticada todavía no está disponible en esta iteración. Por ello, el sistema permite registrar los eventos con identidad desconocida, sin inventar ni aceptar una identidad proporcionada libremente por el cliente.
+
+## 2. Análisis
+
+El caso de uso contempla dos comportamientos principales:
+
+**A. Registro automático de actividades**
+
+Cuando un usuario realiza una operación sobre una ruta funcional del servidor, el sistema registra automáticamente el comienzo de la operación. Una vez finalizada la petición, registra un segundo evento con el resultado obtenido.
+
+Ambos eventos quedan relacionados mediante un identificador de operación, lo que permite reconstruir el resultado de cada petición.
+
+**B. Consulta de auditoría**
+
+Un administrador con los permisos adecuados puede consultar los registros almacenados. La consulta admite filtros y paginación para facilitar la búsqueda de operaciones concretas.
+
+La consulta requiere una identidad autenticada y el permiso `AUDITAR_ACCESOS`. Mientras no se complete la integración de identidad prevista en CdU38, las peticiones sin identidad confiable reciben una respuesta HTTP 401.
+
+### Modelo de análisis
+
+El modelo de análisis se organiza mediante el patrón BCE:
+
+| Elemento           | Tipo         | Responsabilidad                                   |
+| ------------------ | ------------ | ------------------------------------------------- |
+| `InterfazAuditoria` | `«boundary»` | Permite al administrador consultar los registros. |
+| `ControlAuditoria`  | `«control»`  | Coordina las operaciones de consulta.             |
+| `EventoAuditoria`   | `«entity»`   | Representa un evento registrado.                  |
+| `FiltrosAuditoria`  | `«entity»`   | Contiene los criterios de búsqueda.               |
+| `PaginaAuditoria`   | `«entity»`   | Representa los resultados paginados.              |
+
+El actor principal es el administrador, que inicia la consulta desde la interfaz. El control valida y coordina la búsqueda, utilizando los filtros y obteniendo una página de eventos.
+
+El registro automático se produce transversalmente durante las peticiones HTTP, sin que cada controlador funcional tenga que implementar individualmente la lógica de auditoría.
+
+**Diagrama de análisis**
+
+<img width="1012" height="350" alt="image" src="https://github.com/user-attachments/assets/535df502-84c7-4e19-be4d-3f3dfa8f281c" />
+
+
+## 3. Diseño
+
+La solución mantiene la arquitectura cliente-servidor del proyecto y la separación de responsabilidades mediante interfaces e inyección de dependencias.
+
+### Diseño del cliente
+
+El cliente incorpora una interfaz JavaFX para consultar los registros y los componentes necesarios para comunicarse con el servidor.
+
+| Clase o componente         | Responsabilidad                                                    |
+| -------------------------- | ------------------------------------------------------------------ |
+| `VentanaAuditoria`         | Presenta los registros y los controles de búsqueda.                |
+| `ControladorAuditoria`     | Define las operaciones disponibles para la consulta desde el cliente. |
+| `ControladorAuditoriaImpl` | Coordina la interacción entre la vista y el cliente HTTP.          |
+| `ClienteAuditoria`         | Define el contrato de comunicación con el servidor.                |
+| `ClienteAuditoriaHttp`     | Implementa las peticiones HTTP y el tratamiento de respuestas.     |
+| DTO de auditoría           | Transportan los filtros y los resultados de consulta.              |
+
+### Diseño del servidor
+
+El servidor incorpora los componentes responsables de recibir las consultas, aplicar las restricciones de acceso, coordinar la persistencia y registrar automáticamente las operaciones.
+
+| Clase o componente            | Responsabilidad                                                          |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `RutasAuditoria`              | Expone el endpoint de consulta de auditoría.                             |
+| `ControladorAuditoria`        | Gestiona las peticiones recibidas en el servidor.                        |
+| `ServicioAuditoria`           | Define las operaciones de auditoría.                                     |
+| `ServicioAuditoriaImpl`       | Implementa la lógica de registro y consulta.                             |
+| `AuditoriaRepositorio`        | Define el contrato de persistencia.                                      |
+| `AuditoriaRepositorioMySql`   | Implementa el almacenamiento y recuperación en MySQL.                    |
+| `FiltroAuditoriaHttp`         | Intercepta las peticiones y registra los eventos de inicio y finalización. |
+| `ProveedorIdentidadAuditoria` | Obtiene la identidad disponible para asociarla a los eventos.            |
+
+### Persistencia
+
+Los eventos se almacenan en MySQL mediante un repositorio específico. La consulta admite filtros, ordenación y paginación.
+
+La aplicación proporciona operaciones de inserción y consulta, sin exponer operaciones de actualización o eliminación de eventos.
+
+Para reforzar esta propiedad en el despliegue, el usuario de base de datos destinado a auditoría debe disponer únicamente de los permisos necesarios para consultar e insertar registros.
+
+**Diagrama de clases de diseño**
+
+<img width="1186" height="750" alt="image" src="https://github.com/user-attachments/assets/054417b9-e5e1-4552-b817-fa41719f778a" />
+
+<img width="1511" height="745" alt="image" src="https://github.com/user-attachments/assets/63dbf7c0-ded3-4b6f-a7bb-449c7999d315" />
+
+
+## 4. Implementación
+
+La implementación se ha realizado en los módulos `servidor` y `cliente`, manteniendo la separación entre interfaz, controlador, servicio, repositorio y comunicación HTTP.
+
+### 4.1. Registro automático de operaciones
+
+Se ha implementado `FiltroAuditoriaHttp`, que intercepta las peticiones correspondientes a las rutas funcionales registradas en el servidor.
+
+El filtro genera dos eventos por operación:
+
+- **Evento inicial:** registra el comienzo de la petición.
+- **Evento final:** registra el resultado obtenido al terminar la petición.
+
+Los dos eventos comparten un identificador de operación, permitiendo relacionarlos.
+
+Se registran datos como la acción, el recurso afectado, el identificador del recurso, el resultado y la identidad disponible.
+
+La identidad se obtiene mediante `ProveedorIdentidadAuditoria`, y no se acepta como identidad fiable un valor arbitrario enviado mediante parámetros de consulta.
+
+### 4.2. Matriz de cobertura de rutas
+
+Se ha incorporado una matriz de cobertura transversal para comprobar el comportamiento del filtro sobre las rutas funcionales del servidor.
+
+La matriz contiene **48 rutas funcionales** y una ruta sintética adicional utilizada para comprobar que una ruta no funcional no genera eventos de auditoría.
+
+Las pruebas levantan un servidor Javalin y realizan peticiones HTTP reales sobre las rutas registradas. Para aislar el comportamiento del filtro, se utilizan dobles de los controladores.
+
+Se comprueba que:
+
+- Cada petición reconocida genera un evento inicial y otro final.
+- Los dos eventos comparten el mismo identificador de operación.
+- Se registran correctamente la acción, el recurso y el resultado.
+- La identidad desconocida se representa correctamente.
+- No se almacenan datos clínicos procedentes del cuerpo de la petición.
+
+La matriz completa se encuentra en:
+
+`docs/testing/CdU35-matriz-cobertura-auditoria.md`
+
+También se ha incorporado el fichero:
+
+`servidor/src/test/resources/cdu35/matriz-rutas-auditoria.csv`
+
+### 4.3. Gestión de errores durante la auditoría
+
+Se han contemplado los fallos que pueden producirse al registrar los eventos.
+
+Si falla el registro del evento inicial, la petición no continúa hacia el controlador funcional y se devuelve un error HTTP 503.
+
+Si falla el registro del evento final, se devuelve también un error HTTP 503. En este caso, la operación funcional podría haberse aplicado, por lo que el cliente debe comprobar el estado del recurso antes de repetirla.
+
+La solución no garantiza atomicidad entre la operación funcional y el registro de auditoría.
+
+### 4.4. Consulta de registros
+
+Se ha implementado el endpoint de consulta mediante `RutasAuditoria` y los componentes correspondientes del servidor.
+
+La consulta permite aplicar filtros y recuperar resultados paginados.
+
+El acceso está restringido mediante la comprobación de identidad y permisos:
+
+- HTTP 401 cuando no existe una identidad autenticada.
+- HTTP 403 cuando la identidad no dispone del permiso `AUDITAR_ACCESOS`.
+
+La identidad no se obtiene de los parámetros enviados por el cliente.
+
+### 4.5. Persistencia MySQL
+
+Se ha implementado `AuditoriaRepositorioMySql`, encargado de insertar y consultar los eventos.
+
+La consulta utiliza parámetros SQL y mantiene una ordenación determinista. La recuperación de resultados y el cálculo del total se realizan dentro de una misma conexión y transacción con aislamiento `REPEATABLE_READ`.
+
+La aplicación no proporciona operaciones de modificación ni eliminación de eventos.
+
+La creación de la tabla utiliza `CREATE TABLE IF NOT EXISTS`. Esto permite crearla en instalaciones nuevas, pero no modifica automáticamente una tabla antigua que ya exista con una estructura diferente. En ese caso sería necesaria una migración específica.
+
+### 4.6. Cliente JavaFX
+
+Se ha incorporado la funcionalidad de consulta en el módulo cliente mediante la ventana `VentanaAuditoria`, su controlador y el cliente HTTP correspondiente.
+
+El cliente permite realizar consultas y presentar los resultados recibidos del servidor.
+
+Se comprueba el estado HTTP antes de interpretar el contenido JSON, evitando presentar como correcta una respuesta que realmente haya terminado con un error HTTP.
+
+También se contempla el tratamiento de errores de comunicación y respuestas JSON inválidas.
+
+### 4.7. Limitaciones y dependencias futuras
+
+La implementación deja documentadas las siguientes dependencias:
+
+- **CdU38:** integración de la identidad autenticada y habilitación del acceso a la consulta desde la navegación correspondiente.
+- **Configuración de despliegue:** restricción de permisos del usuario MySQL para impedir actualizaciones y eliminaciones de registros de auditoría.
+- **Migraciones:** si existe una tabla de auditoría antigua con una estructura incompatible, será necesario aplicar una migración.
+
+Estas limitaciones no impiden completar la implementación prevista para CdU35.
+
+## 5. Pruebas
+
+Se han desarrollado pruebas unitarias y de integración para comprobar el comportamiento del registro automático, la consulta, la persistencia y la comunicación HTTP.
+
+El diseño de pruebas se encuentra documentado en:
+
+`docs/testing/CdU35-diseno-pruebas.md`
+
+### Técnicas y escenarios comprobados
+
+- Pruebas de clases de equivalencia para los distintos resultados de las operaciones.
+- Conjetura de errores para comprobar fallos durante el registro de eventos.
+- Pruebas de integración HTTP con Javalin.
+- Pruebas de persistencia y tratamiento de errores SQL.
+- Pruebas de autorización para respuestas HTTP 401 y 403.
+- Pruebas de comunicación HTTP en el cliente.
+- Comprobación de que los datos clínicos no se incorporan a los detalles de auditoría.
+- Pruebas de la matriz de rutas funcionales.
+
+### Resultados de ejecución
+
+La última ejecución documentada de `mvn clean verify` finalizó correctamente.
+
+| Módulo       | Pruebas   | Fallos | Errores | Omitidas |
+| ------------ | --------: | -----: | ------: | -------: |
+| Servidor     | 3.510     | 0      | 0       | 17       |
+| Cliente      | 2.571     | 0      | 0       | 0        |
+| **Total**    | **6.081** | **0**  | **0**   | **17**   |
+
+**Resultado:** `BUILD SUCCESS`.
+
+### Cobertura JaCoCo
+
+| Módulo   | Cobertura de líneas |
+| -------- | ------------------: |
+| Servidor | 84,77 %             |
+| Cliente  | 85,47 %             |
+
+La cobertura de las principales clases de CdU35 es:
+
+| Clase                       | Cobertura de líneas |
+| --------------------------- | ------------------: |
+| `FiltroAuditoriaHttp`       | 93,0 %              |
+| `RutasAuditoria`            | 89,7 %              |
+| `AuditoriaRepositorioMySql` | 84,4 %              |
+| `ClienteAuditoriaHttp`      | 79,4 %              |
+| `ControladorAuditoriaImpl`  | 84,1 %              |
+| `VentanaAuditoria`          | 83,3 %              |
+
+Las comprobaciones globales de cobertura de servidor y cliente superan el umbral del 75 % establecido para el proyecto.
+
+Se mantiene un aviso de cobertura asociado a `ControladorAltaPacienteImpl`, perteneciente al CdU22 y ajeno a esta implementación. También permanece un aviso preexistente por declaraciones duplicadas de Surefire en el POM raíz.
+
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 3 | 5 | 7 | 8 | 7 | 30 |
 
