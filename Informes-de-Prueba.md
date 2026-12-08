@@ -61,6 +61,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 |---|---|---|---|---|---|---|
 | [CdU35](#cdu35) | 11 | 0 | 0 | 0 | servidor 84 % · cliente 85 % | ✔ BUILD SUCCESS |
 | [CdU21](#cdu21) | 6 | 1 | 1 | 0 | ServicioEstadisticasMedicoImpl 100 % | ✔ BUILD SUCCESS |
+| [CdU32](#cdu32) | 6 (+1 de integración) | 0 | 0 | 0 | servidor 89 % · cliente 88 % | ✔ BUILD SUCCESS |
 
 ---
 
