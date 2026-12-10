@@ -171,6 +171,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req11 | CdU39 | Guardar informe local | 4 | 1 | 1 | 3 | 3 | 2 | 10 |
+| Req27 | CdU37 | Registrar admisión | 4 | 2 | 2 | 2 | 4 | 4 | 14 |
 
 
 **Esfuerzo real**
@@ -178,3 +179,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
 |---|---|---|---|---|---|---|---|---|---|
 | Req11 | CdU39 | Guardar informe local | 4 | 0,5 | 0,5 | 1 | 1,5 | 3 | 6,5 |
+| Req27 | CdU37 | Registrar admisión | 4 | 1 | 1 | 1 | 3 | 2 | 8 |
