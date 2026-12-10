@@ -64,6 +64,11 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU32](#cdu32) | 6 (+1 de integración) | 0 | 0 | 0 | servidor 89 % · cliente 88 % | ✔ BUILD SUCCESS |
 | [CdU31](#cdu31) | 7 (+1 de integración) | 0 | 1 (PX-3 del CdU28) | 0 (2 pendientes del equipo) | servidor 83 % · cliente 87 % (paquete cita del servidor 92 %) | ✔ BUILD SUCCESS |
 
+**Iteración 7**
+| Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
+|---|---|---|---|---|---|---|
+| [CdU37](#cdu37) | 7 (+1 de integración) | 0 | 0 | 0 (3 pendientes del equipo) | servidor 85 % · cliente 87 % (paquete admision: servidor 99 %, cliente 96 %) | ✔ BUILD SUCCESS |
+
 
 ---
 
@@ -1258,3 +1263,35 @@ El CdU39 es solo de cliente: no tiene tests de servidor ni de rutas.
 | `AlmacenInformesLocalJson` | 77 % | 60 % |
 
 Lo que falta son el `FileChooser` y los diálogos de la ventana, el movimiento no atómico y los `catch` del almacén que no se pueden provocar de forma portable (excluidos en el apartado 2 del diseño).
+
+
+
+# Iteración 7
+
+---
+
+## CdU37
+**Registrar admisión (RF-27)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu37--registrar-admisión-rf-27) · Diseño: `docs/testing/CdU37-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Ejecuciones |
+|---|---|---|---|
+| Servidor | `ServicioAdmisionImplCdU37Test` | Each use (21), pairwise (18 casos, 149 pares), valores límite (8), MC/DC (4), decisiones (6), conjetura de errores (6), consulta (3), constructores (6) | 72 |
+| Servidor | `AdmisionRepositorioEnMemoriaCdU37Test` | Each use, conjetura de errores (claves, null, 8 hilos a la vez) | 8 |
+| Servidor | `SistemaAdmisionSimuladoCdU37Test` | Each use, valores límite del día | 4 |
+| Servidor | `ControladorAdmisionesCdU37Test` | Each use (un caso por código HTTP), valores límite de la fecha y del mensaje, constructor | 22 |
+| Servidor | `RutasAdmisionesCdU37Test` | Integración con el servidor arrancado (200, 404, 409, 400) | 3 |
+| Cliente | `ClienteAdmisionesHttpCdU37Test` | Each use, conjetura de errores, constructores | 16 |
+| Cliente | `ControladorRegistrarAdmisionImplCdU37Test` | Each use, decisiones y MC/DC, sin conexión, constructor | 18 |
+| Cliente | `VentanaRegistrarAdmisionCdU37Test` | Valores límite de la fecha y del mensaje, campos, mostrar/limpiar y botones | 13 |
+
+**Fallos y temas pendientes**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | Las admisiones se pierden al reiniciar el servidor (solo en memoria) | ⏸ Pendiente del equipo |
+| PX-2 | Si dos administrativos admiten la misma cita a la vez, el hospital recibe dos avisos (solo se guarda uno) | ⏸ Pendiente: anular en el sistema real |
+| PX-3 | Si falla el guardado después de avisar al hospital, el episodio no consta aquí | ⏸ Pendiente: anular en el sistema real |
+
+**Resultado:** primera ejecución (ejecutor local, sin ventana ni rutas) 140 correctas y 0 fallidas. `mvn clean verify` → BUILD SUCCESS · servidor 4269 tests, cliente 3040, 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 85 % instrucciones / 78 % ramas (paquete `admision` 99 % / 96 %) · cliente 87 % / 84 % (paquete `admision` 96 % / 100 %).
+
+---
