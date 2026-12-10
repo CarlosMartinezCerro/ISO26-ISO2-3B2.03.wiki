@@ -160,3 +160,21 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req22 | CdU31 | Gestionar huecos de agenda | 4 | 1 | 1 | 1,5 | 3 | 2,5 | 9 |
 | Req24 | CdU33 | Configurar parámetros | 4 | 0,5 | 1,5 | 2 | 3,5 | 5 | 12,5 |
 | Req26 | CdU35 | Auditar actividades y acceso a datos | 4 | 0,5 | 1 | 1,5 | 2 | 2 | 7 |
+
+
+
+
+## Iteración 7
+
+**Esfuerzo previsto**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req11 | CdU39 | Guardar informe local | 4 | 1 | 1 | 3 | 3 | 2 | 10 |
+
+
+**Esfuerzo real**
+
+| Req | CdU | Nombre Caso de Uso | Prioridad | Requisito | Análisis | Diseño | Implementación | Prueba | Total Horas |
+|---|---|---|---|---|---|---|---|---|---|
+| Req11 | CdU39 | Guardar informe local | 4 | 0,5 | 0,5 | 1 | 1,5 | 3 | 6,5 |
