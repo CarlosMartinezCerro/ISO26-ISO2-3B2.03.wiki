@@ -1110,7 +1110,7 @@ Las dependencias pendientes relacionadas con la identidad autenticada y la confi
 **Clases de prueba**
 | Módulo | Clase | Técnica | Casos |
 |---|---|---|---|
-| Servidor | `ServicioInformesOperativosImplCdU32Test` | Clases de equivalencia, valores límite, each use, producto cartesiano (20), decisiones, MC/DC, conjetura de errores | 58 |
+| Servidor | `ServicioInformesOperativosImplCdU32Test` | Clases de equivalencia, valores límite, each use, producto cartesiano (20), decisiones, MC/DC, conjetura de errores | 59 |
 | Servidor | `ControladorInformesOperativosCdU32Test` | Each use | 4 |
 | Cliente | `ClienteInformesOperativosHttpCdU32Test` | Each use, valores límite, conjetura de errores | 12 |
 | Cliente | `FormatoInformeOperativoCdU32Test` | Pairwise (PICT: 9 casos, 37 pares), each use, valores límite | 15 |
@@ -1127,7 +1127,7 @@ Además, `RutasInformesOperativosTest` (4 tests de integración de `GET /informe
 - generar el informe no cambia ningún dato;
 - la ventana no acepta el 29/02 de un año no bisiesto.
 
-**Resultado:** `mvn verify` → BUILD SUCCESS · 107 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 %
+**Resultado:** `mvn verify` → BUILD SUCCESS · 108 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 %
 
 | Clase | Líneas | Ramas |
 |---|---|---|
