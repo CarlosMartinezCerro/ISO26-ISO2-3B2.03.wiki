@@ -1218,3 +1218,43 @@ Además, `RutasConfiguracionTest` (15 tests de integración de `/parametros`, `/
 | `VentanaConfigurarParametros` | 90 % | 93 % |
 
 Lo que falta son los diálogos de la ventana, los constructores que leen variables de entorno o crean un `HttpClient` real y la rama de cuerpo mal formado en las rutas de tipos de prueba (excluidos en el diseño). La cobertura se ha medido en una copia del proyecto sin «º» en la ruta.
+
+---
+
+## CdU39
+**Guardar informe local (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu39--guardar-informe-local) · Diseño: `docs/testing/CdU39-diseno-pruebas.md` · Issue #___
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Tests |
+|---|---|---|---|
+| Cliente | `ControladorGuardarInformeLocalImplCdU39Test` | Each use (30), pairwise (PICT: CG 49 casos y 989 pares; CD 15), valores límite (DNI vacío / 1 carácter), conjetura de errores, decisiones, MC/DC, constructor, integración con el almacén real (5) | 93 |
+| Cliente | `AlmacenInformesLocalJsonCdU39Test` | Each use (19), pairwise (PICT: AG 24 casos y 54 pares), valores límite (variante pesada en la longitud del nombre: 254/255/256), conjetura de errores, decisiones, MC/DC. Todo en `@TempDir` | 41 |
+| Cliente | `VentanaGuardarInformeLocalCdU39Test` | Each use, pairwise (fecha × confirmación, 36), valores límite de la fecha (29/02, 30/02, 31/04, 31/12, 32/12, 00/12, mes 13), decisiones, MC/DC | 46 |
+
+El CdU39 es solo de cliente: no tiene tests de servidor ni de rutas.
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-8 | La fecha se leía con el estilo `SMART`: `29/02/2026` o `31/04/2026` se convertían en silencio en otro día | ✔ Corregido |
+| PX-9 | `limpiar()` no reponía la fecha de hoy si el texto escrito no se había confirmado | ✔ Corregido |
+| PX-10 | Al confirmar una fecha mal escrita, JavaFX vaciaba el campo: el médico perdía lo escrito y veía «falta la fecha» en vez del aviso de formato | ✔ Corregido |
+| PX-11 | Si el destino era una carpeta, se le añadía `.json` y se creaba un fichero hermano en lugar de dar error | ✔ Corregido |
+
+**Primera ejecución (código sin corregir):** cliente 179 tests nuevos, 14 fallan (6 de PX-8, 5 de PX-10, 1 de PX-9, 1 de PX-11 y 1 de oráculo).
+
+**Correcciones:**
+- `VentanaGuardarInformeLocal` lee la fecha con `dd/MM/uuuu` y `ResolverStyle.STRICT`, conserva el texto de una fecha no válida al confirmar y repone la fecha en el editor al limpiar.
+- `AlmacenInformesLocalJson` rechaza un destino que es una carpeta antes de añadir la extensión (1 test nuevo).
+- En los oráculos, los casos de fecha ponen antes otra fecha en el campo, para que el resultado no dependa del día en que se ejecutan. No era un fallo del código.
+
+**Resultado:** `mvn test` → BUILD SUCCESS · servidor 3.939 tests (17 omitidos, de otros casos de uso) · cliente 3.073 tests · 0 fallos · 0 deshabilitados · 180 tests del CdU39.
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ControladorGuardarInformeLocalImpl` | 100 % | 100 % |
+| `ErrorGuardadoLocalException` | 100 % | — |
+| `VentanaGuardarInformeLocal` | 88 % | 70 % |
+| `AlmacenInformesLocalJson` | 77 % | 60 % |
+
+Lo que falta son el `FileChooser` y los diálogos de la ventana, el movimiento no atómico y los `catch` del almacén que no se pueden provocar de forma portable (excluidos en el apartado 2 del diseño).
