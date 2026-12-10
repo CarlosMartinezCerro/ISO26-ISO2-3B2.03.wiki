@@ -3577,7 +3577,7 @@ Se mantiene un aviso de cobertura asociado a `ControladorAltaPacienteImpl`, pert
 
 ## CdU32 – Generar informes operativos (RF-23)
 
-**Responsable:** Alejandro · **Iteración:** 6 (construcción) · **Versión del módulo:** servidor 0.33.0-SNAPSHOT · cliente 0.33.0-SNAPSHOT (padre `0.2.0`) · **Prioridad:** 3 · **Rama:** `feature/CdU32-generar-informes` · **Issue:** #195 (#196 servidor, #197 cliente) · **Decisión:** D-026
+**Responsable:** Alejandro · **Iteración:** 6 (construcción) · **Versión del módulo:** servidor 0.36.0-SNAPSHOT · cliente 0.36.0-SNAPSHOT (padre `0.2.0`) · **Prioridad:** 3 · **Rama:** `feature/CdU32-generar-informes` · **Issue:** #195 (#196 servidor, #197 cliente) · **Decisión:** D-029
 
 El personal administrativo ve cómo funciona el servicio en un periodo: qué parte de las agendas se llena, cuánto esperan los pacientes desde que se les pide una prueba hasta su cita y cuántas citas se cancelan y por qué.
 
@@ -3601,7 +3601,7 @@ El personal administrativo ve cómo funciona el servicio en un periodo: qué par
   - Error interno → mensaje genérico, sin detalles.
   - No hay conexión → error de comunicación.
 - **Postcondiciones:** no cambia ningún dato. El informe se puede volver a generar cuando se quiera.
-- **Reglas (D-026):**
+- **Reglas (D-029):**
   - **Ocupación:**
     - Cada agenda se divide en huecos de 30 minutos.
     - Un hueco está ocupado si tiene una cita no cancelada dentro de la franja y en la misma sala.
@@ -3658,7 +3658,7 @@ El personal administrativo ve cómo funciona el servicio en un periodo: qué par
   - `controlador/`: `ControladorGenerarInforme`, `ControladorGenerarInformeImpl`.
   - `vista/`: `VistaInformesOperativos`, `VentanaInformesOperativos`, que se abre desde `AplicacionCliente`.
 - **Rama y PR:** `feature/CdU32-generar-informes` · PR #201 · issues #195 (#196, #197)
-- **Versión del módulo:** servidor 0.33.0-SNAPSHOT · cliente 0.33.0-SNAPSHOT
+- **Versión del módulo:** servidor 0.36.0-SNAPSHOT · cliente 0.36.0-SNAPSHOT
 
 ### 5. Pruebas
 - **Técnicas (T.4):** clases de equivalencia, valores límite, each use, producto cartesiano, pairwise (comprobado con PICT), cobertura de decisiones, MC/DC y conjetura de errores.
