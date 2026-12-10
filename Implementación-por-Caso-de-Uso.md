@@ -3972,3 +3972,139 @@ Esfuerzo previsto: 20 horas. Coste: 400 €.
 ### 5. Pruebas
 - **Diseño:** `docs/testing/CdU39-diseno-pruebas.md` (T.4: clases de equivalencia, valores límite, conjetura de errores, each use, pairwise con PICT, decisiones y MC/DC).
 - **Resultado:** 180 tests del CdU39, todos pasan. Se encontraron y corrigieron PX-8 a PX-11. Detalle en [Informes de pruebas](Informes-de-pruebas).
+
+
+
+
+
+# Iteración 7
+
+| Caso de uso | Responsable |
+|---|---|
+| CdU37 - Registrar admisión | Lucas |
+
+
+
+
+
+## CdU37 – Registrar admisión (RF-27)
+
+**Responsable:** Lucas · **Iteración:** 7 · **Fase:** Construcción · **Versión del módulo:** servidor 0.37.0-SNAPSHOT · cliente 0.37.0-SNAPSHOT · **Prioridad:** 4 · **Rama:** `feature/CU37-registrar-admision` · **PR:** #210 · **Issues:** #207 (#208 servidor, #209 cliente)
+
+### Índice
+1. Requisitos (descripción, actores, flujos).
+2. Análisis.
+3. Diseño (modelo de diseño y diagrama de secuencia).
+4. Implementación.
+5. Pruebas.
+6. Esfuerzo.
+
+### 1. Requisitos
+- **RF-27:** «El sistema debe integrarse con otros sistemas hospitalarios (SSO, HCE, admisión, RIS/PACS).» Este caso de uso cubre la parte de **admisión**.
+- **Descripción:** cuando el paciente llega al servicio para hacerse la prueba, el administrativo registra su admisión con el código de la cita y el DNI. El sistema lo comunica al sistema de admisión del hospital, que devuelve un número de episodio, y guarda la admisión. También se pueden consultar las admisiones de un día (D-030).
+- **Actor:** personal administrativo. **Actor secundario:** sistema de admisión del hospital.
+- **Precondiciones:** el paciente está dado de alta (CdU22) y tiene una cita para hoy ASIGNADA o CONFIRMADA (CdU25, CdU2).
+- **Flujo principal:**
+  1. El administrativo abre «CdU37 · Registrar admisión», escribe el código de la cita y el DNI del paciente y pulsa «Registrar admisión».
+  2. El cliente envía `POST /admisiones` con `{"idCita","dniPaciente"}`.
+  3. El servidor comprueba los datos, que el paciente existe, que la cita es suya, que está ASIGNADA o CONFIRMADA, que es de hoy y que no tiene ya admisión.
+  4. El servidor envía la admisión al sistema de admisión del hospital, que devuelve el número de episodio, y la guarda.
+  5. El cliente muestra «Admisión registrada: ... Número de episodio: ...», vacía los campos y actualiza la tabla con las admisiones de hoy.
+- **Flujos alternativos:**
+  - A1. Consultar: el administrativo escribe una fecha (por defecto hoy) y pulsa «Consultar admisiones» (`GET /admisiones?fecha=`); se muestran ordenadas por la hora de la cita.
+  - A2. Falta la cita o el DNI, o la fecha no es válida → el cliente avisa sin llamar al servidor.
+  - A3. El paciente no está dado de alta, o la cita no existe o es de otro paciente → 404.
+  - A4. La cita no es de hoy, está CANCELADA o REALIZADA, o ya tiene admisión → 409.
+  - A5. El sistema de admisión no responde → 503 y no se guarda nada.
+  - A6. Falla el servidor o no responde → mensaje de error sin detalles internos.
+- **Postcondiciones:** la admisión queda guardada con su número de episodio. La cita no cambia de estado.
+
+| Elemento | Descripción |
+|---|---|
+| Actor principal | Personal administrativo |
+| Actor secundario | Sistema de admisión del hospital |
+| Precondiciones | Paciente dado de alta con una cita de hoy ASIGNADA o CONFIRMADA. |
+| Postcondiciones | Admisión guardada con su número de episodio. |
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaRegistrarAdmision | Interfaz (boundary) | Recoger la cita, el DNI y la fecha y mostrar la tabla de admisiones |
+| ControladorRegistrarAdmision (cliente) | Control | Comprobar lo que falta, llamar al servidor y decidir qué muestra la vista |
+| ControladorAdmisiones (servidor) | Control | Leer la petición y traducir los errores en un código HTTP |
+| ServicioAdmision | Control | Comprobar paciente, cita y estado y registrar la admisión |
+| SistemaAdmision | Interfaz (boundary) | Comunicar la admisión al sistema del hospital |
+| Admision | Entidad | Cita, paciente, prueba, sala, horas y número de episodio |
+| Cita (CdU25) y Paciente (CdU22) | Entidad | Datos reutilizados |
+
+**Modelo de análisis**
+
+<img width="519" alt="CdU37-analisis" src="https://github.com/user-attachments/assets/ec9119ce-5d9c-48e2-a97e-b78f03c8b69f" />
+
+### 3. Diseño
+- **Arquitectura:** cliente-servidor con MVC en el cliente (D-007). Interfaz gráfica JavaFX (D-008). API REST con Javalin y JSON con Jackson (D-009).
+- **Paquetes:** `admision` (servidor y cliente, nuevo), `sistemasexternos` (servidor), `controlador`, `vista`.
+- **API REST:** `POST /admisiones` y `GET /admisiones?fecha=aaaa-mm-dd` → **200**, **400**, **404**, **409**, **503** o **500**, siempre con `{"correcto","mensaje","admision","admisiones"}`.
+- **Comunicación por interfaces:** `ServicioAdmision`, `AdmisionRepositorio`, `SistemaAdmision`, `CitaRepositorio`, `PacienteRepositorio`, `ClienteAdmisiones`, `ControladorRegistrarAdmision`, `VistaRegistrarAdmision`.
+- **Reutilización y decisiones (D-030):** los pacientes del CdU22, las citas del CdU25 (`CitaRepositorio`, `EstadoCita`, `CitaNoEncontradaException`), la regla de privacidad del CdU2, CdU4 y CdU8, el paquete `sistemasexternos` (junto a `HistorialClinico`) y el patrón del PACS simulado del CdU17. En el cliente, `cita.ErrorComunicacionException`. La admisión no cambia el estado de la cita, así que el CdU20 no se ve afectado.
+- **Persistencia:** en memoria (`AdmisionRepositorioEnMemoria`), como las agendas del CdU28 y los bloqueos del CdU31. `guardarSiNoExiste` comprueba y guarda a la vez.
+
+**Modelo de diseño**
+
+**Cliente**
+
+<img width="1425" alt="CdU37-diseno-cliente" src="https://github.com/user-attachments/assets/443dd779-1e36-4559-8b42-1bb1d52d926b" />
+
+**Servidor**
+
+<img width="3425" alt="CdU37-diseno-servidor" src="https://github.com/user-attachments/assets/6a3515b3-d50a-41d8-a792-b3aef69dd44a" />
+
+**Diagrama de secuencia (registrar admisión)**
+
+<img width="2044" alt="CdU37-secuencia" src="https://github.com/user-attachments/assets/86f00d2f-71d6-4df7-bbe6-f211a332172e" />
+
+### 4. Implementación
+- **Servidor:**
+  - `admision/` (nuevo): `Admision`, `DatosAdmision`, `ResultadoAdmision`, `AdmisionRepositorio`, `AdmisionRepositorioEnMemoria`, `ServicioAdmision`, `ServicioAdmisionImpl` y las excepciones `DatosAdmisionInvalidosException`, `CitaNoAdmisibleException`, `AdmisionYaRegistradaException` y `SistemaAdmisionNoDisponibleException`.
+  - `sistemasexternos/`: `SistemaAdmision`, `SistemaAdmisionSimulado`.
+  - `controlador/`: `ControladorAdmisiones`, `RutasAdmisiones`.
+  - `Servidor`: registra las rutas con los mismos pacientes y citas que el resto.
+- **Cliente:**
+  - `admision/`: `Admision`, `ResultadoAdmision`, `ClienteAdmisiones`, `ClienteAdmisionesHttp`.
+  - `controlador/`: `ControladorRegistrarAdmision`, `ControladorRegistrarAdmisionImpl`.
+  - `vista/`: `VistaRegistrarAdmision`, `VentanaRegistrarAdmision` (JavaFX), con el botón «CdU37 · Registrar admisión» en `AplicacionCliente`.
+- **Rama y PR:** `feature/CU37-registrar-admision` · PR #210 · decisión D-030.
+- **Versión del módulo:** servidor 0.37.0-SNAPSHOT · cliente 0.37.0-SNAPSHOT
+- **Datos de prueba:** pacientes `12345678Z` y `11111111H`, cita `CITA-1` (ficticios).
+
+| Módulo | Elemento | Descripción |
+|---|---|---|
+| Servidor | Modelo | `ServicioAdmisionImpl`, `Admision` y su repositorio |
+| Servidor | Sistema externo | `SistemaAdmision` y `SistemaAdmisionSimulado` |
+| Servidor | Controlador | Traduce los errores en 400/404/409/503/500 |
+| Servidor | Rutas | `POST /admisiones` · `GET /admisiones?fecha=` |
+| Servidor | Pruebas | T.4 y de integración de rutas |
+| Cliente | Pantalla | Cita, DNI, fecha, tabla de admisiones y botones (JavaFX) |
+| Cliente | Controlador | Comprueba lo que falta y muestra el resultado |
+| Cliente | Cliente HTTP | Envía las dos peticiones |
+| Cliente | Pruebas | Cliente HTTP, controlador y ventana |
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite y conjetura de errores, combinadas con each use y pairwise. También cobertura de decisiones y MC/DC.
+- **Diseño de pruebas:** `docs/testing/CdU37-diseno-pruebas.md`, más el modelo pairwise `CdU37-SA` (semilla 3737).
+- **Clases de prueba:**
+  - Servidor: `ServicioAdmisionImplCdU37Test`, `AdmisionRepositorioEnMemoriaCdU37Test`, `SistemaAdmisionSimuladoCdU37Test`, `ControladorAdmisionesCdU37Test` y la prueba de integración `RutasAdmisionesCdU37Test`.
+  - Cliente: `ClienteAdmisionesHttpCdU37Test`, `ControladorRegistrarAdmisionImplCdU37Test`, `VentanaRegistrarAdmisionCdU37Test`.
+- **Fallos:** ninguno. **Pendientes del equipo:** PX-1 (guardar las admisiones en MySQL), PX-2 y PX-3 (anular en el sistema real un aviso repetido o no guardado).
+- **Cobertura:** servidor 85 % de instrucciones y 78 % de ramas (paquete `admision` 99 % y 96 %); cliente 87 % y 84 % (paquete `admision` 96 % y 100 %).
+- **Resultado:** `mvn clean verify` → BUILD SUCCESS · 156 casos del CdU37 (109 servidor, 47 cliente), 0 fallos.
+- **Informe completo:** página «Informes de Prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 4 | 4 | 14 |
+
+Esfuerzo previsto: 14 horas. Coste: 280 €.
+
+El desarrollo se hace en la rama `feature/CU37-registrar-admision`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
