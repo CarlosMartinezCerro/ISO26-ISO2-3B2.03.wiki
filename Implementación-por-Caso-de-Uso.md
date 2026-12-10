@@ -3667,7 +3667,7 @@ El personal administrativo ve cómo funciona el servicio en un periodo: qué par
   - Servidor: `ServicioInformesOperativosImplCdU32Test`, `ControladorInformesOperativosCdU32Test`, `RutasInformesOperativosTest` (integración).
   - Cliente: `ClienteInformesOperativosHttpCdU32Test`, `FormatoInformeOperativoCdU32Test`, `ControladorGenerarInformeImplCdU32Test`, `VentanaInformesOperativosCdU32Test`.
 - **Fallos encontrados:** ninguno.
-- **Resultado:** `mvn verify` → BUILD SUCCESS · 107 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 % (servicio y controladores del CdU32 al 100 %)
+- **Resultado:** `mvn verify` → BUILD SUCCESS · 108 casos del CdU32 · cobertura de líneas: servidor 89 %, cliente 88 % (servicio y controladores del CdU32 al 100 %)
 - **Informe completo:** página «Informes de prueba».
 
 ### 6. Esfuerzo
