@@ -147,7 +147,7 @@ Carlos y Ana no tienen caso de uso asignado en esta iteración.
 | David | CdU 38 | 1 | 1 | ? | 3 | 2 | ? |
 | Roberto | CdU 39 | 1 | 1 | ? | 3 | 3 | ? |
 | Lucas | CdU 37 | 2 | 2 | ? | 4 | 4 | ? |
-| Alejandro | CdU 38 | 2 | 2 | ? | 4 | 3 | ? |
+| Alejandro | CdU 40 | 2 | 2 | ? | 4 | 3 | ? |
 | Total | | 6 | 6 | 12 | 14 | 12 | 50 |
 
 Esfuerzo de la iteración: 50 horas. Coste: 1.000 €. Duración prevista: 2 días.
