@@ -3904,3 +3904,71 @@ El administrador configura el horario de citación (apertura, cierre y duración
 | 2 | 3 | 4 | 6 | 5 | 20 |
 
 Esfuerzo previsto: 20 horas. Coste: 400 €.
+
+
+| Caso de uso | Responsable |
+|---|---|
+| CdU39 – Guardar informe local | Roberto |
+---
+
+## CdU39 · Guardar informe local
+
+### 1. Requisitos
+- **Requisito:** RF-11 (los médicos crean informes). Implementa la alternativa A5 del CdU16: sin conexión con el servidor, el informe se guarda en local.
+- **Actor:** médico.
+- **Precondiciones:** el cliente está abierto. No hace falta conexión con el servidor.
+- **Flujo principal:**
+  1. El médico abre «CdU39 · Guardar informe local».
+  2. Rellena el informe con los mismos campos que en el CdU16 (los antecedentes y el historial se escriben a mano).
+  3. Pulsa «Guardar en fichero…».
+  4. El sistema comprueba los campos obligatorios y la fecha.
+  5. El sistema abre el diálogo de guardado con el nombre `informe-local-<fecha>.json`.
+  6. El médico elige la ruta.
+  7. El sistema escribe el fichero y muestra «Informe guardado en <ruta>». El formulario se limpia.
+- **Flujos alternativos:**
+  - A1. Falta algún campo obligatorio: se indica cuáles y no se abre el diálogo.
+  - A2. Fecha mal escrita o que no existe (por ejemplo `31/04/2026`): se avisa y se conserva lo escrito.
+  - A3. El médico cancela el diálogo: no se escribe nada y no hay mensaje.
+  - A4. El fichero ya existe: el diálogo del sistema pide confirmación y, si se acepta, se reemplaza.
+  - A5. No se puede escribir (sin permisos, carpeta que no existe, el destino es una carpeta o la ruta no es válida): error con la ruta y el motivo. El formulario se conserva y el fichero anterior, si existía, queda intacto.
+- **Postcondiciones:** existe un fichero JSON con el informe en la ruta elegida. El informe no queda archivado en el historial clínico.
+- **Reglas de validación:**
+  - dniMedico, dniPaciente, especialidad, consultaActual, diagnostico y fecha: obligatorios y no vacíos (se recortan los espacios).
+  - fecha: `dd/mm/aaaa` y una fecha que exista.
+  - motivoConsulta, pruebas, tratamiento, anamnesis, antecedentes e historialEspecialidad son opcionales. `alta` siempre es false.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaGuardarInformeLocal | Interfaz (boundary) | Recoger los datos del informe, pedir la ruta y mostrar el resultado |
+| ControladorGuardarInformeLocal | Control | Validar y normalizar los datos, pedir el destino y decidir qué mensaje se muestra |
+| AlmacenInformesLocal | Entidad | Guardar el informe en un fichero del equipo del médico |
+| Informe (DatosCreacionInforme) | Entidad | Datos del informe médico (los mismos que en el CdU16) |
+| FicheroJson | Entidad | Fichero del informe en el disco del médico |
+
+**Modelo de análisis**
+
+<img width="1568" height="777" alt="image" src="https://github.com/user-attachments/assets/784d0118-5a52-42f4-849c-a1d2680adc58" />
+
+### 3. Diseño
+- **Arquitectura:** solo cliente, con MVC (D-007) y JavaFX (D-008). No hay API REST ni cambios en el servidor ni en `schema.sql` (D-028). El almacén ocupa el sitio que en otros casos de uso tiene el cliente HTTP.
+- **Paquetes:** informe (`AlmacenInformesLocal`, `AlmacenInformesLocalJson`, `ErrorGuardadoLocalException`), controlador y vista.
+- **Formato del fichero:** JSON en UTF-8 con la estructura de `DatosCreacionInforme` y fechas `aaaa-mm-dd`, el mismo cuerpo que espera `POST /informes`. Se escribe en un temporal de la misma carpeta y después se mueve sobre el destino.
+- **Comunicación por interfaces:** VistaGuardarInformeLocal, ControladorGuardarInformeLocal y AlmacenInformesLocal. Las implementaciones se inyectan por constructor. El selector de ficheros de la ventana se puede sustituir para probarla sin abrir el diálogo.
+
+**Modelo de diseño**
+
+<img width="1141" height="1064" alt="image" src="https://github.com/user-attachments/assets/915238f4-30f6-45d3-9d98-47cd24d3e86a" />
+**Diagrama de secuencia**
+
+<img width="1176" height="1027" alt="image" src="https://github.com/user-attachments/assets/3a839fd4-2f91-4398-bb95-9d0d983634e9" />
+### 4. Implementación
+- **Rama:** `feature/CdU39-Guardar-informe-local`.
+- **Versión:** cliente `0.36.0-SNAPSHOT` (padre `0.2.0`, D-017). El servidor no cambia.
+- **Clases nuevas (cliente):** `AlmacenInformesLocal`, `AlmacenInformesLocalJson`, `ErrorGuardadoLocalException`, `ControladorGuardarInformeLocal`, `ControladorGuardarInformeLocalImpl`, `VistaGuardarInformeLocal` y `VentanaGuardarInformeLocal`.
+- **Cambios en código existente:** botón «CdU39 · Guardar informe local» en `AplicacionCliente`.
+- **Decisión:** D-028.
+
+### 5. Pruebas
+- **Diseño:** `docs/testing/CdU39-diseno-pruebas.md` (T.4: clases de equivalencia, valores límite, conjetura de errores, each use, pairwise con PICT, decisiones y MC/DC).
+- **Resultado:** 180 tests del CdU39, todos pasan. Se encontraron y corrigieron PX-8 a PX-11. Detalle en [Informes de pruebas](Informes-de-pruebas).
