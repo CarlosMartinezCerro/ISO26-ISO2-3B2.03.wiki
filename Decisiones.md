@@ -388,7 +388,7 @@ Fecha: 06/12 · It. 5 · Issue: #164
 - Si se reinicia el servidor, los roles vuelven a sus permisos por defecto.
 
 
-## D-026 · CdU32: informes operativos
+## D-029 · CdU32: informes operativos
 
 Fecha: 08/12 · It. 6 · RF-23
 
