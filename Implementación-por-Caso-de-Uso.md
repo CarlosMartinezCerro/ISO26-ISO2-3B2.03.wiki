@@ -3982,7 +3982,7 @@ Esfuerzo previsto: 20 horas. Coste: 400 €.
 | Caso de uso | Responsable |
 |---|---|
 | CdU37 - Registrar admisión | Lucas |
-
+| CdU38 - Iniciar sesión | David |
 
 
 
