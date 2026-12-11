@@ -4176,7 +4176,8 @@ El desarrollo se hace en la rama `feature/CU37-registrar-admision`, creada desde
 | `Rol` y `Permiso` | Entidad | Representar los roles y permisos disponibles en el sistema. |
 
 ### Modelo de análisis
-> *[Incluir aquí el diagrama de análisis de CdU38.]*
+<img width="1305" height="332" alt="image" src="https://github.com/user-attachments/assets/3f48de0e-8a09-450f-b526-5feb6778798d" />
+
 
 ---
 
