@@ -1318,3 +1318,50 @@ Lo que falta son el `FileChooser` y los diálogos de la ventana, el movimiento n
 **Resultado:** primera ejecución (ejecutor local, sin ventana ni rutas) 140 correctas y 0 fallidas. `mvn clean verify` → BUILD SUCCESS · servidor 4269 tests, cliente 3040, 0 fallos · reglas de JaCoCo cumplidas · cobertura: servidor 85 % instrucciones / 78 % ramas (paquete `admision` 99 % / 96 %) · cliente 87 % / 84 % (paquete `admision` 96 % / 100 %).
 
 ---
+# CdU38 — Iniciar sesión (`RF-27`)
+
+[Ver implementación](#) · **Diseño:** `docs/testing/CdU38-diseno-pruebas.md` · **Issue:** `#211`
+
+## Clases de prueba
+
+| Módulo | Clase | Técnica | Tests |
+| :--- | :--- | :--- | :---: |
+| Servidor | `AutenticacionCdU38Test` | *Each use*: autenticación correcta e incorrecta, cuenta inexistente y deshabilitada; pruebas de credenciales y hash; sesiones aisladas, recuperación e invalidación; expiración mediante reloj controlable (31 minutos); integración HTTP de inicio y cierre de sesión, cookies y autorización. | 4 |
+| Servidor | `PropiedadCitasCdU38Test` | Integración HTTP con Javalin y repositorios en memoria; pruebas de propiedad de citas, confirmación, cancelación y cambio; valores propios y ajenos, intentos de suplantación y acceso sin sesión; comprobación de los efectos sobre los datos. | 4 |
+| Cliente | `AplicacionClientePermisosTest` | Pruebas unitarias de decisiones: asociación de CdU32 con `GENERAR_INFORMES_OPERATIVOS` y CdU37 con `GESTIONAR_PACIENTES`. | 2 |
+
+Las pruebas específicas de CdU38 comprueban tanto el funcionamiento de la autenticación y las sesiones como su integración con la autorización de operaciones sobre citas y los permisos visibles en el cliente.
+
+## Fallos encontrados
+
+| Id | Descripción | Estado |
+| :--- | :--- | :---: |
+| `CDU38-001` | Las rutas de confirmación, cancelación y cambio de citas utilizaban el DNI recibido en el cuerpo de la petición sin contrastarlo con la identidad autenticada. Un paciente podía intentar operar sobre citas ajenas. | ✔️ Corregido |
+| `CDU38-002` | `AplicacionCliente.permisoMenu` no asociaba CdU32 ni CdU37 con sus permisos correspondientes, por lo que las opciones podían quedar ocultas para usuarios autorizados. | ✔️ Corregido |
+
+### Correcciones realizadas
+* `RutasConfirmacionCitas`, `RutasCancelacionCitasPaciente` y `RutasCambioCitas` utilizan la identidad autenticada de la sesión para determinar el DNI del paciente. Si se envía un DNI distinto, la petición se rechaza con `HTTP 403`.
+* `GestorSesiones` permite inyectar un `Clock`, manteniendo el constructor original. Esto permite probar la expiración sin esperas reales.
+* `AplicacionCliente.permisoMenu` incorpora las asociaciones de CdU32 y CdU37.
+* Se añade `PropiedadCitasCdU38Test` para comprobar mediante peticiones HTTP que un paciente no puede confirmar, cancelar ni solicitar cambios sobre citas de otro paciente.
+* Se amplían las pruebas de `AutenticacionCdU38Test` con la expiración de sesiones y se incorpora `AplicacionClientePermisosTest` para verificar los permisos del menú.
+
+## Resultados y cobertura
+
+> **Ejecución:** `mvn clean verify` → `BUILD SUCCESS`  
+> **Resumen:** Servidor: `4.277` tests (`17` omitidos) · Cliente: `3.042` tests · `0` fallos · `0` errores (**Total:** `7.319` tests ejecutados).
+
+### Cobertura global JaCoCo
+
+| Módulo | Líneas | Ramas |
+| :--- | :---: | :---: |
+| Servidor | 84,26 % | 72,80 % |
+| Cliente | 85,54 % | 82,49 % |
+
+*Estas cifras corresponden a los módulos completos, no exclusivamente a las clases de CdU38. Las reglas globales de JaCoCo se cumplieron. Se mantiene una advertencia heredada de CdU22 en `ControladorAltaPacienteImpl` (68 % de líneas y 50 % de ramas), que no corresponde a este caso de uso.*
+
+## Limitaciones de las pruebas
+
+* No se ha probado el repositorio de cuentas contra una instancia MySQL real ni la persistencia y provisión de cuentas en un despliegue real.
+* Tampoco se ha realizado una prueba visual completa de JavaFX ni una matriz exhaustiva de permisos para todas las rutas.
+* Las pruebas de propiedad de citas utilizan Javalin real y repositorios en memoria; no sustituyen las pruebas de persistencia MySQL.
