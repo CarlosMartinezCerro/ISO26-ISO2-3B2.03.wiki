@@ -42,6 +42,9 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU20](#cdu20) | 7 | 0 | 0 | 0 | servidor: >75% · cliente: 42 % líneas global (aviso) | ✔ BUILD SUCCESS |
 | [CdU26](#cdu26) | 8 | 8 (+1 al integrar) | 8 | 1 | ServicioReprogramacionCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU04](#cdu04) | 5 (+1 de integración) | 0 | 0 | 0 | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
+| [CdU03](#cdu03) | 7 | 0 | 0 | 0 | servidor  % · cliente  % | ✔ BUILD SUCCESS |
+
+
 
 **Iteración 4**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -587,6 +590,29 @@ Además, `RutasCancelacionCitasPacienteTest` (5 tests de integración de la ruta
 **Fallos encontrados:** ninguno. Con conjetura de errores se comprobó expresamente que no se puede cancelar una cita de otro paciente ni una guardada sin DNI, que si falla guardar la solicitud o el registro se deshace todo, y que la ventana no deja enviar campos con solo espacios.
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 210 casos del CdU4 · cobertura de líneas: servidor 90 % · cliente 87 % · clases del CdU4: `ServicioCancelacionCitasPacienteImpl` y `ControladorCancelarCitaPacienteImpl` 100 % de líneas y ramas, `ControladorCancelacionCitasPaciente` 100 %, `ClienteCancelacionCitasPacienteHttp` 94 %, `RutasCancelacionCitasPaciente` 88 %, `VentanaCancelarCitaPaciente` 73 % (sus diálogos modales no se prueban en las pruebas unitarias).
+
+---
+
+### CdU03
+**Solicitar cambio de cita (CU3)** · [Ver implementación](Implementación-por-caso-de-uso#cdu3--solicitar-cambio-de-cita-rf-2) · Diseño: `docs/testing/CdU3-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioCambioCitasImplCdU3Test` | Each use, pairwise, valores límite, conjetura de errores y MC/DC (validación de texto, elegibilidad de cita, propuesta/pendientes) | 35 |
+| Servidor | `ControladorCambioCitasCdU3Test` | Each use, pairwise y conjetura de errores (delegación, mapeo de excepciones de dominio/`IllegalStateException`) | 17 |
+| Servidor | `SolicitudCambioCitaRepositorioMySqlCdU3Test` | Each use / conjetura de errores con dobles JDBC (`DataSource`/`Connection`/`PreparedStatement`/`ResultSet`) y constructor | 7 |
+| Servidor | `SolicitudCambioCitaRepositorioEnMemoriaCdU3Test` | Each use y conjetura de errores (guardar/buscar, `null`) | 4 |
+| Cliente | `ControladorSolicitarCambioCitaImplCdU3Test` | Each use, pairwise, MC/DC (filtro de fecha/estado y precondiciones) y conjetura de errores (doble pulsación, respuesta nula, error de comunicación) | 34 |
+| Cliente | `ClienteCambioCitasHttpCdU3Test` | Each use, pairwise y conjetura de errores sobre HTTP/JSON (201/400, estados no aceptados, cuerpo vacío/mal formado, I/O, interrupción, URL/ID) | 21 |
+| Cliente | `VentanaSolicitarCambioCitaCdU3Test` | Pairwise, valores límite y conjetura de errores en UI JavaFX (DNI/motivo, fecha/hora, formatos inválidos, acciones de botón y `mostrarCitas`) | 21 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| — | No se han registrado fallos durante la ejecución de las pruebas del CU3. | — |
+
+**Resultado:** `mvn -pl cliente,servidor verify -Dtest=*CdU3Test -Dsurefire.failIfNoSpecifiedTests=false` (raíz del proyecto, JDK 23 / Maven 3.9.16) → BUILD SUCCESS · 139 casos del CdU3 (63 servidor + 76 cliente) · 0 fallos, 0 errores, 0 omitidos. Cobertura (JaCoCo, informe generado sobre la ejecución de la misma corrida): servidor — `ServicioCambioCitasImpl` 95,5 % líneas (42/44) y 96,2 % ramas (25/26), `ControladorCambioCitas` 100 % (13/13, 2/2), `SolicitudCambioCitaRepositorioEnMemoria` 100 % (8/8, sin ramas), `SolicitudCambioCitaRepositorioMySql` 77,6 % líneas (38/49) y 33,3 % ramas (2/6), DTOs/records (`DatosCambioCita`, `ResultadoCambioCita`, `SolicitudCambioCita`) 100 %; `RutasCambioCitas` 0 % (16 líneas, 2 ramas) al no incluirse suite de rutas en esta fase (exclusión justificada en diseño). Cliente — `ControladorSolicitarCambioCitaImpl` 94,7 % líneas (54/57) y 100 % ramas (24/24), `ClienteCambioCitasHttp` 94,1 % líneas (32/34) y 87,5 % ramas (7/8), `VentanaSolicitarCambioCita` 85,9 % líneas (61/71) y 78,6 % ramas (11/14; los dos `StringConverter` anónimos del `DatePicker` quedan parcialmente cubiertos: 2/10 líneas, 0/8 ramas), DTOs (`DatosCambioCita`, `ResultadoCambioCita`) 100 %.
 
 
 # Iteración 4
