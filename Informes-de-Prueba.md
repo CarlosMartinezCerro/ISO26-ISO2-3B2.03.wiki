@@ -72,6 +72,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU21](#cdu21) | 6 | 1 | 1 | 0 | ServicioEstadisticasMedicoImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU32](#cdu32) | 6 (+1 de integración) | 0 | 0 | 0 | servidor 89 % · cliente 88 % | ✔ BUILD SUCCESS |
 | [CdU31](#cdu31) | 7 (+1 de integración) | 0 | 1 (PX-3 del CdU28) | 0 (2 pendientes del equipo) | servidor 83 % · cliente 87 % (paquete cita del servidor 92 %) | ✔ BUILD SUCCESS |
+| [CdU36](#cdu36) | 10 | 1 | 1 | 0 | Cliente 84,77 % · Servidor  61,85 % | ✔ BUILD SUCCESS |
 
 **Iteración 7**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -1402,7 +1403,33 @@ El CdU39 es solo de cliente: no tiene tests de servidor ni de rutas.
 
 Lo que falta son el `FileChooser` y los diálogos de la ventana, el movimiento no atómico y los `catch` del almacén que no se pueden provocar de forma portable (excluidos en el apartado 2 del diseño).
 
+## CdU36
+**Generar estadísticas (RF-28)** · [Ver implementación](Implementación-por-caso-de-uso#cdu36--generar-estadisticas-rf-28) · Diseño: `docs/testing/CdU36-diseno-pruebas.md`
 
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioEstadisticasImplCdU36Test` | Each use, pairwise, MC/DC y conjetura de errores (constructor, consolidación por subsistema, mapas/valores nulos, aislamiento de fallos y combinaciones de dependencias) | 28 |
+| Servidor | `ControladorEstadisticasCdU36Test` | Each use, cobertura de decisiones y MC/DC (avisos null/vacíos/con contenido, excepción del servicio y resultado null) | 9 |
+| Servidor | `RutasEstadisticasCdU36Test` | Each use, pairwise y conjetura de errores (registro de ruta, app null, resultado correcto/incorrecto y respuesta null del controlador) | 5 |
+| Servidor | `EstadisticasCdU36Test` | Each use, pairwise y conjetura de errores (copia defensiva/inmutabilidad, colecciones null y rechazo de null internos) | 7 |
+| Servidor | `ResultadoEstadisticasCdU36Test` | Each use (factoría `error`, conservación de mensaje y mensaje null) | 2 |
+| Cliente | `ControladorEstadisticasImplCdU36Test` | Each use, pairwise y MC/DC (carga correcta, resultado null/incorrecto, mensaje ausente, estadísticas null, error de comunicación y excepción inesperada con `finally`) | 14 |
+| Cliente | `ClienteEstadisticasHttpCdU36Test` | Each use, pairwise, MC/DC y conjetura de errores (URL normalizada, GET, JSON válido/inválido, propiedades desconocidas, IOException, URL inválida e interrupción) | 18 |
+| Cliente | `EstadisticasCdU36Test` | Each use, pairwise y conjetura de errores (copia defensiva, colecciones null y rechazo de null internos) | 7 |
+| Cliente | `ResultadoEstadisticasCdU36Test` | Each use (conservación de campos) | 1 |
+| Cliente | `VentanaEstadisticasCdU36Test` | Each use, pairwise y conjetura de errores sobre JavaFX (acción del botón, carga, renderizado de estadísticas/parciales, avisos, acción null, estadísticas null y diálogo de error) | 20 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| PX-1 | Con mapa de prioridades vacío o parcial, `VentanaEstadisticas` mostraba "No disponible" para claves ausentes en lugar de `0`; el oráculo esperaba `0` y reservar "No disponible" solo para mapa null. | ✔ Corregido (Fase 3, ver `CdU36-diseno-pruebas.md`) |
+
+**Resultado:** `mvn verify -pl servidor,cliente` → BUILD SUCCESS (JDK 23 / Maven 3.9.16, Windows 11) · 2.613 casos totales del cliente y suite completa de servidor en la verificación completa, 0 fallos, 0 errores, 0 omitidos · 111 casos del CdU36 (51 servidor + 60 cliente) ejecutados con `-Dtest=*CdU36*Test`, 0 fallos, 0 errores, 0 omitidos; los logs ERROR/stack traces observados en servidor corresponden a escenarios de error provocados por las propias pruebas. Cobertura (JaCoCo, medida con la suite del CdU36 y agente JaCoCo): servidor — `ServicioEstadisticasImpl` 100 % de líneas (71/71) y 100 % de ramas (10/10); `ControladorEstadisticas` 100 % (12/12) y 100 % (4/4); `RutasEstadisticas` 100 % (9/9) y 100 % (2/2); `Estadisticas` 100 % (5/5) y 100 % (6/6); `ResultadoEstadisticas` 100 % (2/2); `PuntuacionMedia` y `PuntuacionMedico` 100 % (records de datos). Cliente — `ControladorEstadisticasImpl` 100 % (16/16) y 100 % (10/10); `ClienteEstadisticasHttp` 100 % (27/27) y 100 % (6/6); `VentanaEstadisticas` 100 % de líneas (127/127) y 88,1 % de ramas (37/42, ramas no ejercitadas en rutas internas de JavaFX/ramificación residual del renderizado); `Estadisticas` 100 % (5/5) y 100 % (6/6); `ResultadoEstadisticas` 100 % (1/1); `ErrorComunicacionException`, `PuntuacionMedia` y `PuntuacionMedico` 100 %.
+
+**Cobertura:** Cliente 84,77 % · Servidor  61,85 %
+
+> Las clases `ServicioPacientesImpl`, `ControladorPacientes`, `RutasPacientes`, `PacienteRepositorioEnMemoria`, `PacienteRepositorioMySql` y `ClientePacientesHttp` son compartidas con otros casos de uso; su cobertura reflejada proviene de la suite completa. La confirmación y avisos modales de `VentanaBajaPaciente` quedan fuera del test automatizado por requerir interacción JavaFX modal.
 
 # Iteración 7
 
