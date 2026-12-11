@@ -4197,7 +4197,7 @@ El desarrollo se hace en la rama `feature/CU37-registrar-admision`, creada desde
 <img width="1372" height="847" alt="image" src="https://github.com/user-attachments/assets/1db0b2fc-6f72-43b1-accc-cafa7a4a4fbd" />
 
 * **Servidor:**
-  > *[Incluir aquí el diagrama de diseño del servidor de CdU38.]*
+  Demasiado grande para incluirlo.
 
 
 ---
