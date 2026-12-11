@@ -821,7 +821,7 @@ Además, `RutasModificacionPacientesTest` (7 tests de integración de `GET` y `P
 ---
 
 ### CdU29
-**Gestionar lista de espera (RF-20)** · [Ver implementación](Implementación-por-caso-de-uso#cdu29--gestionar-lista-de-espera-rf-20) · Diseño: `docs/testing/CdU29-diseno-pruebas.md`
+**Gestionar lista de espera (RF-20)** · [Ver implementación](Implementación-por-caso-de-uso#cu29--gestionar-lista-de-espera-rf-20) · Diseño: `docs/testing/CdU29-diseno-pruebas.md`
 
 **Clases de prueba**
 | Módulo | Clase | Técnica | Casos |
