@@ -4108,3 +4108,165 @@ Esfuerzo previsto: 20 horas. Coste: 400 €.
 Esfuerzo previsto: 14 horas. Coste: 280 €.
 
 El desarrollo se hace en la rama `feature/CU37-registrar-admision`, creada desde `develop`, y entra por pull request con al menos una revisión aprobada.
+
+----
+# CdU38 – Iniciar sesión (`RF-27`)
+
+**Responsable:** David Utrilla · **Iteración:** 7 · **Versión del módulo:** *0.38.1-SNAPSHOT* · **Prioridad:** *4* · **Rama:** `bugfix/CdU38-revision-autorizacion` · **PR inicial:** `#211` · **PR correctiva:** *214* · **Issues:** *210,211,212,213*
+
+## Índice
+1. [Requisitos (descripción, actores, flujos)](#1-requisitos)
+2. [Análisis](#2-análisis)
+3. [Diseño (modelo de diseño y diagrama de secuencia)](#3-diseño)
+4. [Implementación](#4-implementación)
+5. [Pruebas](#5-pruebas)
+6. [Esfuerzo](#6-esfuerzo)
+
+---
+
+## 1. Requisitos
+
+* **RF-27:** El sistema debe integrarse con otros sistemas hospitalarios (SSO, HCE, admisión, RIS/PACS). Este caso de uso aborda la autenticación de usuarios mediante cuentas propias del sistema y la gestión de sus sesiones.
+* **Descripción:** El usuario introduce sus credenciales para iniciar sesión. El servidor comprueba la cuenta y la contraseña, crea una sesión autenticada y devuelve la información del usuario, su rol y sus permisos. La sesión permite identificar al usuario en las siguientes peticiones y aplicar las restricciones de acceso correspondientes.
+* **Actor principal:** Usuario del sistema (paciente, médico, personal administrativo o administrador).
+* **Precondiciones:** El usuario dispone de una cuenta registrada y activa en el sistema.
+
+### Flujo principal
+1. El usuario abre la pantalla de inicio de sesión.
+2. Introduce sus credenciales y solicita iniciar sesión.
+3. El cliente envía la petición de autenticación al servidor.
+4. El servidor busca la cuenta y verifica la contraseña mediante el mecanismo de hash `PBKDF2`.
+5. Si las credenciales son correctas, el servidor crea una sesión y devuelve los datos del usuario, su rol y los permisos asociados.
+6. El cliente conserva la cookie de sesión y actualiza la interfaz para mostrar las opciones permitidas al usuario.
+7. Las peticiones posteriores utilizan la sesión para identificar al usuario y comprobar sus permisos.
+
+### Flujos alternativos
+* **A1. Falta el usuario o la contraseña:** el cliente informa de que deben introducirse ambos datos.
+* **A2. Las credenciales son incorrectas o la cuenta no puede autenticarse:** se rechaza el inicio de sesión.
+* **A3. No existe una sesión válida o ha caducado:** el servidor rechaza el acceso a los recursos protegidos.
+* **A4. El usuario intenta acceder a una funcionalidad sin permiso:** el servidor deniega la operación.
+* **A5. El usuario cierra sesión:** se invalida la sesión y las siguientes peticiones dejan de estar autenticadas.
+* **A6. Se produce un error de comunicación con el servidor:** el cliente muestra un mensaje de error sin exponer detalles internos.
+
+### Postcondiciones y resumen
+* **Postcondiciones:** Si la autenticación tiene éxito, existe una sesión válida asociada al usuario. Si se cierra sesión o esta caduca, deja de ser válida.
+
+| Elemento | Descripción |
+| :--- | :--- |
+| **Actor principal** | Usuario del sistema |
+| **Actores secundarios** | Servicio de autenticación y gestión de roles y permisos |
+| **Precondiciones** | El usuario dispone de una cuenta registrada y activa. |
+| **Postcondiciones** | Sesión autenticada creada o sesión existente invalidada al cerrar sesión. |
+
+---
+
+## 2. Análisis
+
+| Clase de análisis | Tipo | Responsabilidad |
+| :--- | :--- | :--- |
+| `VentanaIniciarSesion` | Interfaz (*boundary*) | Recoger las credenciales y mostrar el resultado de la autenticación. |
+| `ControladorIniciarSesion` | Control | Validar los datos introducidos, solicitar la autenticación y actualizar la vista. |
+| `ClienteAutenticacionHttp` | Control | Comunicar el cliente con el servicio de autenticación mediante HTTP. |
+| `RutasAutenticacion` | Control | Recibir las peticiones de autenticación, consultar la identidad y gestionar la sesión. |
+| `ServicioAutenticacion` | Control | Comprobar las credenciales y realizar la autenticación. |
+| `GestorSesiones` | Control | Crear, consultar y invalidar sesiones y controlar su caducidad. |
+| `ServicioRoles` | Control | Consultar los roles y permisos asociados al usuario. |
+| `CuentaUsuario` | Entidad | Representar la cuenta y sus datos de autenticación. |
+| `IdentidadAutenticada` | Entidad | Representar la identidad asociada a una sesión válida. |
+| `Rol` y `Permiso` | Entidad | Representar los roles y permisos disponibles en el sistema. |
+
+### Modelo de análisis
+> *[Incluir aquí el diagrama de análisis de CdU38.]*
+
+---
+
+## 3. Diseño
+
+* **Arquitectura:** Cliente-servidor con MVC en el cliente (`D-007`). Interfaz gráfica JavaFX (`D-008`). API REST con Javalin y JSON con Jackson (`D-009`).
+* **Paquetes:** `autenticacion`, `controlador`, `vista` y los paquetes existentes de usuarios, roles y permisos.
+* **Autenticación:** El servidor comprueba las credenciales de la cuenta y verifica la contraseña mediante `PBKDF2`. No se almacenan contraseñas en texto plano.
+* **Sesiones:** `GestorSesiones` administra las sesiones en memoria. La sesión se identifica mediante una cookie enviada por el cliente en las peticiones posteriores. La caducidad se controla mediante un reloj (`Clock`).
+* **Autorización:** La identidad autenticada se obtiene de la sesión, y los permisos se consultan mediante el servicio de roles del CdU34. Las rutas protegidas comprueban la identidad y los permisos antes de ejecutar las operaciones.
+* **Auditoría:** La identidad de la sesión se integra con el mecanismo de auditoría del CdU35, evitando utilizar datos de identidad proporcionados libremente por el cliente.
+* **Integración con otros casos de uso:** El inicio de sesión permite aplicar permisos a las funcionalidades existentes. Se incorporan también las asociaciones de permisos de CdU32 (`GENERAR_INFORMES_OPERATIVOS`) y CdU37 (`GESTIONAR_PACIENTES`).
+* **Seguridad de recursos:** En las operaciones de confirmación, cancelación y cambio de citas, el servidor utiliza el DNI funcional de la sesión para los pacientes. Si el DNI recibido en la petición no coincide con el de la sesión, se rechaza la operación con `HTTP 403`.
+
+### Modelo de diseño
+* **Cliente:**
+  > *[Incluir aquí el diagrama de diseño del cliente de CdU38.]*
+* **Servidor:**
+  > *[Incluir aquí el diagrama de diseño del servidor de CdU38.]*
+
+### Diagrama de secuencia (inicio de sesión)
+> *[Incluir aquí el diagrama de secuencia de CdU38, incluyendo autenticación, creación de sesión y respuesta al cliente.]*
+
+---
+
+## 4. Implementación
+
+### Servidor
+* `autenticacion/`: implementación de las cuentas, credenciales, autenticación, identidad autenticada y gestión de sesiones.
+* `GestorSesiones`: creación, consulta e invalidación de sesiones. Se incorpora la inyección de `Clock` para poder probar de forma determinista la caducidad de las sesiones.
+* `controlador/`: rutas y controladores encargados de recibir las peticiones de autenticación y aplicar la identidad y los permisos.
+* Integración con `ServicioRoles` del CdU34 para consultar los permisos actuales del usuario.
+* Integración con el proveedor de identidad de auditoría del CdU35.
+* Adaptación de las rutas de confirmación, cancelación y cambio de citas para utilizar la identidad autenticada de la sesión cuando el actor es un paciente.
+* Persistencia de cuentas mediante MySQL. La configuración de la base de datos debe aplicar el esquema correspondiente (`schema.sql`).
+
+### Cliente
+* `autenticacion/`: comunicación con el servicio de autenticación y gestión de la información de sesión recibida.
+* `AplicacionCliente`: integración del inicio de sesión con la aplicación y adaptación de las opciones del menú según los permisos del usuario.
+* Asociación de CdU32 con `GENERAR_INFORMES_OPERATIVOS` y de CdU37 con `GESTIONAR_PACIENTES`.
+* Gestión de la cookie de sesión en las peticiones HTTP posteriores.
+
+### Trazabilidad técnica
+* **Rama y PR inicial:** `feature/CdU38-iniciar-sesion` · `PR #211`
+* **Rama de correcciones:** `fix/CdU38-revision-autorizacion`
+* **Último commit de correcciones conocido:** `874a07a` (*Corrige autorización de citas e integra permisos CdU38*)
+* **Decisiones relacionadas:** `D-007`, `D-008`, `D-009`, `D-024`, `D-025` y `D-031`
+
+| Módulo | Elemento | Descripción |
+| :--- | :--- | :--- |
+| Servidor | Autenticación | Comprobación de credenciales y autenticación de cuentas |
+| Servidor | Contraseñas | Verificación mediante `PBKDF2` |
+| Servidor | Sesiones | Creación, consulta, caducidad e invalidación de sesiones |
+| Servidor | Identidad | Obtención de la identidad autenticada desde la sesión |
+| Servidor | Autorización | Comprobación de roles y permisos |
+| Servidor | Integración | Conexión con los servicios de roles y auditoría |
+| Servidor | Rutas | Operaciones de inicio y cierre de sesión y protección de recursos |
+| Cliente | Interfaz | Pantalla de inicio de sesión |
+| Cliente | Controlador | Gestión del proceso de autenticación y actualización de la interfaz |
+| Cliente | Cliente HTTP | Envío de credenciales y conservación de la sesión |
+| Cliente | Menú | Adaptación de las funcionalidades visibles según los permisos |
+
+---
+
+## 5. Pruebas
+
+* **Técnicas:** Pruebas unitarias, pruebas de integración HTTP y pruebas de autorización y seguridad. Se comprueban credenciales válidas e inválidas, gestión de sesiones, caducidad, cierre de sesión, permisos y propiedad de los recursos.
+* **Clases de prueba:**
+  * **Servidor:** `AutenticacionCdU38Test`, para autenticación, credenciales, sesiones, aislamiento, invalidación y caducidad.
+  * **Servidor:** `PropiedadCitasCdU38Test`, para comprobar la autorización de operaciones de confirmación, cancelación y cambio de citas, incluyendo intentos de suplantación.
+  * **Cliente:** `AplicacionClientePermisosTest`, para comprobar la asociación de permisos de CdU32 y CdU37.
+* **Fallos detectados y corregidos:**
+  * **`CDU38-001` – Autorización de citas:** Algunas rutas utilizaban el DNI recibido en la petición sin garantizar que coincidiera con el DNI de la identidad autenticada. Se corrigió utilizando la identidad de la sesión y rechazando con `HTTP 403` los intentos de suplantación.
+  * **`CDU38-002` – Integración de permisos:** Faltaban las asociaciones de permisos de CdU32 y CdU37 en el menú del cliente. Se añadieron las asociaciones correspondientes.
+* **Cobertura:** Se debe consignar la cobertura global definitiva de servidor y cliente obtenida en la última ejecución de JaCoCo. No debe confundirse con la cobertura específica de las clases de CdU38.
+* **Resultado:** La ejecución comunicada de `mvn clean verify` terminó con `BUILD SUCCESS`. En la validación anterior a los últimos cambios de versión de los POM se obtuvieron `4.277` pruebas en servidor y `3.042` en cliente, sin fallos ni errores y con `17` pruebas omitidas en servidor. Estas cifras deben actualizarse si la última ejecución presenta resultados diferentes.
+* **Informe completo:** Página *«Informes de Prueba»*.
+
+### Limitaciones conocidas
+* Las sesiones se mantienen en memoria y se pierden al reiniciar el servidor.
+* No se ha acreditado mediante estas pruebas la integración con una base de datos MySQL real desplegada.
+* No se ha realizado una validación visual completa de todos los flujos JavaFX.
+* La cobertura de las pruebas no demuestra por sí sola que todas las combinaciones de roles y permisos estén verificadas.
+
+---
+
+## 6. Esfuerzo
+
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+| 2 | 2 | 3 | 4 | 3 | 14 |
+
+
+> El desarrollo inicial se realizó en la rama `feature/CdU38-iniciar-sesion`, mediante la PR `#211`. Las correcciones posteriores de autorización e integración de permisos se realizaron en `bugfix/CdU38-revision-autorizacion`, manteniendo la separación entre la funcionalidad inicial y las correcciones detectadas durante la revisión.
