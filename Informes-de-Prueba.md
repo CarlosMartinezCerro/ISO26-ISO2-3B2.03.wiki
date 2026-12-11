@@ -53,6 +53,8 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU28](#cdu28) | 6 (+1 de integración) | 1 (PF-1, en la prueba) | 7 | 0 (3 pendientes del equipo) | servidor 90 % · cliente 87 % | ✔ BUILD SUCCESS |
 | [CdU7](#cdu7) | 6 | 4 | 4 | 0 | ServicioNotificacionInformeImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU23](#cdu23) | 6 (+1 de integración) | 0 | 0 | 0 | 91 % servidor · 88 % cliente | ✔ BUILD SUCCESS |
+| [CdU29](#cdu29) | 7 | 0 | 0 | 0 | Cliente 86,5 % · Servidor 89,6 % | ✔ BUILD SUCCESS |
+
 
 **Iteración 5**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -815,6 +817,33 @@ Además, `RutasModificacionPacientesTest` (7 tests de integración de `GET` y `P
 | `VentanaModificarPaciente` | 88 % | 86 % |
 
 `VentanaModificarPaciente.ConversorFecha` (lo que convierte el texto del calendario en fecha) se queda al 0 %, porque los tests ponen la fecha directamente en el calendario y no pasan por él. Queda pendiente para una tanda de pruebas posterior.
+
+---
+
+### CdU29
+**Gestionar lista de espera (RF-20)** · [Ver implementación](Implementación-por-caso-de-uso#cdu29--gestionar-lista-de-espera-rf-20) · Diseño: `docs/testing/CdU29-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioListaEsperaImplCdU29Test` | Each use, pairwise y conjetura de errores (constructores, unión/orden de diagnósticas y seguimientos, validación de tipo/id/prioridad y delegación) | 11 |
+| Servidor | `ControladorListaEsperaCdU29Test` | Each use, pairwise y conjetura de errores (datos nulos, éxito, datos inválidos, solicitud inexistente e `IllegalStateException`) | 6 |
+| Servidor | `ServicioSolicitudesCdU29Test` | Pairwise y conjetura de errores sobre `setPrioridad` (cambio, prioridad igual, id inexistente e id vacío) | 4 |
+| Servidor | `ServicioSolicitudSeguimientoCdU29Test` | Each use, pairwise y conjetura de errores (filtro de repeticiones pendientes, cambio, prioridad igual, id inexistente y datos inválidos) | 5 |
+| Cliente | `ControladorGestionarListaEsperaImplCdU29Test` | Each use, pairwise y MC/DC de la condición de selección (constructores, selección/prioridad nulas, prioridad igual, éxito, rechazo, resultado nulo y error de comunicación) | 9 |
+| Cliente | `ClienteListaEsperaHttpCdU29Test` | Pairwise y conjetura de errores sobre HTTP/JSON (200/400/500/418, cuerpo vacío o mal formado, `IOException`, constructores y URL) | 10 |
+| Cliente | `VentanaGestionarListaEsperaCdU29Test` | Each use y decisión sobre el estado del botón (tabla, combo, `mostrarPrioridad`, `establecerEnviando` y callback de actualizar) | 1 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| — | No se han registrado fallos durante la ejecución de las pruebas del CU29. | — |
+
+**Resultado:** `mvn verify` (raíz del proyecto, JDK 23 / Maven; ejecución desde una ruta sin `º` para evitar el problema conocido de JaCoCo descrito en `CdU22-diseno-pruebas.md`) → BUILD SUCCESS · 5.004 casos totales de la suite (2.825 servidor + 2.179 cliente), 0 fallos, 0 errores y 17 omitidos ajenos al CU29 · 46 casos del CU29 (26 servidor + 20 cliente) · 0 fallos, 0 errores, 0 omitidos. Cobertura (JaCoCo): servidor — `ServicioListaEsperaImpl` 100 % de líneas (24/24) y 81,8 % de ramas (9/11; una rama de la validación de `idSolicitud` y otra del `switch` de `TipoSolicitud`); `ControladorListaEspera` 92,3 % (12/13) y 100 % (2/2) (`cargarSolicitudPendientes` no ejercitado); `ServicioSolicitudesImpl` 95,1 % (39/41) y 82,1 % (23/28) (`listarSolicitudesPendientes` y ramas de `setPrioridad`/`solicitar` no cubiertas); `ServicioSolicitudSeguimientoImpl` 95,9 % (94/98) y 95,2 % (59/62) (ramas de `setPrioridad` y `generarRepeticiones`); `RutasListaEspera` 0 % (0/18, 0/4) por exclusión de pruebas unitarias e integración HTTP pendiente; `SolicitudPrueba`, `SolicitudSeguimiento`, `ResumenSolicitud`, `DatosSetPrioridad`, `ResultadoSetPrioridad`, `TipoSolicitud`, `PrioridadSolicitud` y excepciones del CU29 100 %. Cliente — `ControladorGestionarListaEsperaImpl` 87,1 % (27/31) y 83,3 % (10/12) (carga con error y `seleccionarSolicitud` no ejercitados); `ClienteListaEsperaHttp` 79,5 % (35/44) y 90 % (9/10) (constructor de una URL, `IOException` al serializar, `InterruptedException`, URL inválida y rama de cuerpo nulo no cubiertos); `VentanaGestionarListaEspera` 69,1 % (38/55) y 0 % (0/2) (getters, callbacks de recarga/selección, diálogos, `mostrarExito`/`mostrarError` y conversores de celda no ejecutados); DTOs y enums compartidos 100 %.
+
+**Cobertura:** Cliente 86,5 % · Servidor 89,6 %
+
+> Las clases `ServicioSolicitudesImpl` y `ServicioSolicitudSeguimientoImpl` son compartidas con otros casos de uso, por lo que parte de su cobertura procede de sus suites respectivas. La suite específica del CU29 no incluye `RutasListaEspera` ni los casos de carga/selección del controlador cliente previstos en el diseño; se reflejan como cobertura parcial.
 
 ---
 
