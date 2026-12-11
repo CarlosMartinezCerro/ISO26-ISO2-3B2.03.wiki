@@ -990,6 +990,31 @@ No constan fallos identificados mediante códigos PF/PX propios del CdU6. La cor
 
 ---
 
+### CdU24
+**Dar de baja paciente** · [Ver implementación](Implementación-por-caso-de-uso#cu24--dar-de-baja-paciente-rf-17) · Diseño: `docs/testing/CdU24-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioPacientesImplCdU24Test` | Each use, valores límite y MC/DC (`dni == null \|\| dni.trim().isEmpty()`) | 18 |
+| Servidor | `PacienteRepositorioEnMemoriaCdU24Test` | Each use, valores límite y conjetura de errores | 8 |
+| Servidor | `PacienteRepositorioMySqlCdU24Test` | Each use, valores límite y conjetura de errores (`DataSource` nulo) | 9 |
+| Servidor | `ControladorPacientesCdU24Test` | Each use y conjetura de errores (constructor con servicio nulo) | 7 |
+| Servidor | `RutasPacientesCdU24Test` | Each use y conjetura de errores (integración HTTP DELETE `/pacientes/{dni}`) | 5 |
+| Cliente | `ControladorBajaPacienteImplCdU24Test` | Each use, pairwise (modelo PICT), valores límite, decisión de DNI y constructor | 22 |
+| Cliente | `ClientePacientesHttpCdU24Test` | Pairwise (modelo PICT), each use, MC/DC (`resultado == null`), valores límite y conjetura de errores | 15 |
+| Cliente | `VentanaBajaPacienteCdU24Test` | Each use, valores límite/decisión del listener de DNI y conjetura de errores | 12 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| — | No se han registrado fallos durante la ejecución de las pruebas del CU24. | — |
+
+**Resultado:** `mvn -pl servidor,cliente verify "-Dtest=*CdU24*Test" "-Dsurefire.failIfNoSpecifiedTests=false"` (ejecutado desde una ruta sin `º` mediante junction, por el problema conocido de JaCoCo descrito en `CdU22-diseno-pruebas.md`) → BUILD SUCCESS · 96 casos del CU24 (47 servidor + 49 cliente) · 0 fallos, 0 errores, 0 omitidos. Cobertura (JaCoCo, ejecución solo de las pruebas CU24): servidor — `ServicioPacientesImpl` 29,6 % de líneas (16/54) y 20,0 % de ramas (6/30) (solo se ejercita `darDeBaja`/constructor; el resto de métodos de la clase no pertenecen a CU24); `ControladorPacientes` 58,8 % de líneas (10/17) y sin ramas (solo `darDeBaja`); `RutasPacientes` 52,9 % (9/17) y 50,0 % (2/4) (solo la ruta DELETE); `PacienteRepositorioEnMemoria` 58,3 % (7/12) y 50,0 % (2/4) (solo `eliminar`); `PacienteRepositorioMySql` 17,1 % (12/70) y 11,1 % (2/18) (solo `eliminar`/constructor). Cliente — `ControladorBajaPacienteImpl` 100 % de líneas (46/46) y 100 % de ramas (20/20); `ClientePacientesHttp` 61,4 % (27/44) y 66,7 % (4/6) (solo `darDeBaja`/constructor; el resto de métodos HTTP no pertenecen a CU24); `VentanaBajaPaciente` 83,5 % (86/103) y 77,8 % (14/18) (los diálogos modales `confirmarBaja`/`mostrarExito`/`mostrarError` y algún camino de la conversión de fecha no se ejercitan en el test automatizado JavaFX).
+
+
+---
+
 # Iteración 6
 
 ---
