@@ -4193,12 +4193,12 @@ El desarrollo se hace en la rama `feature/CU37-registrar-admision`, creada desde
 
 ### Modelo de diseño
 * **Cliente:**
-  > *[Incluir aquí el diagrama de diseño del cliente de CdU38.]*
+  
+<img width="1372" height="847" alt="image" src="https://github.com/user-attachments/assets/1db0b2fc-6f72-43b1-accc-cafa7a4a4fbd" />
+
 * **Servidor:**
   > *[Incluir aquí el diagrama de diseño del servidor de CdU38.]*
 
-### Diagrama de secuencia (inicio de sesión)
-> *[Incluir aquí el diagrama de secuencia de CdU38, incluyendo autenticación, creación de sesión y respuesta al cliente.]*
 
 ---
 
