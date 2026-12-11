@@ -3128,7 +3128,6 @@ reportes de uso.
 | `ControladorEstadisticas` (servidor) | Control | Delega en el servicio, construye `ResultadoEstadisticas` y traduce fallos totales a error controlado. |
 | `ServicioEstadisticas` | Control | Orquesta el cálculo de estadísticas, aplica la degradación parcial por bloques y compone el DTO. |
 | `ServicioPacientes` / `ServicioSolicitudes` / `ServicioSolicitudSeguimiento` / `ServicioCitas` / `ServicioEncuestas` | Control | Exponen los conteos/agregaciones y medias necesarios para las estadísticas. |
-| `PacienteRepositorio` / `SolicitudRepositorio` / `SolicitudSeguimientoRepositorio` / `CitaRepositorio` / `EncuestaRepositorio` | Entidad | Proporcionan acceso a datos y operaciones de conteo/agrupación. |
 | `Estadisticas` | Entidad | DTO de respuesta con contadores, desglose por prioridad/estado, medias y avisos. |
 
 **Modelo de análisis**
