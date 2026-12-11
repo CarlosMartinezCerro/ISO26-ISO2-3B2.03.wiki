@@ -173,6 +173,7 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req11 | CdU39 | Guardar informe local | 4 | 1 | 1 | 3 | 3 | 2 | 10 |
 | Req27 | CdU37 | Registrar admisión | 4 | 2 | 2 | 2 | 4 | 4 | 14 |
 | Req27 | CdU38 | Iniciar sesión | 4 | 2 | 2 | 3 | 4 | 3 | 14 |
+| Req11 | CdU40 | Guardar imagen local | 4 | 2 | 2 | 2 | 4 | 3 | 13 |
 
 
 
@@ -183,3 +184,4 @@ En cada PR se indica qué hizo la IA y qué revisamos nosotros.
 | Req11 | CdU39 | Guardar informe local | 4 | 0,5 | 0,5 | 1 | 1,5 | 3 | 6,5 |
 | Req27 | CdU37 | Registrar admisión | 4 | 1 | 1 | 1 | 3 | 2 | 8 |
 | Req27 | CdU38 | Iniciar sesión | 4 | 0,5 | 1 | 1 | 3 | 2,5 | 8 |
+| Req11 | CdU40 | Guardar imagen local | 4 | 0,5 | 0,5 | 1 | 1,5 | 2,5 | 6 |
