@@ -3133,6 +3133,7 @@ reportes de uso.
 
 **Modelo de análisis**
 
+<img width="1642" height="575" alt="Diagrama Analisis It6" src="https://github.com/user-attachments/assets/3e11bdd5-ea51-4398-bdcf-e96889912fe9" />
 
 
 ---
@@ -3190,15 +3191,15 @@ reportes de uso.
 
 **Cliente**
 
-
+<img width="2349" height="1237" alt="Diagrama Clases It6 Cliente" src="https://github.com/user-attachments/assets/691055ad-18cd-457e-9e1d-dd14f74f3476" />
 
 **Servidor**
 
-
+<img width="1104" height="2288" alt="Diagrama Clases It6 Servidor" src="https://github.com/user-attachments/assets/676ef5fa-e102-4f1d-895f-87fd440c051d" />
 
 **Diagrama de secuencia**
 
-
+<img width="2665" height="1056" alt="Diagrama Secuencia It6" src="https://github.com/user-attachments/assets/08d5b2b9-d83f-463e-b7b5-c5e5f6590490" />
 
 ---
 
