@@ -51,7 +51,7 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 | David | CdU 1 | CdU 12 | CdU 20 | CdU 15 | CdU 6 | CdU 35 | CdU 38 |
 | Roberto | CdU 22 | CdU 13 | CdU 26 | CdU 14 | CdU 30 | CdU 33 | CdU 39 |
 | Lucas | CdU 10 | CdU 11 | CdU 27 | CdU 28 | CdU 8 | CdU 31 | CdU 37 |
-| Alejandro | CdU 17 | CdU 2 | CdU 4 | CdU 23 | CdU 34 | CdU 32 | CdU 38 |
+| Alejandro | CdU 17 | CdU 2 | CdU 4 | CdU 23 | CdU 34 | CdU 32 | CdU 40 |
 | Carlos | CdU 16 | CdU 18 | CdU 3 | CdU 29 | CdU 24 | CdU 36 | - |
 | Ana | CdU 25 | CdU 19 | CdU 5 | CdU 7 | CdU 9 | CdU 21 | - |
 
