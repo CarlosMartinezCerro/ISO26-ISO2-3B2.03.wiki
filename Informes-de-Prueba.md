@@ -22,6 +22,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 | [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | clases del CdU17: 100 % de líneas (MySQL 82 %, ventana 78 %) | ✔ BUILD SUCCESS |
+| [CdU16](#cdu16) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 
 **Iteración 2**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -228,6 +229,30 @@ La salida de Maven conserva el aviso preexistente por declaraciones duplicadas d
 | PF-9 | URL del servidor no válida no capturada al enviar | ✔ Corregido |
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · 191 casos del CdU17 · en la fase 2 fallaban exactamente los 12 casos marcados con ⚠ · cobertura (JaCoCo): `ServicioImagenesImpl` 100 % de líneas y 93 % de ramas; `ControladorImagenes`, `RutasImagenes`, `ImagenRepositorioEnMemoria`, `SistemaPacsSimulado`, `ControladorCrearImagenImpl` y `ClienteImagenesHttp` 100 %; `ImagenRepositorioMySql` 82 % (la clase es compartida con el CdU19 y el constructor que lee la configuración del entorno necesita una base de datos real); `VentanaCrearImagen` 78 % (los diálogos de selección de fichero y de mensajes no se prueban en las pruebas unitarias).
+
+---
+
+### CdU16
+**Crear informe y cargar antecedentes (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu16--crear-informe-(rf-11)) · Diseño: `docs/testing/CdU16-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Servidor | `ServicioInformeImplCdU16Test` | Pairwise, clases de equivalencia, valores límite, MC/DC, prioridad y conjetura de errores | 39 |
+| Servidor | `ControladorInformeCdU16Test` | Each use, pairwise, valores límite y conjetura de errores (delegación/propagación) | 8 |
+| Servidor | `RutasInformeCdU16Test` | Each use, MC/DC, clases de equivalencia, valores límite y conjetura de errores | 42 |
+| Cliente | `ControladorCrearInformeImplCdU16Test` | Each use, pairwise, clases de equivalencia, valores límite y conjetura de errores | 25 |
+| Cliente | `ClienteInformesHttpCdU16Test` | Each use, pairwise, valores límite y conjetura de errores | 30 |
+| Cliente | `VentanaCrearInformeCdU16Test` | Each use, pairwise, MC/DC, clases de equivalencia, valores límite y conjetura de errores | 28 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| — | No se registraron fallos PX en las suites del CdU16. | ✔ Sin fallos pendientes |
+
+**Resultado:** `mvn verify` (raíz, 2026-12-11) → BUILD SUCCESS (`radiodiagnostico`, `servidor 0.13.5-SNAPSHOT`, `cliente 0.13.5-SNAPSHOT`). Ejecución específica CdU16 (`mvn -pl servidor,cliente test "-Dtest=*CdU16*Test" "-Dsurefire.failIfNoSpecifiedTests=false"`): 172 casos, 0 fallos, 0 errores, 0 omitidos (89 servidor + 83 cliente). Cobertura JaCoCo (servidor, ejecución completa de `verify`): `ServicioInformeImpl` 100 % líneas y 100 % ramas; `ControladorInforme` 100 % líneas (sin ramas); `RutasInforme` 88,5 % líneas y 96,7 % ramas (ramas/caminos de manejo no ejercitados en los flujos del CdU16). En cliente, `mvn verify` omitió la medición JaCoCo por ausencia de `cliente/target/jacoco.exec` en esta ejecución, por lo que no se dispone de porcentaje JaCoCo fiable para `ControladorCrearInformeImpl`, `ClienteInformesHttp` y `VentanaCrearInforme`.
+
+**Fuentes consultadas/ejecutadas:** `docs/testing/CdU16-diseno-pruebas.md`, `docs/testing/CdU16-CI.pict.txt`, `docs/testing/CdU16-CI.semilla.txt`, clases de prueba `*CdU16*Test` (servidor/cliente), informes Surefire (`servidor/cliente/target/surefire-reports/TEST-*CdU16*Test.xml`) y ejecución real de Maven (`test` focalizado + `verify` completo).
 
 ---
 
