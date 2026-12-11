@@ -577,7 +577,7 @@ JaCoCo: los controles de cobertura del servidor se superaron. En el cliente se g
 
 ---
 
-## CdU04
+### CdU04
 **Cancelar cita (RF-02)** · [Ver implementación](Implementación-por-caso-de-uso#cdu04--cancelar-cita-rf-02) · Diseño: `docs/testing/CdU4-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -625,7 +625,7 @@ Además, `RutasCancelacionCitasPacienteTest` (5 tests de integración de la ruta
 
 ---
 
-## CdU15
+### CdU15
 
 **Gestionar estado de solicitudes y agenda (RF-10)** · [PR #135](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/pull/135) · Diseño: `docs/testing/CdU15-diseno-pruebas.md`
 
@@ -710,7 +710,7 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 
 ---
 
-## CdU28
+### CdU28
 **Gestionar agenda médico (RF-19)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu28--gestionar-agenda-médico-rf-19) · Diseño: `docs/testing/CdU28-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -737,7 +737,7 @@ En la ejecución local sí se pudieron ejecutar las pruebas JavaFX. Por tanto, e
 
 ---
 
-## CdU7
+### CdU7
 **Notificar informe (Req2)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu7--notificar-informe-req2) · Diseño: `docs/testing/CdU7-diseno-pruebas.md` · Issues #142, #143, #144
 
 **Clases de prueba**
@@ -763,7 +763,7 @@ Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60
 
 ---
 
-## CdU7
+### CdU7
 **Notificar informe (Req2)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu7--notificar-informe-req2) · Diseño: `docs/testing/CdU7-diseno-pruebas.md` · Issues #142, #143, #144
 
 **Clases de prueba**
@@ -790,7 +790,7 @@ Resultado:** `mvn verify` → BUILD SUCCESS · 154 tests nuevos (94 servidor, 60
 
 ---
 
-## CdU23
+### CdU23
 **Modificar paciente (RF-16)** · [Ver implementación](Implementación-por-caso-de-uso#cdu23--modificar-paciente-rf-16) · Diseño: `docs/testing/CdU23-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -853,7 +853,7 @@ Además, `RutasModificacionPacientesTest` (7 tests de integración de `GET` y `P
 
 ---
 
-## CdU30
+### CdU30
 **Gestionar prioridades (RF-21)** · [Ver implementación](Implementación-por-caso-de-uso#cdu30--gestionar-prioridades-rf-21) · Diseño: `docs/testing/CdU30-diseno-pruebas.md` · Issue #___
 
 **Clases de prueba**
@@ -900,7 +900,7 @@ Lo que falta son los diálogos de la ventana, el constructor que crea el `HttpCl
 
 ---
 
-## CdU34
+### CdU34
 **Configurar roles y permisos (RF-25)** · [Ver implementación](Implementación-por-caso-de-uso#cdu34--configurar-roles-y-permisos-rf-25) · Diseño: `docs/testing/CdU34-diseno-pruebas.md` · Issue #164
 
 **Clases de prueba**
@@ -944,7 +944,7 @@ Lo que queda sin cubrir son los diálogos de éxito y error de la ventana y algu
 
 ---
 
-## CdU8
+### CdU8
 **Comunicar incidencia (RF-05)** · [Ver implementación](Implementación-por-Caso-de-Uso#cdu8--comunicar-incidencia-rf-05) · Diseño: `docs/testing/CdU8-diseno-pruebas.md`
 
 **Clases de prueba**
@@ -967,7 +967,7 @@ Lo que queda sin cubrir son los diálogos de éxito y error de la ventana y algu
 
 ---
 
-## CdU6
+### CdU6
 
 **Notificar cita (RF-2)** · [Ver implementación](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/wiki/Implementaci%C3%B3n-por-Caso-de-Uso#cdu6--notificar-cita-rf-2) · Diseño: `docs/testing/CdU6-diseno-pruebas.md`
 
