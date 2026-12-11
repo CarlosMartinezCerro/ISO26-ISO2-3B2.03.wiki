@@ -3983,6 +3983,7 @@ Esfuerzo previsto: 20 horas. Coste: 400 €.
 |---|---|
 | CdU37 - Registrar admisión | Lucas |
 | CdU38 - Iniciar sesión | David |
+| CdU40 - Guardar imagen local | Alejandro |
 
 
 
@@ -4271,3 +4272,85 @@ El desarrollo se hace en la rama `feature/CU37-registrar-admision`, creada desde
 
 
 > El desarrollo inicial se realizó en la rama `feature/CdU38-iniciar-sesion`, mediante la PR `#211`. Las correcciones posteriores de autorización e integración de permisos se realizaron en `bugfix/CdU38-revision-autorizacion`, manteniendo la separación entre la funcionalidad inicial y las correcciones detectadas durante la revisión.
+
+---
+
+## CdU40 – Guardar imagen local
+
+**Responsable:** Alejandro · **Iteración:** 7 (construcción) · **Versión del módulo:** cliente 0.39.0-SNAPSHOT (servidor sin cambios, padre `0.2.0`) · **Prioridad:** 4 · **Rama:** `feature/CdU40-guardar-imagen-local` · **Issue:** #215 (#216 cliente) · **Decisión:** D-032
+
+Si el médico no puede conectar con el servidor mientras crea una imagen (CdU17), la guarda en un fichero de su equipo para no perderla. Es el equivalente para imágenes del CdU39 (Guardar informe local).
+
+### 1. Requisitos
+- **Origen:** el CdU17 (Crear imagen) cuando no hay conexión con el servidor, y RF-11 (como el CdU39).
+- **Actor:** médico.
+- **Precondiciones:** el médico ha iniciado sesión (CdU38) con el permiso «Crear informes e imágenes».
+- **Flujo principal:**
+  1. El médico abre «CdU40 · Guardar imagen local».
+  2. Rellena el informe, el DNI del paciente, el médico y el tipo de prueba, y elige la imagen.
+  3. Pulsa **Guardar en fichero...**.
+  4. El cliente comprueba los datos con las reglas del CdU17.
+  5. Se abre el diálogo de guardado con el nombre `imagen-local-<fecha>.json`. El médico elige dónde guardarlo.
+  6. El cliente escribe el fichero y muestra la ruta en la que lo ha guardado.
+- **Flujos alternativos:**
+  - Falta un campo, el DNI no es válido, la imagen está vacía, no se puede leer o no es .dcm/.png/.jpg/.jpeg → aviso, sin abrir el diálogo.
+  - El médico cancela el diálogo → no se guarda nada.
+  - No se puede escribir (carpeta inexistente, sin permiso, la ruta es una carpeta) → aviso con el motivo. El formulario se conserva para probar en otra ruta.
+- **Postcondiciones:** queda un fichero `.json` con todos los datos de la imagen, que se podrá enviar al servidor más adelante. No cambia nada en el servidor.
+- **Reglas (D-032):**
+  - Las mismas validaciones que el CdU17.
+  - El JSON tiene la estructura de `DatosImagen`, con la imagen en Base64.
+  - El nombre propuesto no lleva datos personales (RGPD).
+  - Se escribe en un temporal y luego se mueve, para no dejar a medias un fichero anterior.
+
+### 2. Análisis
+| Clase de análisis | Tipo | Responsabilidad |
+|---|---|---|
+| VentanaGuardarImagenLocal | Interfaz (boundary) | Recoger los datos y la imagen, y pedir la ruta del fichero |
+| ControladorGuardarImagenLocal | Control | Validar con las reglas del CdU17 y pedir que se guarde |
+| AlmacenImagenesLocal | Entidad | Escribir la imagen en un fichero del equipo |
+| DatosImagen (CdU17) | Entidad | Datos de la imagen |
+
+**Modelo de análisis**
+
+<img width="456" height="639" alt="CdU40-analisis" src="https://github.com/user-attachments/assets/5f7fceb3-96ee-4570-b2f9-d22bac129b6c" />
+
+### 3. Diseño
+- **Arquitectura:** MVC en el cliente (D-007), interfaz gráfica JavaFX (D-008). No hay rutas REST ni cambios en el servidor.
+- **Paquetes:** `informe` (almacén, junto a `DatosImagen` del CdU17), `controlador`, `vista`.
+- **Formato del fichero:** JSON en UTF-8 con la estructura de `DatosImagen`. Así se puede enviar tal cual a `POST /imagenes` del CdU17.
+- **Escritura segura:** se escribe en un temporal de la misma carpeta y se mueve encima del destino.
+- **Permiso:** el botón del menú pide `CREAR_INFORMES_E_IMAGENES`, como el CdU17 (D-024, CdU38).
+
+**Modelo de diseño**
+
+<img width="1309" height="445" alt="CdU40-diseno" src="https://github.com/user-attachments/assets/c8a09007-4597-4964-9f35-863ce2c36002" />
+
+**Diagrama de secuencia**
+
+<img width="1223" height="823" alt="CdU40-secuencia" src="https://github.com/user-attachments/assets/59b3e101-f49d-4b3c-b612-665ccafaffad" />
+
+### 4. Implementación
+- **Cliente:**
+  - `informe/`: `AlmacenImagenesLocal`, `AlmacenImagenesLocalJson`, `ErrorGuardadoImagenLocalException`.
+  - `controlador/`: `ControladorGuardarImagenLocal`, `ControladorGuardarImagenLocalImpl`.
+  - `vista/`: `VistaGuardarImagenLocal`, `VentanaGuardarImagenLocal`, que se abre desde `AplicacionCliente`.
+- **Rama y PR:** `feature/CdU40-guardar-imagen-local` · PR #217 · issues #215 (#216)
+- **Versión del módulo:** cliente 0.39.0-SNAPSHOT
+
+### 5. Pruebas
+- **Técnicas (T.4):** clases de equivalencia, valores límite, each use, pairwise (comprobado con PICT), cobertura de decisiones, MC/DC y conjetura de errores.
+- **Diseño de pruebas:** `docs/testing/CdU40-diseno-pruebas.md`, más el modelo PICT `CdU40-CG`.
+- **Clases de prueba (cliente):** `AlmacenImagenesLocalJsonCdU40Test`, `ControladorGuardarImagenLocalImplCdU40Test`, `VentanaGuardarImagenLocalCdU40Test`.
+- **Fallos encontrados:** ninguno.
+- **Resultado:** `mvn clean verify` → BUILD SUCCESS · 63 casos del CdU40 · cobertura de líneas del cliente: 85 % (controlador 97 %, almacén 80 %, ventana 78 %)
+- **Informe completo:** página «Informes de prueba».
+
+### 6. Esfuerzo
+| Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
+|---|---|---|---|---|---|
+| 2 | 2 | 2 | 4 | 3 | 13 |
+
+Esfuerzo previsto: 13 horas. Coste: 260 €.
+
+---
