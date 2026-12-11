@@ -1016,6 +1016,8 @@ No constan fallos identificados mediante códigos PF/PX propios del CdU6. La cor
 
 **Cobertura:** Cliente 85,6 % · Servidor 80,2 %
 
+> Las clases `ServicioPacientesImpl`, `ControladorPacientes`, `RutasPacientes`, `PacienteRepositorioEnMemoria`, `PacienteRepositorioMySql` y `ClientePacientesHttp` son compartidas con otros casos de uso; su cobertura reflejada proviene de la suite completa.
+
 ---
 
 # Iteración 6
