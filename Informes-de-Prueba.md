@@ -22,7 +22,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | ___ | ✔ BUILD SUCCESS |
 | [CdU17](#cdu17) | 8 | 7 | 6 | 1 (sin caso) | clases del CdU17: 100 % de líneas (MySQL 82 %, ventana 78 %) | ✔ BUILD SUCCESS |
-| [CdU16](#cdu16) | 6 | 0 | 0 | 0 | servidor 85 % · cliente 80 % | ✔ BUILD SUCCESS |
+| [CdU16](#cdu16) | 6 | 0 | 0 | 0 | Cliente 83,8 % · Servidor 87,7 % | ✔ BUILD SUCCESS |
 
 **Iteración 2**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -32,6 +32,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU12](#cdu12) | 7 | 1 | 1 | 0 | servidor 85,4 % · cliente 80,1 % | ✔ BUILD SUCCESS |
 | [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | clases del CdU2: 100 % de líneas (MySQL 83 %, ventana 73 %) | ✔ BUILD SUCCESS |
 | [CdU19](#cdu19) | 7 | 6 | 4 | 2 | Métodos del CdU19 100 % | ✔ BUILD SUCCESS |
+| [CdU18](#cdu18) | 7 | 0 | 0 | 0 | Cliente 83,8 % · Servidor 87,7 % | ✔ BUILD SUCCESS |
 
 **Iteración 3**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -252,6 +253,8 @@ La salida de Maven conserva el aviso preexistente por declaraciones duplicadas d
 
 **Resultado:** `mvn verify` (raíz, 2026-12-11) → BUILD SUCCESS (`radiodiagnostico`, `servidor 0.13.5-SNAPSHOT`, `cliente 0.13.5-SNAPSHOT`). Ejecución específica CdU16 (`mvn -pl servidor,cliente test "-Dtest=*CdU16*Test" "-Dsurefire.failIfNoSpecifiedTests=false"`): 172 casos, 0 fallos, 0 errores, 0 omitidos (89 servidor + 83 cliente). Cobertura JaCoCo (servidor, ejecución completa de `verify`): `ServicioInformeImpl` 100 % líneas y 100 % ramas; `ControladorInforme` 100 % líneas (sin ramas); `RutasInforme` 88,5 % líneas y 96,7 % ramas (ramas/caminos de manejo no ejercitados en los flujos del CdU16). En cliente, `mvn verify` omitió la medición JaCoCo por ausencia de `cliente/target/jacoco.exec` en esta ejecución, por lo que no se dispone de porcentaje JaCoCo fiable para `ControladorCrearInformeImpl`, `ClienteInformesHttp` y `VentanaCrearInforme`.
 
+**Cobertura:** Cliente 83,8 % · Servidor 87,7 %
+
 ---
 
 # Iteración 2
@@ -410,6 +413,31 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 **Primera ejecución (código sin corregir):** servidor 187 tests nuevos, 10 fallan (PF-1); cliente 104, 20 fallan (PF-4, PF-5 y PF-6).
 
 **Resultado:** `mvn verify` → BUILD SUCCESS · cliente 1203 tests, 0 fallos · 291 tests nuevos del CdU19 (187 servidor, 104 cliente) · 13 casos deshabilitados (PF-2 y PF-3) · cobertura: métodos del CdU19 en `ServicioImagenesImpl`, `ControladorImagenes`, `ControladorConsultarImagenImpl` y `ClienteConsultaImagenesHttp` 100 % de líneas y ramas; `VentanaConsultarImagen` 94 % de líneas.
+
+---
+
+### CdU18
+**Consultar informes (RF-12)** · [Ver implementación](Implementación-por-caso-de-uso#cdu18--consultar-informes-rf-12) · Diseño: `docs/testing/CdU18-diseno-pruebas.md`
+
+**Clases de prueba**
+| Módulo | Clase | Técnica | Casos |
+|---|---|---|---|
+| Cliente | `ControladorConsultarInformeImplCdU18Test` | Each use y MC/DC sobre el controlador con dobles de vista y cliente (DNI ausente/blanco/válido, lista vacía/con datos, selección, detalle nulo y errores) | 9 |
+| Cliente | `ClienteInformesHttpCdU18Test` | Each use y conjetura de errores sobre HTTP/JSON (estados 200/404/500, JSON mal formado, E/S, interrupción y validación de DNI/ID con normalización del DNI) | 12 |
+| Cliente | `VentanaConsultarInformeCdU18Test` | Each use y conjetura de errores en la UI JavaFX (lista vacía/con datos y formateo de fecha, detalle con valores nulos, acción de listar registrada/no registrada y volver a la tabla) | 4 |
+| Servidor | `ServicioInformeImplCdU18Test` | Each use y MC/DC de la lógica de servicio (DNI nulo/blanco/válido, ID no positivo/positivo, lista e informe del historial y excepciones) | 9 |
+| Servidor | `ControladorInformeCdU18Test` | Each use sobre la delegación del controlador hacia el servicio (retorno y propagación de excepciones) | 5 |
+| Servidor | `RutasInformeCdU18Test` | Each use, MC/DC y conjetura de errores sobre la API REST (path mal formado, query ausente/blanca, estados 200/400/404/503 y fallos del controlador) | 8 |
+| Servidor | `HistorialClinicoSimuladoCdU18Test` | Prueba funcional y valores límite sobre el historial (`getInformes` con datos, `getInforme` de un informe existente e IDs no positivos) | 4 |
+
+**Fallos encontrados**
+| Id | Descripción | Estado |
+|---|---|---|
+| — | No se han registrado fallos durante la ejecución de las pruebas del CU18. | — |
+
+**Resultado:** `mvn verify` → BUILD SUCCESS · 51 casos del CdU18 (9 + 12 + 4 + 9 + 5 + 8 + 4) · 0 fallos, 0 errores, 0 omitidos. Cobertura (JaCoCo): cliente — `ControladorConsultarInformeImpl` 93,3 % de líneas (28/30) y 100 % de ramas (10/10) (cuerpo de captura de excepciones de `obtenerInforme` no ejecutado); `ClienteInformesHttp` 91,5 % (75/82) y 95 % (19/20) (constructor con `HttpClient` por defecto y ramas de estado distinto de 200/404 e interrupción de `obtenerInforme` no ejercitadas); `VentanaConsultarInforme` 84,9 % (90/106) y 43,8 % (7/16) (getters excluidos por diseño y ramas de `mostrarError` y de selección de fila no ejecutadas); servidor — `ServicioInformeImpl` 100 % (26/26, 36/36), `ControladorInforme` 100 % (7/7, sin ramas); `RutasInforme` 88,5 % (116/131) y 96,7 % (29/30) (ramas de creación del CU16 y de errores 400/503 no cubiertas por los casos del CU18); `HistorialClinicoSimulado` 78,4 % (171/218) y 60,3 % (82/136) (código de carga, escritura y parseo del CSV ajeno a `getInformes`/`getInforme`). Cobertura global del módulo (JaCoCo): cliente 83,8 % de líneas (1510/1802) y 86,4 % de ramas (304/352); servidor 87,7 % de líneas (1265/1443) y 76,9 % de ramas (397/516).
+
+**Cobertura:** Cliente 83,8 % · Servidor 87,7 %
 
 ---
 
