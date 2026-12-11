@@ -62,6 +62,8 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | [CdU34](#cdu34) | 6 (+1 de integración) | 1 (VB-1) | 1 | 0 | servidor 91 % · cliente 88 % | ✔ BUILD SUCCESS |
 | [CdU8](#cdu8) | 5 (+1 de integración) | 0 | 6 | 0 (2 pendientes del equipo) | paquete incidencia: servidor 99 % · cliente 96 % | ✔ BUILD SUCCESS |
 | [CdU6](#cdu6) | 5 (+1 de integración) | 0 | 0 | 0 | >75 % por módulo (JaCoCo) | ✔ BUILD SUCCESS |
+| [CdU24](#cdu24) | 8 | 0 | 0 | 0 | Cliente 85,6 % · Servidor 80,2 % | ✔ BUILD SUCCESS |
+
 
 **Iteración 6**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
@@ -1012,6 +1014,7 @@ No constan fallos identificados mediante códigos PF/PX propios del CdU6. La cor
 
 **Resultado:** `mvn -pl servidor,cliente verify "-Dtest=*CdU24*Test" "-Dsurefire.failIfNoSpecifiedTests=false"` (ejecutado desde una ruta sin `º` mediante junction, por el problema conocido de JaCoCo descrito en `CdU22-diseno-pruebas.md`) → BUILD SUCCESS · 96 casos del CU24 (47 servidor + 49 cliente) · 0 fallos, 0 errores, 0 omitidos. Cobertura (JaCoCo, ejecución solo de las pruebas CU24): servidor — `ServicioPacientesImpl` 29,6 % de líneas (16/54) y 20,0 % de ramas (6/30) (solo se ejercita `darDeBaja`/constructor; el resto de métodos de la clase no pertenecen a CU24); `ControladorPacientes` 58,8 % de líneas (10/17) y sin ramas (solo `darDeBaja`); `RutasPacientes` 52,9 % (9/17) y 50,0 % (2/4) (solo la ruta DELETE); `PacienteRepositorioEnMemoria` 58,3 % (7/12) y 50,0 % (2/4) (solo `eliminar`); `PacienteRepositorioMySql` 17,1 % (12/70) y 11,1 % (2/18) (solo `eliminar`/constructor). Cliente — `ControladorBajaPacienteImpl` 100 % de líneas (46/46) y 100 % de ramas (20/20); `ClientePacientesHttp` 61,4 % (27/44) y 66,7 % (4/6) (solo `darDeBaja`/constructor; el resto de métodos HTTP no pertenecen a CU24); `VentanaBajaPaciente` 83,5 % (86/103) y 77,8 % (14/18) (los diálogos modales `confirmarBaja`/`mostrarExito`/`mostrarError` y algún camino de la conversión de fecha no se ejercitan en el test automatizado JavaFX).
 
+**Cobertura:** Cliente 85,6 % · Servidor 80,2 %
 
 ---
 
