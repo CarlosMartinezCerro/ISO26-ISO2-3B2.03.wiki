@@ -252,8 +252,6 @@ La salida de Maven conserva el aviso preexistente por declaraciones duplicadas d
 
 **Resultado:** `mvn verify` (raíz, 2026-12-11) → BUILD SUCCESS (`radiodiagnostico`, `servidor 0.13.5-SNAPSHOT`, `cliente 0.13.5-SNAPSHOT`). Ejecución específica CdU16 (`mvn -pl servidor,cliente test "-Dtest=*CdU16*Test" "-Dsurefire.failIfNoSpecifiedTests=false"`): 172 casos, 0 fallos, 0 errores, 0 omitidos (89 servidor + 83 cliente). Cobertura JaCoCo (servidor, ejecución completa de `verify`): `ServicioInformeImpl` 100 % líneas y 100 % ramas; `ControladorInforme` 100 % líneas (sin ramas); `RutasInforme` 88,5 % líneas y 96,7 % ramas (ramas/caminos de manejo no ejercitados en los flujos del CdU16). En cliente, `mvn verify` omitió la medición JaCoCo por ausencia de `cliente/target/jacoco.exec` en esta ejecución, por lo que no se dispone de porcentaje JaCoCo fiable para `ControladorCrearInformeImpl`, `ClienteInformesHttp` y `VentanaCrearInforme`.
 
-**Fuentes consultadas/ejecutadas:** `docs/testing/CdU16-diseno-pruebas.md`, `docs/testing/CdU16-CI.pict.txt`, `docs/testing/CdU16-CI.semilla.txt`, clases de prueba `*CdU16*Test` (servidor/cliente), informes Surefire (`servidor/cliente/target/surefire-reports/TEST-*CdU16*Test.xml`) y ejecución real de Maven (`test` focalizado + `verify` completo).
-
 ---
 
 # Iteración 2
