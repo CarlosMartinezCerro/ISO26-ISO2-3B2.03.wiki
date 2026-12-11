@@ -78,6 +78,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
 | [CdU37](#cdu37) | 7 (+1 de integración) | 0 | 0 | 0 (3 pendientes del equipo) | servidor 85 % · cliente 87 % (paquete admision: servidor 99 %, cliente 96 %) | ✔ BUILD SUCCESS |
+| [CdU40](#cdu40) | 3 | 0 | 0 | 0 | cliente 85 % (controlador 97 %, almacén 80 %) | ✔ BUILD SUCCESS |
 
 
 ---
@@ -1507,3 +1508,39 @@ Las pruebas específicas de CdU38 comprueban tanto el funcionamiento de la auten
 * No se ha probado el repositorio de cuentas contra una instancia MySQL real ni la persistencia y provisión de cuentas en un despliegue real.
 * Tampoco se ha realizado una prueba visual completa de JavaFX ni una matriz exhaustiva de permisos para todas las rutas.
 * Las pruebas de propiedad de citas utilizan Javalin real y repositorios en memoria; no sustituyen las pruebas de persistencia MySQL.
+
+---
+
+## CdU40
+**Guardar imagen local** · [Ver implementación](Implementación-por-caso-de-uso#cdu40--guardar-imagen-local) · Diseño: `docs/testing/CdU40-diseno-pruebas.md` · Issue #215
+
+**Clases de prueba (cliente)**
+| Clase | Técnica | Casos |
+|---|---|---|
+| `AlmacenImagenesLocalJsonCdU40Test` | Each use, decisiones, conjetura de errores | 18 |
+| `ControladorGuardarImagenLocalImplCdU40Test` | Clases de equivalencia, valores límite, each use, pairwise (PICT: 12 casos, 89 pares), decisiones, MC/DC | 38 |
+| `VentanaGuardarImagenLocalCdU40Test` | Each use | 7 |
+
+**Fallos encontrados:** ninguno. Con conjetura de errores se comprobó además que:
+- si se elige una carpeta como destino, no se crea un fichero «carpeta.json» al lado;
+- no se crea una carpeta que no existe;
+- no quedan ficheros temporales;
+- una imagen de 2 MB se guarda completa;
+- los mensajes de error que ve el médico se entienden;
+- si la imagen se borra después de elegirla, se avisa de que no se puede leer.
+
+**Resultado:** `mvn clean verify` → BUILD SUCCESS · 63 casos del CdU40 · cobertura de líneas del cliente: 85 %
+
+| Clase | Líneas | Ramas |
+|---|---|---|
+| `ControladorGuardarImagenLocalImpl` | 97 % | 97 % |
+| `AlmacenImagenesLocalJson` | 80 % | 77 % |
+| `VentanaGuardarImagenLocal` | 78 % | 60 % |
+| `ErrorGuardadoImagenLocalException` | 100 % | sin ramas |
+
+Lo que queda sin cubrir son los diálogos de JavaFX (elegir fichero y avisos) y algunos errores del disco que no se pueden provocar en una prueba:
+- que falle la escritura a mitad;
+- que el sistema no permita mover el fichero de golpe;
+- que no se pueda borrar el temporal.
+
+El detalle está en el anexo C del diseño de pruebas.
