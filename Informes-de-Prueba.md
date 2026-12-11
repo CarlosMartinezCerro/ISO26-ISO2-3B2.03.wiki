@@ -234,7 +234,7 @@ La salida de Maven conserva el aviso preexistente por declaraciones duplicadas d
 ---
 
 ### CdU16
-**Crear informe y cargar antecedentes (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu16--crear-informe-(rf-11)) · Diseño: `docs/testing/CdU16-diseno-pruebas.md`
+**Crear informe y cargar antecedentes (RF-11)** · [Ver implementación](Implementación-por-caso-de-uso#cdu16--crear-informe-rf-11) · Diseño: `docs/testing/CdU16-diseno-pruebas.md`
 
 **Clases de prueba**
 | Módulo | Clase | Técnica | Casos |
@@ -417,7 +417,7 @@ La cobertura agregada de `SolicitudRepositorioMySql` incluye métodos de búsque
 ---
 
 ### CdU18
-**Consultar informes (RF-12)** · [Ver implementación](Implementación-por-caso-de-uso#cdu18--consultar-informes-rf-12) · Diseño: `docs/testing/CdU18-diseno-pruebas.md`
+**Consultar informes (RF-12)** · [Ver implementación](Implementación-por-caso-de-uso#cdu18--consultar-informe-rf-12) · Diseño: `docs/testing/CdU18-diseno-pruebas.md`
 
 **Clases de prueba**
 | Módulo | Clase | Técnica | Casos |
