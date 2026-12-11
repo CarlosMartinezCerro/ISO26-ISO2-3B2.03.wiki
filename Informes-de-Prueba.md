@@ -1404,7 +1404,7 @@ El CdU39 es solo de cliente: no tiene tests de servidor ni de rutas.
 Lo que falta son el `FileChooser` y los diálogos de la ventana, el movimiento no atómico y los `catch` del almacén que no se pueden provocar de forma portable (excluidos en el apartado 2 del diseño).
 
 ## CdU36
-**Generar estadísticas (RF-28)** · [Ver implementación](Implementación-por-caso-de-uso#cdu36--generar-estadisticas-rf-28) · Diseño: `docs/testing/CdU36-diseno-pruebas.md`
+**Generar estadísticas (RF-28)** · [Ver implementación](Implementación-por-caso-de-uso#cdu36--generar-estadísticas-rf-28) · Diseño: `docs/testing/CdU36-diseno-pruebas.md`
 
 **Clases de prueba**
 | Módulo | Clase | Técnica | Casos |
