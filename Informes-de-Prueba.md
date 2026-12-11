@@ -1348,7 +1348,7 @@ Lo que falta son el `FileChooser` y los diálogos de la ventana, el movimiento n
 ---
 # CdU38 — Iniciar sesión (`RF-27`)
 
-[Ver implementación](#) · **Diseño:** `docs/testing/CdU38-diseno-pruebas.md` · **Issue:** `#213`
+[Ver implementación](#) · **Diseño:** `docs/testing/CdU38-diseno-pruebas.md` · **Issue:** `#214`
 
 ## Clases de prueba
 
