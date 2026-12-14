@@ -165,6 +165,8 @@ Generar estadísticas. Prioridad: 4
 
 Iniciar sesión: 4
 
+**Prioridad:** El orden de las iteraciones no es arbitrario. Lo marca la prioridad de cada caso de uso, en una escala del 1 al 4 en la que 1 es la máxima. Esta escala es una de las cuatro decisiones de diseño que el equipo tomó al arrancar el proyecto y que se describen en el apartado 4. Hay 39 casos de uso en total: 9 de prioridad 1, 8 de prioridad 2, 9 de prioridad 3 y 13 de prioridad 4.
+
 ## Diagrama de casos de uso
 
 <img width="661" height="774" alt="Diagrama casos de uso" src="https://github.com/user-attachments/assets/c16f48f2-1a5a-49b0-a15b-1a8bfc6c30e1" />
