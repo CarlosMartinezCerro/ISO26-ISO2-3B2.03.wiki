@@ -164,3 +164,37 @@ Generar estadísticas. Prioridad: 4
 
 
 Iniciar sesión: 4
+
+## Diagrama de casos de uso
+
+<img width="661" height="774" alt="Diagrama casos de uso" src="https://github.com/user-attachments/assets/c16f48f2-1a5a-49b0-a15b-1a8bfc6c30e1" />
+
+Cabe recalcar que aquí un caso de uso representa a un grupo funcional ya que son 
+prácticamente iguales los del cliente y los del servidor cada uno se desarrolla así: 
+
+<img width="1722" height="869" alt="Desarrollo Caso de Uso" src="https://github.com/user-attachments/assets/01294e7a-5196-4fc8-90c2-0db2db0e1567" />
+
+Un caso de uso que representa aun grupo funcional es en realidad dos casos de uso: 
+El del cliente se relaciona con el servidor de nuestro sistema y el actor (Paciente, Médico, 
+Personal Administrativo, Administrador). 
+El del servidor se relaciona con un actor que representa cliente de nuestro sistema que 
+le permite al actor interactuar con el sistema y con los actores de sistemas externos 
+(SSO, HCE, RIS/PACS, Admisión).
+
+# Calidad
+
+Tras la gestión de calidad realizamos la segunda versión realizada de la planificación en la que se incluyen los casos de uso provenientes de los requisitos funcionales derivados de la gestión de calidad:
+- RF-29: El sistema debe guardar localmente informes en caso de que no se puedan enviar al servidor.
+- RF-30: El sistema debe guardar localmente imágenes en caso de que no se puedan enviar al servidor. 
+De los que se obtienen los casos de uso: 
+- CdU 37: Guardar informe local 
+- CdU 38: Guardar imagen local
+
+<img width="710" height="250" alt="Diagrama Calidad" src="https://github.com/user-attachments/assets/886da3bc-44ea-4b07-ae1d-cbdd8bdd918a" />
+
+Son casos de uso exclusivos del cliente.
+
+Además, el tiempo de esfuerzo estimado a las disciplinas RADIP de cada caso de uso 
+se ha visto aumentado ya que hay que tener en cuenta más requisitos no funcionales 
+relacionados con la calidad a la hora de desarrollar cada una de las diciplinas de un 
+caso de uso. 
