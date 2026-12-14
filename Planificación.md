@@ -7,9 +7,9 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 ## Índice
 1. [Desarrollo iteraciones](#1-Desarrollo-iteraciones)
 2. [Resumen planificación](#2-Resumen-general)
-3. [Asignación de casos de uso por persona.](#3-Asignación-de-casos-de-uso-por-persona)
-4. [Detalle de cada iteración, fase de elaboración.](#4-Fase-de-elaboración)
-5. [Detalle de cada iteración, fase de construcción.](#5-Fase-de-construcción)
+3. [Desarrollo planificación](#3-Desarrollo-planificación)
+4. [Detalle de cada iteración, fase de elaboración](#4-Fase-de-elaboración)
+5. [Detalle de cada iteración, fase de construcción](#5-Fase-de-construcción)
 
 ## 1. Desarrollo iteraciones
 
@@ -59,7 +59,9 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 | | 7 It6 | 8 It6 | 9 It6 | 10 It7 | 11 It7 | 12 | 13 |
 | | 14 It8 | 15 It8 | 16 | 17 | 18 | 19 | 20 |
 
-## 3. Asignación de casos de uso por persona
+## 3. Desarrollo planificación
+
+**Asignación casos de uso por persona**
 
 | Responsable | Iter 1 | Iter 2 | Iter 3 | Iter 4 | Iter 5 | Iter 6 | Iter 7 |
 |---|---|---|---|---|---|---|---|
