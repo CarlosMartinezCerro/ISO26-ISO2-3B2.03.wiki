@@ -144,10 +144,10 @@ Carlos y Ana no tienen caso de uso asignado en esta iteración.
 
 | Responsable | Caso de uso | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
 |---|---|---|---|---|---|---|---|
-| David | CdU 38 | 1 | 1 | ? | 3 | 2 | ? |
-| Roberto | CdU 39 | 1 | 1 | ? | 3 | 3 | ? |
-| Lucas | CdU 37 | 2 | 2 | ? | 4 | 4 | ? |
-| Alejandro | CdU 40 | 2 | 2 | ? | 4 | 3 | ? |
+| David | CdU 38 | 1 | 1 | 3 | 3 | 2 | 10 |
+| Roberto | CdU 39 | 1 | 1 | 3 | 3 | 3 | 11 |
+| Lucas | CdU 37 | 2 | 2 | 3 | 4 | 4 | 15 |
+| Alejandro | CdU 40 | 2 | 2 | 3 | 4 | 3 | 14 |
 | Total | | 6 | 6 | 12 | 14 | 12 | 50 |
 
 Esfuerzo de la iteración: 50 horas. Coste: 1.000 €. Duración prevista: 2 días.
