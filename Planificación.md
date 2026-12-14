@@ -125,6 +125,8 @@ Si desglosamos las horas de las disciplinas para cada caso de uso obtenemos
 
 <img width="687" height="179" alt="Planificacion" src="https://github.com/user-attachments/assets/e9c87b4c-0680-4747-8f56-c08a84ddb1da" />
 
+Las iteraciones 1 y 2 corresponden a la fase de elaboración y abordan los 9 casos de uso de prioridad 1 y los 3 de prioridad 2 que también hemos considerado necesarios: consultar cita, consultar historial de pruebas, consultar prueba de seguimiento periódica, solicitar prueba diagnóstica, solicitar prueba de seguimiento periódica, crear informe, crear imagen, dar de alta paciente, asignar cita solicitada, confirmar cita, consultar informe y consultar imagen. Son los de mayor valor clínico y los que más condicionan la arquitectura, así que conviene que fijen la línea base del sistema cuanto antes. Las iteraciones 3 a 7, de construcción, siguen con las prioridades 2, 3 y 4 hasta completar los casos de uso. Dentro de cada prioridad, los casos de uso van en general de menor a mayor esfuerzo.
+
 
 ## 4. Fase de elaboración
 
