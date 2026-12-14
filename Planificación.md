@@ -27,6 +27,9 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 
 
 ## 2. Resumen planificación
+
+Planificación obtenida con el [desarrollo](#3-Desarrollo-planificación) explicado en el siguiente apartado.
+
 Según la planificación PUD. Coste calculado a 20 €/hora.
 
 | Fase | Iteración | Esfuerzo (h) | Coste (€) | Duración (días) | Agenda |
@@ -61,7 +64,53 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 
 ## 3. Desarrollo planificación
 
-**Asignación casos de uso por persona**
+### Supuestos iniciales
+
+- El equipo está formado por 6 desarrolladores todos con el mismo conocimiento.
+- Cada desarrollador cobra 20 €/hora.
+- El proyecto comienza el 23/10/2026.
+- La disponibilidad de cada uno de los desarrolladores será de 40 horas semanales que suponen las de un trabajo a jornada completa. Se respetan las fiestas del calendario: Día de Todos los Santos 2/11/2026.
+- Para simplificar la mínima unidad de tiempo es 1 hora y en un mismo día no se puede acabar una iteración y empezar otra, se esperará al día siguiente.
+- Se pueden desarrollar varios casos de uso en la misma iteración.
+- Por incompatibilidad de horarios cada caso de uso será desarrollado por un solo trabajador. Es decir, en cada iteración cada desarrollador desarrolla un caso de uso.
+- Una iteración finaliza cuando todos los desarrolladores han terminado su caso de uso. Un desarrollador no puede estar en la iteración siguiente si todavía no se ha terminado la anterior.
+- Es posible que cada desarrollador esté trabajando en una disciplina RADIP distinta. Por ejemplo, Carlos puede estar todavía en el análisis mientras que David está con el Diseño.
+- En la iteración inicial se desarrolla la fase de inicio cuesta 1.000€ y dura 2 semanas.
+- En la iteración final se desarrolla la fase de transición cuesta 2.000€ y dura 2 días.
+- Hemos agrupado los casos de uso que tienen la misma funcionalidad en el cliente y en el servidor en grupos funcionales. Los casos de uso que solo son del cliente los desarrollamos solos ya que no tienen ningún caso de uso paralelo en el servidor.
+
+### Análisis disciplinas RADIP
+
+En conjunto analizamos y estimamos las horas que creemos tardar en desarrollar cada disciplina de cada caso de uso. Tendremos en cuenta que con la inteligencia artificial los tiempos de cada disciplina sobretodo implementación y pruebas serán menores en comparación con que sólo los desarrolle un humano. Sin embargo, hemos decidido ser conservadores para evitar sobreestimar la ayuda de la IA o forzarnos a hacerlo muy rápido pudiendo cometer el error de generar código de manera descontrolada sin supervisión.
+
+Además, como en la planificación hemos supuesto una jornada completa de 40 horas semanales pero no disponemos de tiempo de invertir 8 horas diarias al proyecto extenderemos tenderemos a hacer los tiempos un poco mayores para que nos pueda dar tiempo a desarrollar las iteraciones en los días propuestos.
+
+La primera estimación antes de la calidad:
+En el cliente
+
+<img width="969" height="802" alt="Estimacion1Cliente" src="https://github.com/user-attachments/assets/27677d87-f812-455e-80a4-3ae3af642612" />
+ 
+En el servidor
+
+<img width="1156" height="747" alt="Estimacion1Servidor" src="https://github.com/user-attachments/assets/c24539ea-a867-4d10-96da-ef7e37a2f7e3" />
+
+Tras desarrollar la gestión de calidad debido a los requisitos no funcionales los tiempos de las disciplinas se verán incrementados. Ya que tendremos que tener en cuenta la calidad al desarrollar las distintas disciplinas.
+
+La nueva estimación:
+En el cliente
+
+<img width="1007" height="843" alt="Estimacion2Cliente" src="https://github.com/user-attachments/assets/0a12c60e-b7d4-46ba-8444-99bc0e9c50e5" />
+
+En el servidor
+
+<img width="1031" height="800" alt="Estimacion2Servidor" src="https://github.com/user-attachments/assets/6349d847-087b-40f5-a762-5544a72af6f1" />
+
+Si lo sumamos obtenemos la estimación de los grupos funcionales
+
+<img width="773" height="761" alt="Estimacion" src="https://github.com/user-attachments/assets/3f80e9b1-f265-4f01-8f49-79ed3a0aced3" />
+
+
+### Asignación casos de uso por persona
 
 | Responsable | Iter 1 | Iter 2 | Iter 3 | Iter 4 | Iter 5 | Iter 6 | Iter 7 |
 |---|---|---|---|---|---|---|---|
