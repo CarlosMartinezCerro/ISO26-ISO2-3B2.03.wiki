@@ -5,13 +5,13 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 
 
 ## Índice
-1. Resumen general de esfuerzo, coste y duración.
-2. Asignación de casos de uso por persona.
-3. Detalle de cada iteración, fase de elaboración.
-4. Detalle de cada iteración, fase de construcción.
+2. [Resumen general de esfuerzo, coste y duración.](#-2.-Resumen-general)
+3. Asignación de casos de uso por persona.
+4. Detalle de cada iteración, fase de elaboración.
+5. Detalle de cada iteración, fase de construcción.
 
-
-## 1. Resumen general
+## 1.
+## 2. Resumen general
 Según la planificación PUD. Coste calculado a 20 €/hora.
 
 | Fase | Iteración | Esfuerzo (h) | Coste (€) | Duración (días) | Agenda |
@@ -56,7 +56,7 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 | Ana | CdU 25 | CdU 19 | CdU 5 | CdU 7 | CdU 9 | CdU 21 | - |
 
 
-## 3. Fase de elaboración
+## 4. Fase de elaboración
 
 ### Iteración 1
 | Responsable | Caso de uso | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
@@ -85,7 +85,7 @@ Esfuerzo de la iteración: 136 horas. Coste: 2.720 €. Duración prevista: 4 d�
 Esfuerzo de la iteración: 108 horas. Coste: 2.160 €. Duración prevista: 3 días.
 
 
-## 4. Fase de construcción
+## 5. Fase de construcción
 
 ### Iteración 3
 | Responsable | Caso de uso | Requisitos | Análisis | Diseño | Implementación | Pruebas | Total |
