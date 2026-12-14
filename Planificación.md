@@ -5,7 +5,7 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 
 
 ## Índice
-2. [Resumen general de esfuerzo, coste y duración.](#-2.-Resumen-general)
+2. [Resumen general de esfuerzo, coste y duración.](#2.-Resumen-general)
 3. Asignación de casos de uso por persona.
 4. Detalle de cada iteración, fase de elaboración.
 5. Detalle de cada iteración, fase de construcción.
