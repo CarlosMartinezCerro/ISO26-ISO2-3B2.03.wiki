@@ -15,13 +15,13 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 
 | Iteración | Casos de Uso | Inicio | Fin previsto | Fin real | Versión servidor | Versión cliente | Release |
 |---|---|---|---|---|---|---|---|
-| It1 | CdU 1, 22, 10, 17, 16, 25 | 9/11/2026 | 11/11/2026 |  |  |  | - |
-| It2 | CdU 12, 13, 11, 2, 18, 19 | 13/11/2026 | 17/11/2026 |  |  |  | [Release v0.1.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.1.0) | 
-| It3 | CdU 20, 26, 27, 4, 3, 5 | 29/11/2026 | 2/12/2026 |  |  |  | - |
-| It4 | CdU 15, 14 ,28, 23, 29, 7 | 3/12/2026 | 4/12/2026 |  |  |  | [Release v0.2.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.2.0) |
-| It5 | CdU 6, 30, 8, 34, 24, 9 | 5/12/2026 | 6/12/2026 |  |  |  | - |
-| It6 | CdU 35, 33, 31, 32, 36, 21 | 7/12/2026 | 8/12/2026 |  |  |  | - |
-| It7 | CdU 40, 39, 37, 38 | 9/12/2026 | 10/12/2026 |  |  |  | [Release v1.0.0]() |
+| It1 | CdU 1, 22, 10, 17, 16, 25 | 9/11/2026 | 11/11/2026 | 19/11/2026 | v1.2.0 | v1.2.0 | - |
+| It2 | CdU 12, 13, 11, 2, 18, 19 | 13/11/2026 | 17/11/2026 | 30/11/2026 | v0.13.0 | v0.13.0 | [Release v0.1.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.1.0) | 
+| It3 | CdU 20, 26, 27, 4, 3, 5 | 29/11/2026 | 2/12/2026 | 2/12/2026 | v0.19.0 | v0.19.0 | - |
+| It4 | CdU 15, 14 ,28, 23, 29, 7 | 3/12/2026 | 4/12/2026 | 5/12/2026 | v0.24.0 | v0.24.0 | [Release v0.2.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.2.0) |
+| It5 | CdU 6, 30, 8, 34, 24, 9 | 5/12/2026 | 6/12/2026 | 7/12/2026 | v0.30.0 | v0.30.0 | - |
+| It6 | CdU 35, 33, 31, 32, 36, 21 | 7/12/2026 | 8/12/2026 | 10/12/2026 | v0.37.0 | v0.37.0 | - |
+| It7 | CdU 40, 39, 37, 38 | 9/12/2026 | 10/12/2026 | 13/12/2026 |  |  | [Release v1.0.0]() |
 
 *Las fechas a partir de la iteración 3 corresponden con la [replanificación](Replanificación)
 
