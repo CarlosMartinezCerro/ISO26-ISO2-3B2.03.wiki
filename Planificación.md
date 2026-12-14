@@ -21,7 +21,7 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 | It4 | CdU 15, 14 ,28, 23, 29, 7 |  |  |  |  |  | [Release v0.2.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.2.0) |
 | It5 | CdU 6, 30, 8, 34, 24, 9 |  |  |  |  |  | - |
 | It6 | CdU 35, 33, 31, 32, 36, 21 |  |  |  |  |  | - |
-| It7 | CdU 40, 39, 37, 38 |  |  |  |  |  | - |
+| It7 | CdU 40, 39, 37, 38 |  |  |  |  |  | [Release v1.0.0]() |
 
 *Las fechas a partir de la iteración 3 corresponden con la [replanificación](Replanificación)
 
