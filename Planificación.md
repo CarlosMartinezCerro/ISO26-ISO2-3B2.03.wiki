@@ -16,13 +16,14 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 | Iteración | Casos de Uso | Inicio | Fin previsto | Fin real | Versión servidor | Versión cliente | Release |
 |---|---|---|---|---|---|---|---|
 | It1 | CdU 1, 22, 10, 17, 16, 25 | 9/11/2026 | 11/11/2026 |  |  |  | - |
-| It2 | CdU 12, 13, 11, 2, 18, 19 | 13/11/2026 | 17/11/2026 |  |  |  | (Release v0.1.0)[] |
+| It2 | CdU 12, 13, 11, 2, 18, 19 | 13/11/2026 | 17/11/2026 |  |  |  | [Release v0.1.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.1.0) | 
 | It3 | CdU 20, 26, 27, 4, 3, 5 |  |  |  |  |  | - |
-| It4 | CdU 15, 14 ,28, 23, 29, 7 |  |  |  |  |  | (Release v0.2.0)[] |
+| It4 | CdU 15, 14 ,28, 23, 29, 7 |  |  |  |  |  | [Release v0.2.0](https://github.com/CarlosMartinezCerro/ISO26-ISO2-3B2.03/releases/tag/v0.2.0) |
 | It5 | CdU 6, 30, 8, 34, 24, 9 |  |  |  |  |  | - |
 | It6 | CdU 35, 33, 31, 32, 36, 21 |  |  |  |  |  | - |
 | It7 | CdU 40, 39, 37, 38 |  |  |  |  |  | - |
-*Las fechas a partir de la iteración 3 corresponden con la (replanificación)[Replanificacion]
+
+*Las fechas a partir de la iteración 3 corresponden con la [replanificación](Replanificación)
 
 
 ## 2. Resumen planificación
