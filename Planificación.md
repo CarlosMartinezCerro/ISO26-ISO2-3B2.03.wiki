@@ -64,6 +64,12 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 
 ## 3. Desarrollo planificación
 
+### Desarrollo fase inicio Iteración 0
+
+La iteración 0 es la fase de inicio. Tiene un coste fijo de recursos humanos de 1.000 € y en ella se toman las decisiones que sostienen el resto del proyecto. Tendrá una duración de dos semanas. En las iteraciones siguientes es donde nuestro equipo diseña las interfaces Java del sistema, siguiendo el patrón MVC (modelo, vista, controlador) y los principios SOLID. La IA se limita a implementar esos contratos y no tiene margen para improvisar la arquitectura.
+El proyecto se organiza como un Maven multimódulo: un proyecto padre llamado radiodiagnostico que agrupa dos módulos, servidor y cliente. El proyecto padre gestiona las versiones en un único sitio, y la construcción completa se lanza con el comando mvn verify, que compila los dos módulos y ejecuta todas sus pruebas.
+
+
 ### Supuestos iniciales
 
 - El equipo está formado por 6 desarrolladores todos con el mismo conocimiento.
