@@ -70,6 +70,10 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 | Carlos | CdU 16 | CdU 18 | CdU 3 | CdU 29 | CdU 24 | CdU 36 | - |
 | Ana | CdU 25 | CdU 19 | CdU 5 | CdU 7 | CdU 9 | CdU 21 | - |
 
+Si desglosamos las horas de las disciplinas para cada caso de uso obtenemos
+
+<img width="687" height="179" alt="Planificacion" src="https://github.com/user-attachments/assets/e9c87b4c-0680-4747-8f56-c08a84ddb1da" />
+
 
 ## 4. Fase de elaboración
 
