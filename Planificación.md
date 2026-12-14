@@ -5,13 +5,27 @@ Equipo: Carlos, Ana, Lucas, Alejandro, David, Roberto
 
 
 ## Índice
-2. [Resumen general de esfuerzo, coste y duración.](#2.-Resumen-general)
-3. Asignación de casos de uso por persona.
-4. Detalle de cada iteración, fase de elaboración.
-5. Detalle de cada iteración, fase de construcción.
+1. [Desarrollo iteraciones](#1-Desarrollo-iteraciones)
+2. [Resumen planificación](#2-Resumen-general)
+3. [Asignación de casos de uso por persona.](#3-Asignación-de-casos-de-uso-por-persona)
+4. [Detalle de cada iteración, fase de elaboración.](#4-Fase-de-elaboración)
+5. [Detalle de cada iteración, fase de construcción.](#5-Fase-de-construcción)
 
-## 1.
-## 2. Resumen general
+## 1. Desarrollo iteraciones
+
+| Iteración | Casos de Uso | Inicio | Fin previsto | Fin real | Versión servidor | Versión cliente | Release |
+|---|---|---|---|---|---|---|---|
+| It1 | CdU 1, 22, 10, 17, 16, 25 | 9/11/2026 | 11/11/2026 |  |  |  | - |
+| It2 | CdU 12, 13, 11, 2, 18, 19 | 13/11/2026 | 17/11/2026 |  |  |  | (Release v0.1.0)[] |
+| It3 | CdU 20, 26, 27, 4, 3, 5 |  |  |  |  |  | - |
+| It4 | CdU 15, 14 ,28, 23, 29, 7 |  |  |  |  |  | (Release v0.2.0)[] |
+| It5 | CdU 6, 30, 8, 34, 24, 9 |  |  |  |  |  | - |
+| It6 | CdU 35, 33, 31, 32, 36, 21 |  |  |  |  |  | - |
+| It7 | CdU 40, 39, 37, 38 |  |  |  |  |  | - |
+*Las fechas a partir de la iteración 3 corresponden con la (replanificación)[Replanificacion]
+
+
+## 2. Resumen planificación
 Según la planificación PUD. Coste calculado a 20 €/hora.
 
 | Fase | Iteración | Esfuerzo (h) | Coste (€) | Duración (días) | Agenda |
@@ -44,7 +58,7 @@ Fase de construcción: 524 horas. Coste: 10.480 €. Duración: 18 días.
 | | 7 It6 | 8 It6 | 9 It6 | 10 It7 | 11 It7 | 12 | 13 |
 | | 14 It8 | 15 It8 | 16 | 17 | 18 | 19 | 20 |
 
-## 2. Asignación de casos de uso por persona
+## 3. Asignación de casos de uso por persona
 
 | Responsable | Iter 1 | Iter 2 | Iter 3 | Iter 4 | Iter 5 | Iter 6 | Iter 7 |
 |---|---|---|---|---|---|---|---|
