@@ -79,6 +79,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 |---|---|---|---|---|---|---|
 | [CdU37](#cdu37) | 7 (+1 de integración) | 0 | 0 | 0 (3 pendientes del equipo) | servidor 85 % · cliente 87 % (paquete admision: servidor 99 %, cliente 96 %) | ✔ BUILD SUCCESS |
 | [CdU40](#cdu40) | 3 | 0 | 0 | 0 | cliente 85 % (controlador 97 %, almacén 80 %) | ✔ BUILD SUCCESS |
+| [CdU38](#cdu38) | 5 | 2 | 2 | 0 | cliente 85 % Servidor 84 % | ✔ BUILD SUCCESS |
 
 
 ---
