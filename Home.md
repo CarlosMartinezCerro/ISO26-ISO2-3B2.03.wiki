@@ -56,9 +56,10 @@ RadioSESCAM se desarrolla con el **Proceso Unificado de Desarrollo**, iteración
 
 ## Hacia la versión 1.0
 
-- [x] **v0.1.0** · La base del sistema, publicada.
-- [ ] **Construcción** · Cada semana, nuevas funcionalidades.
-- [ ] **v1.0.0** · Versión completa · 15 de diciembre de 2026.
+- [x] **v0.1.0** · La base del sistema, publicada. Fin de la fase de elaboración.
+- [x] **v0.2.0** · Añade primeras dos iteraciones de la construcción.
+- [x] **Construcción** · Cada semana, nuevas funcionalidades.
+- [x] **v1.0.0** · Versión completa · 15 de diciembre de 2026.
 
 Sigue el progreso en [Planificación](Planificación) y [Replanificación](Replanificación).
 
