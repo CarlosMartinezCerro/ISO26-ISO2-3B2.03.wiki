@@ -48,6 +48,10 @@ Este trabajo me ha enseñado lo primero a usar git, ya que era un herramienta qu
 
 También he aprendido lo importante que es planificar un trabajo grande correctamente y con tiempo, ya que fuimos atrasando la planificación y le restamos importancia a cumplirla en plazo y luego se nos ha complicado mucho acabar el trabajo y darle la vuelta a tanto trabajo atrasado.
 
+## Ana
+**Nota esperada:** 8
+
+He aprendido lo importante que es organizarse bien con Git cuando varias personas trabajan a la vez sobre el mismo proyecto. Al principio me costaba: trabajaba en la carpeta equivocada o, mientras yo acababa mi caso de uso, mis compañeros actualizaban develop y tenía que mezclar cambios y volver a probarlo todo. Con las iteraciones me acostumbré a crear siempre la rama desde el develop actualizado, pasar las pruebas antes de subir nada e integrar mediante pull requests. Así dejamos de pisarnos el trabajo. También me he dado cuenta de que hacer buenas pruebas desde el principio ahorra mucho tiempo, porque los fallos aparecen antes de llegar a develop y no cuando ya los está usando otro compañero.
 
 # Evaluación asignatura
 - Positivo: El proyecto nos ha ayudado mucho a entender cómo trabajar en entornos de proyectos colaborativos de una manera que consideramos más realista a cómo realizabamos los trabajos en grupo de otras asignaturas. Hacer el proyecto nosotros nos ha ayudado a aprender cometiendo los errores, detectándolos y solucionándolos más que lo que habríamos aprendido simplemente entendiendo lo dado en las prácticas.
@@ -65,7 +69,3 @@ Lo que más me ha costado ha sido integrar mi trabajo con el de los demás. Vari
 
 También he aprendido a usar el agente de IA con control: dividir el trabajo en fases, revisar lo que hacía en cada una antes de pasar a la siguiente y no dejarle tocar los `pom.xml` ni las decisiones. Y diseñar las pruebas de forma sistemática me ha servido para encontrar fallos reales que no habría visto probando a mano, como que en el CdU30 dos operaciones a la vez podían dejar una solicitud citada otra vez como pendiente, o que en el CdU39 la fecha 31/04 se convertía sin avisar en 30/04.
 
-### Ana
-**Nota esperada:** 8
-
-He aprendido lo importante que es organizarse bien con Git cuando varias personas trabajan a la vez sobre el mismo proyecto. Al principio me costaba: trabajaba en la carpeta equivocada o, mientras yo acababa mi caso de uso, mis compañeros actualizaban develop y tenía que mezclar cambios y volver a probarlo todo. Con las iteraciones me acostumbré a crear siempre la rama desde el develop actualizado, pasar las pruebas antes de subir nada e integrar mediante pull requests. Así dejamos de pisarnos el trabajo. También me he dado cuenta de que hacer buenas pruebas desde el principio ahorra mucho tiempo, porque los fallos aparecen antes de llegar a develop y no cuando ya los está usando otro compañero.
