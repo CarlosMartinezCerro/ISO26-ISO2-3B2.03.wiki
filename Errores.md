@@ -18,3 +18,9 @@ Al principio trabajabamos con mucha documentación en local o en documentos comp
 
 **Solución**
 Ir actualizando la wiki con lo que fuesemos haciendo más a menudo. Tuvimos que pasar a la wiki todo lo que teníamos en local, ya además para considerar un caso de uso finalizado consideramos que tenía que setar subida a la wiki su documentación de las disciplinas RADIP en [Implementación por caso de uso](Implementación-por-Caso-de-Uso) y los [Informes de pruebas](Informes-de-Prueba)
+
+# Replanificación
+Debido a motivos personales nos atrasamos en la planificación lo cuál se sumo a que detectamos todos los errores anteriores y debíamos solucionarlos.
+
+**Solución**
+Realizamos una replanificación con menos días para cada iteración que la planificación inicial. Para solucionar la falta de días nos comprometimos a sólo dedicarnos a realizar el proyecto hasta ponernos al día con la planificación inicial. Además antes de ello tuvimos que refactorizar el proyecto para solucionar todos los errores anteriores.
