@@ -35,6 +35,14 @@ Lo que más he aprendido es a trabajar con Git en un equipo grande. Al principio
 También he aprendido a diseñar las pruebas de forma sistemática (clases de equivalencia, valores límite, pairwise con PICT, MC/DC) en lugar de probar solo los casos que se me ocurrían. Gracias a eso encontré fallos que no habría visto, como el de la ventana de roles del CdU34.
 
 
+## Lucas
+**Nota esperada** 8
+
+Al principio me costó bastante entender cómo funcionaba lo de las ramas y las pull request, y en las primeras iteraciones hice cosas mal, como subir el pom.xml cambiado sin querer. Con el tiempo lo fui entendiendo y en las últimas iteraciones (CdU28, CdU8, CdU31 y CdU37) ya seguía siempre el mismo orden: issues, rama desde develop actualizado, pruebas, pull request y luego la wiki.
+
+Lo que más he aprendido es que en un proyecto así hay que hablar mucho con el equipo. Varias veces me encontré con conflictos al integrar mi rama o con que otro compañero había usado el mismo número de decisión o de versión que yo, y todo eso se habría evitado avisando antes al grupo de lo que iba a tocar cada uno. Cuando empezamos a comunicarnos mejor el trabajo fue mucho más fácil.
+
+
 # Evaluación asignatura
 - Positivo: El proyecto nos ha ayudado mucho a entender cómo trabajar en entornos de proyectos colaborativos de una manera que consideramos más realista a cómo realizabamos los trabajos en grupo de otras asignaturas. Hacer el proyecto nosotros nos ha ayudado a aprender cometiendo los errores, detectándolos y solucionándolos más que lo que habríamos aprendido simplemente entendiendo lo dado en las prácticas.
 - Negativo: La fecha de entrega es justo la semana de los exámenes y al no haber parón de clases antes del examen nos es más complicado. Preferíamos que la entrega hubiese sido o después de las vacaciones de navidad o en navidad. Ya que aunque el proyecto lo hemos ido desarrollando a lo largo del curso hay detalles que hemos tenido que retocar antes de la entrega lo que nos consume tiempo.
