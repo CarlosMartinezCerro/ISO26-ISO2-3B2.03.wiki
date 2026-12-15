@@ -25,6 +25,16 @@ Sin embargo, el trabajo no es perfecto pues hemos tenido errores en las primeras
 **Nota esperada** 8
 He aprendido que es fundamental para que un proyecto colaborativo salga adelante, hay que comunicarse entre nosotros para establecer objetivos, técnicas y fechas de entrega claras. Ya que en la primera iteración el trabajo fue un poco caótico ya que a pesar de haber hecho reuniones nos encontramos problemas que su solución tenía que haber sido discutida por el equipo. Lo que nos forzaba a parar o implementar una solución que en la mayoría de los casos había que refactorizar porque más tarde al reunirnos se acordó hacer otra cosa.
 
+## Alejandro
+**Nota esperada** 8
+
+He desarrollado los casos de uso CdU2, CdU4, CdU17, CdU23, CdU32, CdU34 y CdU40, siguiendo para cada uno el mismo ciclo: issue y subissues, rama `feature/`, disciplinas RADIP, diseño de pruebas con las técnicas de T.4, pull request a develop y documentación en la wiki (implementación, informe de pruebas, imputaciones y decisiones).
+
+Lo que más he aprendido es a trabajar con Git en un equipo grande. Al principio cometí errores como crear una rama a partir de un develop desactualizado o subir un commit sin haber guardado el cambio de versión del `pom.xml`. Más adelante tuve que resolver conflictos al integrar mis ramas, porque otros compañeros habían cambiado los mismos ficheros (`Servidor.java`, `DECISIONS.md`, los `pom.xml`) o habían usado el mismo número de decisión. De ahí he sacado que hay que actualizar develop antes de empezar, integrar cuanto antes y avisar al grupo de los cambios que afectan a ficheros compartidos.
+
+También he aprendido a diseñar las pruebas de forma sistemática (clases de equivalencia, valores límite, pairwise con PICT, MC/DC) en lugar de probar solo los casos que se me ocurrían. Gracias a eso encontré fallos que no habría visto, como el de la ventana de roles del CdU34.
+
+
 # Evaluación asignatura
 - Positivo: El proyecto nos ha ayudado mucho a entender cómo trabajar en entornos de proyectos colaborativos de una manera que consideramos más realista a cómo realizabamos los trabajos en grupo de otras asignaturas. Hacer el proyecto nosotros nos ha ayudado a aprender cometiendo los errores, detectándolos y solucionándolos más que lo que habríamos aprendido simplemente entendiendo lo dado en las prácticas.
 - Negativo: La fecha de entrega es justo la semana de los exámenes y al no haber parón de clases antes del examen nos es más complicado. Preferíamos que la entrega hubiese sido o después de las vacaciones de navidad o en navidad. Ya que aunque el proyecto lo hemos ido desarrollando a lo largo del curso hay detalles que hemos tenido que retocar antes de la entrega lo que nos consume tiempo.
