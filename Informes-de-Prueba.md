@@ -17,7 +17,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 **Iteración 1**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
-| [CdU22](#cdu22) | 7 | 7 | 4 | 3 | ___ | ✔ BUILD SUCCESS |
+| [CdU22](#cdu22) | 7 | 7 | 4 | 3 | Cliente 83 % · Servidor 87%| ✔ BUILD SUCCESS |
 | [CdU10](#cdu10) | 5 (+1 de integración) | 4 | 4 | 0 | servidor 86 % · cliente 81 % | ✔ BUILD SUCCESS |
 | [CdU25](#cdu25) | 7 | 8 | 6 | 2 | ServicioCitasImpl 100 % | ✔ BUILD SUCCESS |
 | [CdU01](#cdu01) | 8 | 0 | 0 | 0 | Cliente 83 % · Servidor 87% | ✔ BUILD SUCCESS |
@@ -27,7 +27,7 @@ Resultados de las pruebas unitarias de cada caso de uso. El diseño de cada caso
 **Iteración 2**
 | Caso de uso | Clases de prueba | Fallos encontrados | Corregidos | Pendientes | Cobertura | Resultado |
 |---|---|---|---|---|---|---|
-| [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | ___ | ✔ BUILD SUCCESS |
+| [CdU13](#cdu13) | 13 | 8 | 5 | 2 (+1 sin caso) | Cliente 83 % · Servidor 87%| ✔ BUILD SUCCESS |
 | [CdU11](#cdu11) | 5 (+1 de integración) | 4 (+1 regresión) | 5 | 0 | servidor 86 % · cliente 79 % | ✔ BUILD SUCCESS |
 | [CdU12](#cdu12) | 7 | 1 | 1 | 0 | servidor 85,4 % · cliente 80,1 % | ✔ BUILD SUCCESS |
 | [CdU02](#cdu02) | 7 | 9 | 8 | 1 (sin caso) | clases del CdU2: 100 % de líneas (MySQL 83 %, ventana 73 %) | ✔ BUILD SUCCESS |
