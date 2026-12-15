@@ -5,4 +5,30 @@
 **Justificación:** En los casos de uso se cumple la trazabilidad:
 Por ejemplo el caso de uso: 36 gestionar estadísticas
 
-En su issue vemos [CU 36](#179)
+En su [issue](#179) vemos que se indica `CU 36 · RF 28 · Fase Construcción · Iteración 6`
+Podemos llevar la traza hasta su requisito funcional ya que nos indica el RF 28 que está especificado en los [Requisitos y casos de uso](Requisitos-y-casos-de-uso) y vemos que es `RF-28: El sistema debe permitir a los administradores generar estadísticas globales y reportes de uso.`
+
+En la issue vemos el estado del proyecto con los checkboxes podemos ver qué disciplinas RADIP y qué criterios de aceptación han sido completados. Vemos también quién lo ha realizado porque está asignado, que es coincide con lo que indica la [Planificacion](Planificacion). También coincide con la planificación la Fase e Iteración en la que se desarrolla el caso de uso. Cada issue tiene dos subissues pues el grupo funcional se divide en los casos de uso para el módulo [cliente](#185) y [servidor](#184).
+
+La documentación de las disciplinas RADIP nos la encontramos en [Implementación por caso de uso](Implementación-por-caso-de-uso#cdu36--generar-estadisticas-rf-28). Desde el índice vemos que está en la iteración donde se desarrolla en la sección del propio caso de uso. También vemos el [Informe de las pruebas](Informes-de-prueba#CdU36). El informe de prueba te lleva a la implemetnación del caso de uso mendiante un link.
+
+La rama la podemos identificar ya que tiene el nombre `feature/CU36-generar-estadisticas`, es decir que hace referencia al caso de uso que la desarrolla. Además en la [pull request](#189) de la rama a develop se explica que se hace y que caso de uso se implementa, ya que se indica los subissues que cierra la pull request y tiene un enlace hasta ellos.
+
+En el [desarrollo de iteraciones](Planificacion#1-desarrollo-iteraciones) de la planificación podemos ver que el CU36 se desarrolla en la iteración 6 y que las funcionalidades de las iteraciones 5, 6 y 7 se agrupan en la [Release 1.0.0]().
+
+Además, de la trazabilidad se puede ver en todo momento en qué momento del desarrollo estamos por la planificación y el tablero con las issues pendientes, las que se están desarrollando y las ya termiandas. Además de que en cada subissue está con cehckboxes específicado que parte de las disciplinas RADIP y qué criterios de acerptación han sido completados.
+
+Sin embargo, el trabajo no es perfecto pues hemos tenido errores en las primeras iteraciones definidos en [Errores](Errores), aunque al final nos hemos podido adaptar y seguir más fielmente la metodología PUD.
+
+# Evaluación individual
+## Carlos
+**Nota esperada** 8
+He aprendido que es fundamental para que un proyecto colaborativo salga adelante, hay que comunicarse entre nosotros para establecer objetivos, técnicas y fechas de entrega claras. Ya que en la primera iteración el trabajo fue un poco caótico ya que a pesar de haber hecho reuniones nos encontramos problemas que su solución tenía que haber sido discutida por el equipo. Lo que nos forzaba a parar o implementar una solución que en la mayoría de los casos había que refactorizar porque más tarde al reunirnos se acordó hacer otra cosa.
+
+# Evaluación asignatura
+- Positivo: El proyecto nos ha ayudado mucho a entender cómo trabajar en entornos de proyectos colaborativos de una manera que consideramos más realista a cómo realizabamos los trabajos en grupo de otras asignaturas. Hacer el proyecto nosotros nos ha ayudado a aprender cometiendo los errores, detectándolos y solucionándolos más que lo que habríamos aprendido simplemente entendiendo lo dado en las prácticas.
+- Negativo: La fecha de entrega es justo la semana de los exámenes y al no haber parón de clases antes del examen nos es más complicado. Preferíamos que la entrega hubiese sido o después de las vacaciones de navidad o en navidad. Ya que aunque el proyecto lo hemos ido desarrollando a lo largo del curso hay detalles que hemos tenido que retocar antes de la entrega lo que nos consume tiempo.
+
+# Consejos
+No cometer los mismos [errores](Errores) que nosotros. Además, intentar empezar con el proyecto la antes posible. Ya que es muy probable que cometáis fallos. De esta manera los podréis detectar antes y corregirlos con tiempo, ya que tuvimos que hacer una replanificación y dedicarnos durante una semana sólo a este proyecto para llegar a la entrega.
+
