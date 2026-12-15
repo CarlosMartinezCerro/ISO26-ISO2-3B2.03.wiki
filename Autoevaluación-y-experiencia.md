@@ -56,3 +56,11 @@ También he aprendido lo importante que es planificar un trabajo grande correcta
 # Consejos
 No cometer los mismos [errores](Errores) que nosotros. Además, intentar empezar con el proyecto la antes posible. Ya que es muy probable que cometáis fallos. De esta manera los podréis detectar antes y corregirlos con tiempo, ya que tuvimos que hacer una replanificación y dedicarnos durante una semana sólo a este proyecto para llegar a la entrega.
 
+## Roberto
+**Nota esperada** 8
+
+He desarrollado los casos de uso CdU22, CdU13, CdU26, CdU14, CdU30, CdU33 y CdU39, y en la parte de testing he implementado con Alejandro los tests en JUnit del Problema 1. En todos he seguido el mismo orden: issue y subissues, rama desde develop actualizado, implementación por fases, diseño de pruebas con T.4, pull request y luego la wiki (implementación, informe de pruebas, imputaciones y decisión).
+
+Lo que más me ha costado ha sido integrar mi trabajo con el de los demás. Varias veces, al traerme develop, me encontré con conflictos en ficheros que tocábamos todos, como `AplicacionCliente.java`, `DECISIONS.md` o los `pom.xml`. En el CdU39, por ejemplo, había cogido la decisión D-028 y la versión 0.36.0, y cuando integré ya estaban usadas por otros compañeros, así que tuve que cambiarlas y resolver el conflicto sin tocar lo que habían escrito ellos. De ahí he aprendido que hay que actualizar develop antes de empezar y antes de abrir la pull request, y mirar qué números están libres antes de ponerlos.
+
+También he aprendido a usar el agente de IA con control: dividir el trabajo en fases, revisar lo que hacía en cada una antes de pasar a la siguiente y no dejarle tocar los `pom.xml` ni las decisiones. Y diseñar las pruebas de forma sistemática me ha servido para encontrar fallos reales que no habría visto probando a mano, como que en el CdU30 dos operaciones a la vez podían dejar una solicitud citada otra vez como pendiente, o que en el CdU39 la fecha 31/04 se convertía sin avisar en 30/04.
