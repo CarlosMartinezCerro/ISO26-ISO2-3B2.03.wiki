@@ -26,7 +26,7 @@ Sin embargo, el trabajo no es perfecto pues hemos tenido errores en las primeras
 He aprendido que es fundamental para que un proyecto colaborativo salga adelante, hay que comunicarse entre nosotros para establecer objetivos, técnicas y fechas de entrega claras. Ya que en la primera iteración el trabajo fue un poco caótico ya que a pesar de haber hecho reuniones nos encontramos problemas que su solución tenía que haber sido discutida por el equipo. Lo que nos forzaba a parar o implementar una solución que en la mayoría de los casos había que refactorizar porque más tarde al reunirnos se acordó hacer otra cosa.
 
 ## Alejandro
-**Nota esperada** 8
+**Nota esperada** 7'5
 
 He desarrollado los casos de uso CdU2, CdU4, CdU17, CdU23, CdU32, CdU34 y CdU40, siguiendo para cada uno el mismo ciclo: issue y subissues, rama `feature/`, disciplinas RADIP, diseño de pruebas con las técnicas de T.4, pull request a develop y documentación en la wiki (implementación, informe de pruebas, imputaciones y decisiones).
 
