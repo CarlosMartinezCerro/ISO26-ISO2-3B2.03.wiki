@@ -42,6 +42,12 @@ Al principio me costó bastante entender cómo funcionaba lo de las ramas y las 
 
 Lo que más he aprendido es que en un proyecto así hay que hablar mucho con el equipo. Varias veces me encontré con conflictos al integrar mi rama o con que otro compañero había usado el mismo número de decisión o de versión que yo, y todo eso se habría evitado avisando antes al grupo de lo que iba a tocar cada uno. Cuando empezamos a comunicarnos mejor el trabajo fue mucho más fácil.
 
+## David
+**Nota esperada** 8
+Este trabajo me ha enseñado lo primero a usar git, ya que era un herramienta que aunque ya había intentado utilizar antes siempre había desistido por no saber manejar conflictos y no saber utilizar correctamente las ramas y herramientas de subida, y por supuesto no sabía ni de la existencia de una pull request, lo que llevaba a perdidas de código y que prefiriera trabajar con compañeros pasando comprimidos del trabajo en lugar de poder trabajar simultaneamente. Así que aunque no ha sido fácil aprender he descubierto una nueva manera muy eficiente de trabajar. 
+
+También he aprendido lo importante que es planificar un trabajo grande correctamente y con tiempo, ya que fuimos atrasando la planificación y le restamos importancia a cumplirla en plazo y luego se nos ha complicado mucho acabar el trabajo y darle la vuelta a tanto trabajo atrasado.
+
 
 # Evaluación asignatura
 - Positivo: El proyecto nos ha ayudado mucho a entender cómo trabajar en entornos de proyectos colaborativos de una manera que consideramos más realista a cómo realizabamos los trabajos en grupo de otras asignaturas. Hacer el proyecto nosotros nos ha ayudado a aprender cometiendo los errores, detectándolos y solucionándolos más que lo que habríamos aprendido simplemente entendiendo lo dado en las prácticas.
